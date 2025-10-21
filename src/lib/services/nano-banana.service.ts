@@ -187,42 +187,39 @@ export async function generateImageWithParticipants(
     throw new Error(`Participants not found: ${participantsError?.message}`)
   }
 
-  // 3. Prefer primary source photos when available. For the creator, require one.
+  // 3. Fetch primary source photo ONLY for creator (fresh webcam selfie)
   const { data: primaryPhotos, error: primaryPhotosError } = await supabase
     .from('source_photos')
     .select('profile_id,url,is_primary')
-    .in('profile_id', participantIds)
+    .eq('profile_id', creatorId)
     .eq('is_primary', true)
 
   if (primaryPhotosError) {
     throw new Error(`Failed to fetch source photos: ${primaryPhotosError.message}`)
   }
 
-  const profileIdToPrimaryUrl = new Map<string, string>()
-  for (const photo of primaryPhotos || []) {
-    if (photo && photo.profile_id && photo.url) {
-      profileIdToPrimaryUrl.set(photo.profile_id as string, photo.url as string)
-    }
+  // Get creator's source photo
+  const creatorSourcePhoto = primaryPhotos && primaryPhotos.length > 0 ? primaryPhotos[0].url : null
+  if (!creatorSourcePhoto) {
+    throw new Error('No source photo found. Please capture a photo using your camera.')
   }
 
+  // Build photo URLs: creator uses fresh selfie, friends ALWAYS use avatars
   const chosenSourceUrls: string[] = []
   for (const p of participants) {
     if (p.id === creatorId) {
-      const creatorSourceUrl = profileIdToPrimaryUrl.get(p.id)
-      if (!creatorSourceUrl) {
-        throw new Error('No source photos for current user. Please capture a photo using your camera.')
-      }
-      chosenSourceUrls.push(creatorSourceUrl)
+      // Creator: Use fresh webcam selfie from this session
+      chosenSourceUrls.push(creatorSourcePhoto)
     } else {
-      const friendSourceUrl = profileIdToPrimaryUrl.get(p.id) || p.avatar_url || null
-      if (friendSourceUrl) {
-        chosenSourceUrls.push(friendSourceUrl)
+      // Friends: ALWAYS use profile avatar (ignore old source photos)
+      if (p.avatar_url) {
+        chosenSourceUrls.push(p.avatar_url)
       }
     }
   }
 
   if (chosenSourceUrls.length === 0) {
-    throw new Error('No source photos available for generation')
+    throw new Error('No photos available for generation')
   }
 
   // 4. Convert chosen source URLs to base64
