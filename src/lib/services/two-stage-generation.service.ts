@@ -186,26 +186,60 @@ export async function generateTwoStageImage(
       throw new Error(`Participants not found: ${participantsError?.message}`)
     }
 
-    // Validate all participants have avatars
-    const participantsWithAvatars = participants.filter((p) => p.avatar_url)
+    // ===== FETCH USER PHOTOS (PRIORITIZE SOURCE PHOTOS) =====
+    console.log(`🖼️  [Two-Stage] Fetching user photos...`)
 
-    if (participantsWithAvatars.length === 0) {
-      throw new Error('All participants must have avatars uploaded. Please upload avatars first.')
+    // Fetch primary source photos for all participants
+    const { data: primaryPhotos, error: primaryPhotosError } = await supabase
+      .from('source_photos')
+      .select('profile_id,url,is_primary')
+      .in('profile_id', participantIds)
+      .eq('is_primary', true)
+
+    if (primaryPhotosError) {
+      throw new Error(`Failed to fetch source photos: ${primaryPhotosError.message}`)
     }
 
-    if (participantsWithAvatars.length < participants.length) {
-      console.warn(`⚠️ [Two-Stage] Only ${participantsWithAvatars.length} of ${participants.length} participants have avatars`)
+    // Build map: profileId -> primary source photo URL
+    const profileIdToPrimaryUrl = new Map<string, string>()
+    for (const photo of primaryPhotos || []) {
+      if (photo && photo.profile_id && photo.url) {
+        profileIdToPrimaryUrl.set(photo.profile_id as string, photo.url as string)
+      }
     }
 
-    // ===== FETCH USER AVATARS =====
-    console.log(`🖼️  [Two-Stage] Fetching ${participantsWithAvatars.length} user avatars...`)
+    // Choose source URLs with priority: creator MUST have source photo, friends can fall back to avatar
+    const chosenSourceUrls: string[] = []
+    const participantsWithPhotos: typeof participants = []
+    for (const p of participants) {
+      if (p.id === creatorId) {
+        // Creator: REQUIRE primary source photo (webcam selfie)
+        const creatorSourceUrl = profileIdToPrimaryUrl.get(p.id)
+        if (!creatorSourceUrl) {
+          throw new Error('No source photo found. Please capture a photo using your camera first.')
+        }
+        chosenSourceUrls.push(creatorSourceUrl)
+        participantsWithPhotos.push(p)
+      } else {
+        // Friends: Use source photo if available, otherwise fall back to avatar
+        const friendSourceUrl = profileIdToPrimaryUrl.get(p.id) || p.avatar_url || null
+        if (friendSourceUrl) {
+          chosenSourceUrls.push(friendSourceUrl)
+          participantsWithPhotos.push(p)
+        }
+      }
+    }
 
-    const avatarUrls = participantsWithAvatars.map((p) => p.avatar_url!)
+    if (chosenSourceUrls.length === 0) {
+      throw new Error('No source photos available for generation')
+    }
+
+    // Convert chosen source URLs to base64
     const avatarBase64Array = await Promise.all(
-      avatarUrls.map((url) => urlToBase64(url))
+      chosenSourceUrls.map((url) => urlToBase64(url))
     )
 
-    console.log(`✅ [Two-Stage] Fetched ${avatarBase64Array.length} avatars`)
+    console.log(`✅ [Two-Stage] Fetched ${avatarBase64Array.length} photos (${profileIdToPrimaryUrl.size} from source photos)`)
 
     // ===== STAGE 2: COMPOSITE USERS WITH NANO BANANA =====
     console.log('🎬 [Stage 2] Compositing users into scene with Nano Banana...')
@@ -215,7 +249,7 @@ export async function generateTwoStageImage(
       sceneImageBase64: sceneResult.sceneImageBase64,
       participantAvatarBase64: avatarBase64Array,
       activityName: activity.name,
-      participantCount: participantsWithAvatars.length
+      participantCount: avatarBase64Array.length
     })
 
     const stage2Time = ((Date.now() - stage2Start) / 1000).toFixed(2)
@@ -275,7 +309,7 @@ export async function generateTwoStageImage(
       sceneLocation: sceneResult.location,
       sceneReferenceId: sceneResult.referenceId,
       prompt: compositeResult.prompt,
-      participants: participantsWithAvatars,
+      participants: participantsWithPhotos,
       activity,
     }
   } catch (error) {
