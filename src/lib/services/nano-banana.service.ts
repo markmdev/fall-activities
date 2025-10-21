@@ -114,7 +114,7 @@ export async function generateImageWithScene(
       contents: contentParts,
       config: {
         imageConfig: {
-          aspectRatio: '1:1',
+          aspectRatio: '4:3',
         },
       },
     })
@@ -258,7 +258,7 @@ export async function generateImageWithParticipants(
     contents: contentParts,
     config: {
       imageConfig: {
-        aspectRatio: '1:1',
+        aspectRatio: '4:3',
       },
     },
   })

@@ -4,12 +4,11 @@ import { useState } from "react";
 import { useProfile, useActivities, useFriends, useGenerateImage, useSourcePhotos } from "@/hooks";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { ActivitySelector } from "./ActivitySelector";
 import { FriendSelector } from "./FriendSelector";
 import { GeneratedImagePreview } from "./GeneratedImagePreview";
 import { CameraCapture } from "./CameraCapture";
 
-type Step = "capture-photo" | "select-activity" | "select-friends" | "generating" | "done";
+type Step = "capture-photo" | "select-friends" | "generating" | "done";
 
 export function GenerateWizard() {
   const { profile, loading: profileLoading } = useProfile();
@@ -18,7 +17,6 @@ export function GenerateWizard() {
   const { generateImage, loading: generating, error: generateError } = useGenerateImage();
 
   const [step, setStep] = useState<Step>("capture-photo");
-  const [selectedActivityId, setSelectedActivityId] = useState<string | null>(null);
   const [selectedFriendIds, setSelectedFriendIds] = useState<string[]>([]);
   const [generationMethod, setGenerationMethod] = useState<'single-stage' | 'two-stage'>('two-stage'); // Default to photorealistic
   const [generatedImageUrl, setGeneratedImageUrl] = useState<string | null>(null);
@@ -34,7 +32,7 @@ export function GenerateWizard() {
       setUploadError(null);
       // Mark as primary so generation will use it
       await uploadPhoto(file, true);
-      setStep("select-activity");
+      setStep("select-friends");
     } catch (err) {
       setUploadError(err instanceof Error ? err.message : "Failed to upload photo");
     } finally {
@@ -42,15 +40,12 @@ export function GenerateWizard() {
     }
   };
 
-  // Select activity
-  const handleActivitySelect = (activityId: string) => {
-    setSelectedActivityId(activityId);
-    setStep("select-friends");
-  };
-
-  // Select friends and generate
+  // Select friends and generate (with random activity)
   const handleGenerate = async () => {
-    if (!selectedActivityId || !profile) return;
+    if (!profile || activities.length === 0) return;
+
+    // Randomly select an activity
+    const randomActivity = activities[Math.floor(Math.random() * activities.length)];
 
     const participantIds = [profile.id, ...selectedFriendIds];
 
@@ -58,7 +53,7 @@ export function GenerateWizard() {
 
     try {
       const result = await generateImage({
-        activityId: selectedActivityId,
+        activityId: randomActivity.id,
         participantIds,
         generationType: "manual",
         generationMethod,
@@ -74,8 +69,7 @@ export function GenerateWizard() {
   };
 
   const handleStartOver = () => {
-    setStep("select-activity");
-    setSelectedActivityId(null);
+    setStep("capture-photo");
     setSelectedFriendIds([]);
     setGenerationMethod('two-stage'); // Reset to default
     setGeneratedImageUrl(null);
@@ -128,57 +122,16 @@ export function GenerateWizard() {
     );
   }
 
-  // Step 2: Select activity
-  if (step === "select-activity") {
+  // Step 2: Select friends
+  if (step === "select-friends") {
     return (
       <div className="relative rounded-2xl border border-white/20 bg-linear-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl p-8">
-        <h2 className="text-2xl font-bold text-white mb-6">
-          Step 1: Choose Activity 🍂
+        <h2 className="text-2xl font-bold text-white mb-2">
+          Select Friends 👥
         </h2>
-        <ActivitySelector
-          activities={activities}
-          selectedId={selectedActivityId}
-          onSelect={handleActivitySelect}
-        />
-      </div>
-    );
-  }
-
-  // Step 3: Select friends
-  if (step === "select-friends") {
-    const selectedActivity = activities.find((a) => a.id === selectedActivityId);
-
-    return (
-      <div className="space-y-6">
-        {/* Selected activity badge */}
-        <div className="relative rounded-2xl border border-white/20 bg-linear-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl p-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <span className="text-3xl">{selectedActivity?.emoji}</span>
-              <div>
-                <p className="text-white/70 text-sm">Selected Activity</p>
-                <p className="text-white font-semibold">{selectedActivity?.name}</p>
-              </div>
-            </div>
-            <Button
-              onClick={() => setStep("select-activity")}
-              variant="outline"
-              size="sm"
-              className="bg-white/10 border-white/20 text-white hover:bg-white/20"
-            >
-              Change
-            </Button>
-          </div>
-        </div>
-
-        {/* Friend selector */}
-        <div className="relative rounded-2xl border border-white/20 bg-linear-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl p-8">
-          <h2 className="text-2xl font-bold text-white mb-2">
-            Step 2: Select Friends 👥
-          </h2>
-          <p className="text-white/70 mb-6">
-            Choose friends to include in the image (you'll be included automatically)
-          </p>
+        <p className="text-white/70 mb-6">
+          Choose friends to include in the image (you'll be included automatically)
+        </p>
 
           <FriendSelector
             friends={friends}
@@ -217,22 +170,14 @@ export function GenerateWizard() {
             </div>
           </div>
 
-          <div className="mt-6 flex gap-3">
-            <Button
-              onClick={handleGenerate}
-              disabled={selectedFriendIds.length === 0}
-              className="flex-1 bg-linear-to-r from-orange-500 to-yellow-500 hover:from-orange-600 hover:to-yellow-600 text-white"
-            >
-              Generate Image ✨
-            </Button>
-            <Button
-              onClick={() => setStep("select-activity")}
-              variant="outline"
-              className="bg-white/10 border-white/20 text-white hover:bg-white/20"
-            >
-              Back
-            </Button>
-          </div>
+        <div className="mt-6">
+          <Button
+            onClick={handleGenerate}
+            disabled={selectedFriendIds.length === 0}
+            className="w-full bg-linear-to-r from-orange-500 to-yellow-500 hover:from-orange-600 hover:to-yellow-600 text-white"
+          >
+            Generate Image ✨
+          </Button>
         </div>
       </div>
     );
