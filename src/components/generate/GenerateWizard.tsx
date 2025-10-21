@@ -103,7 +103,7 @@ export function GenerateWizard() {
               We use this photo as the source for AI generation. Your profile avatar is not used.
             </p>
           </div>
-          <CameraCapture onCapture={handleCaptureAndUpload} />
+          <CameraCapture onCapture={handleCaptureAndUpload} className="w-full max-w-xs sm:max-w-sm md:max-w-md mx-auto" />
           {uploadError && (
             <div className="p-4 rounded-lg bg-red-500/10 border border-red-500/20 text-red-200">
               <p className="font-semibold mb-1">Upload Failed</p>

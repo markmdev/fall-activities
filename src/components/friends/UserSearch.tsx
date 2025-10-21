@@ -5,6 +5,7 @@ import { useUserSearch, useFriends } from "@/hooks";
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { Search, User, Users } from "lucide-react";
 
 export function UserSearch() {
   const [query, setQuery] = useState("");
@@ -55,8 +56,8 @@ export function UserSearch() {
           placeholder="Search users..."
           className="w-full px-4 py-3 pl-12 rounded-xl bg-white/5 border border-white/20 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-transparent"
         />
-        <div className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40 text-xl">
-          🔍
+        <div className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40">
+          <Search className="w-5 h-5" />
         </div>
       </div>
 
@@ -76,7 +77,9 @@ export function UserSearch() {
         </div>
       ) : results.length === 0 ? (
         <div className="text-center py-12">
-          <div className="text-6xl mb-4">🤷</div>
+          <div className="w-16 h-16 mx-auto mb-4 text-white/40">
+            <Users className="w-full h-full" />
+          </div>
           <h3 className="text-xl font-semibold text-white mb-2">
             No users found
           </h3>
@@ -104,8 +107,8 @@ export function UserSearch() {
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center text-2xl bg-gradient-to-br from-orange-500/20 to-yellow-500/20">
-                        👤
+                      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-orange-500/20 to-yellow-500/20">
+                        <User className="w-8 h-8 text-white/60" />
                       </div>
                     )}
                   </div>

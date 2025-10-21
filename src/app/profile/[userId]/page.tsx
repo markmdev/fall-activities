@@ -7,6 +7,7 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { Image as ImageIcon, Users, User } from "lucide-react";
 
 export default function UserProfilePage() {
   const params = useParams();
@@ -70,7 +71,7 @@ export default function UserProfilePage() {
       <div className="min-h-screen relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-orange-500/20 via-yellow-500/10 to-red-500/20" />
         <AuthHeader />
-        <main className="relative z-10 p-8 sm:p-16 md:p-24 lg:p-32 pt-20">
+        <main className="relative z-10 p-3 sm:p-6 md:p-8 lg:p-12 pt-12">
           <div className="max-w-4xl mx-auto">
             <div className="animate-pulse space-y-6">
               <div className="h-48 bg-white/10 rounded-2xl" />
@@ -87,7 +88,7 @@ export default function UserProfilePage() {
       <div className="min-h-screen relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-orange-500/20 via-yellow-500/10 to-red-500/20" />
         <AuthHeader />
-        <main className="relative z-10 p-8 sm:p-16 md:p-24 lg:p-32 pt-20">
+        <main className="relative z-10 p-3 sm:p-6 md:p-8 lg:p-12 pt-12">
           <div className="max-w-4xl mx-auto">
             <div className="rounded-2xl bg-red-500/10 border border-red-500/20 p-6 text-white text-center">
               <p className="text-lg font-semibold">Profile not found</p>
@@ -135,20 +136,20 @@ export default function UserProfilePage() {
       <main className="relative z-10 p-8 sm:p-16 md:p-24 lg:p-32 space-y-8 pt-28">
         <div className="max-w-4xl mx-auto space-y-8">
           {/* Profile header */}
-          <div className="relative rounded-2xl border border-white/20 bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl p-6 sm:p-8">
-            <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
+          <div className="relative rounded-lg border border-white/20 bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl p-4">
+            <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4">
               {/* Avatar */}
-              <div className="w-32 h-32 rounded-full overflow-hidden border-4 border-white/20 bg-white/5 flex-shrink-0">
+              <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-white/20 bg-white/5 flex-shrink-0">
                 {userProfile.avatar_url ? (
                   <Image
                     src={userProfile.avatar_url}
                     alt={userProfile.display_name}
-                    width={128}
-                    height={128}
+                    width={80}
+                    height={80}
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center text-6xl bg-gradient-to-br from-orange-500/20 to-yellow-500/20">
+                  <div className="w-full h-full flex items-center justify-center text-3xl bg-gradient-to-br from-orange-500/20 to-yellow-500/20">
                     👤
                   </div>
                 )}
@@ -156,24 +157,24 @@ export default function UserProfilePage() {
 
               {/* Info */}
               <div className="flex-1 text-center sm:text-left">
-                <h2 className="text-3xl font-bold text-white">
+                <h2 className="text-xl font-semibold text-white">
                   {userProfile.display_name}
                 </h2>
-                <p className="text-white/70 text-lg">@{userProfile.username}</p>
+                <p className="text-white/70 text-sm">@{userProfile.username}</p>
                 {userProfile.bio && (
-                  <p className="mt-3 text-white/80 max-w-2xl">{userProfile.bio}</p>
+                  <p className="mt-2 text-white/80 text-sm max-w-2xl">{userProfile.bio}</p>
                 )}
 
                 {/* Friend action button */}
                 {!isOwnProfile && currentProfile && (
-                  <div className="mt-4">
+                  <div className="mt-2">
                     <Button
                       onClick={handleFriendAction}
                       disabled={friendButtonDisabled}
                       className={
                         friendshipStatus === "accepted"
-                          ? "bg-red-500/20 border border-red-500/30 text-white hover:bg-red-500/30"
-                          : "bg-gradient-to-r from-orange-500 to-yellow-500 hover:from-orange-600 hover:to-yellow-600 text-white"
+                          ? "bg-red-500/20 border border-red-500/30 text-white hover:bg-red-500/30 h-7 text-xs"
+                          : "bg-gradient-to-r from-orange-500 to-yellow-500 hover:from-orange-600 hover:to-yellow-600 text-white h-7 text-xs"
                       }
                       size="sm"
                     >
@@ -186,22 +187,24 @@ export default function UserProfilePage() {
           </div>
 
           {/* Stats */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="relative rounded-2xl border border-white/20 bg-gradient-to-br from-blue-500/20 to-cyan-500/20 backdrop-blur-xl p-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="relative rounded-lg border border-white/20 bg-gradient-to-br from-white/5 to-transparent backdrop-blur-sm p-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-white/70 text-sm">Images Generated</p>
-                  <p className="text-4xl font-bold text-white mt-1">{imagesCount}</p>
+                  <p className="text-white/60 text-xs">Images Generated</p>
+                  <p className="text-2xl font-semibold text-white">{imagesCount}</p>
                 </div>
-                <div className="text-5xl opacity-40">✨</div>
+                <div className="text-white/40">
+                  <ImageIcon className="w-5 h-5" />
+                </div>
               </div>
             </div>
 
-            <div className="relative rounded-2xl border border-white/20 bg-gradient-to-br from-purple-500/20 to-pink-500/20 backdrop-blur-xl p-6">
+            <div className="relative rounded-lg border border-white/20 bg-gradient-to-br from-white/5 to-transparent backdrop-blur-sm p-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-white/70 text-sm">Friendship</p>
-                  <p className="text-xl font-bold text-white mt-1">
+                  <p className="text-white/60 text-xs">Friendship</p>
+                  <p className="text-lg font-semibold text-white">
                     {isOwnProfile
                       ? "You"
                       : friendshipStatus === "accepted"
@@ -211,8 +214,8 @@ export default function UserProfilePage() {
                       : "Not Friends"}
                   </p>
                 </div>
-                <div className="text-5xl opacity-40">
-                  {isOwnProfile ? "👤" : friendshipStatus === "accepted" ? "💚" : "👥"}
+                <div className="text-white/40">
+                  {isOwnProfile ? <User className="w-5 h-5" /> : friendshipStatus === "accepted" ? <Users className="w-5 h-5" /> : <Users className="w-5 h-5" />}
                 </div>
               </div>
             </div>

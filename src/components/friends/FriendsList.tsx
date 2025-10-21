@@ -3,6 +3,7 @@
 import { FriendCard } from "./FriendCard";
 import { useFriends } from "@/hooks";
 import type { Friend } from "@/hooks";
+import { Users } from "lucide-react";
 
 interface FriendsListProps {
   friends: Friend[];
@@ -41,7 +42,9 @@ export function FriendsList({ friends, loading }: FriendsListProps) {
   if (friends.length === 0) {
     return (
       <div className="text-center py-12">
-        <div className="text-6xl mb-4">👥</div>
+        <div className="w-16 h-16 mx-auto mb-4 text-white/40">
+          <Users className="w-full h-full" />
+        </div>
         <h3 className="text-xl font-semibold text-white mb-2">No friends yet</h3>
         <p className="text-white/70 mb-6">
           Start building your network by finding and adding friends

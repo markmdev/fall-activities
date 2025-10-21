@@ -8,6 +8,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
+import { Sparkles, Newspaper, Users, Bell, User } from "lucide-react";
 
 export default function Dashboard() {
   const { isSignedIn, isLoaded } = useUser();
@@ -28,7 +29,7 @@ export default function Dashboard() {
       <div className="min-h-screen relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-orange-500/20 via-yellow-500/10 to-red-500/20" />
         <AuthHeader />
-        <main className="relative z-10 p-8 sm:p-16 md:p-24 lg:p-32 pt-20">
+        <main className="relative z-10 p-8 sm:p-16 md:p-24 lg:p-32 pt-28">
           <div className="max-w-6xl mx-auto">
             <div className="animate-pulse space-y-6">
               <div className="h-16 bg-white/10 rounded-2xl w-1/3" />
@@ -68,7 +69,7 @@ export default function Dashboard() {
           {/* Welcome header */}
           <div>
             <h1 className="text-4xl sm:text-5xl font-bold bg-gradient-to-r from-orange-400 via-yellow-400 to-red-400 bg-clip-text text-transparent">
-              Welcome back{profile ? `, ${profile.display_name}` : ""}! 👋
+              Welcome back{profile ? `, ${profile.display_name}` : ""}!
             </h1>
             <p className="text-white/80 mt-2 text-lg">
               Ready to create some fall memories?
@@ -77,32 +78,32 @@ export default function Dashboard() {
 
           {/* Profile card */}
           {profile && (
-            <div className="relative rounded-2xl border border-white/20 bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl p-6">
-              <div className="flex items-center gap-4">
-                <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-white/20 bg-white/5 flex-shrink-0">
+            <div className="relative rounded-lg border border-white/20 bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl p-4">
+              <div className="flex items-center gap-3">
+                <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-white/20 bg-white/5 flex-shrink-0">
                   {profile.avatar_url ? (
                     <Image
                       src={profile.avatar_url}
                       alt={profile.display_name}
-                      width={80}
-                      height={80}
+                      width={64}
+                      height={64}
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-4xl bg-gradient-to-br from-orange-500/20 to-yellow-500/20">
-                      👤
+                    <div className="w-full h-full flex items-center justify-center text-2xl bg-gradient-to-br from-orange-500/20 to-yellow-500/20">
+                      <User className="w-6 h-6 text-white/60" />
                     </div>
                   )}
                 </div>
                 <div className="flex-1">
-                  <h3 className="text-xl font-bold text-white">{profile.display_name}</h3>
-                  <p className="text-white/70">@{profile.username}</p>
+                  <h3 className="text-lg font-semibold text-white">{profile.display_name}</h3>
+                  <p className="text-white/70 text-sm">@{profile.username}</p>
                 </div>
                 <Link href="/profile">
                   <Button
                     variant="outline"
                     size="sm"
-                    className="bg-white/10 border-white/20 text-white hover:bg-white/20"
+                    className="bg-white/10 border-white/20 text-white hover:bg-white/20 h-7 text-xs"
                   >
                     Edit Profile
                   </Button>
@@ -110,8 +111,8 @@ export default function Dashboard() {
               </div>
 
               {!profile.avatar_url && (
-                <div className="mt-4 p-3 rounded-lg bg-orange-500/10 border border-orange-500/20 text-sm text-white/90">
-                  <span className="mr-2">⚠️</span>
+                <div className="mt-3 p-2 rounded bg-orange-500/10 border border-orange-500/20 text-xs text-white/90">
+                  <span className="mr-1">⚠️</span>
                   Upload an avatar to start generating AI images!
                   <Link href="/profile" className="ml-2 underline hover:text-white">
                     Go to profile →
@@ -123,15 +124,16 @@ export default function Dashboard() {
 
           {/* Pending friend requests */}
           {pendingRequests.length > 0 && !friendsLoading && (
-            <div className="relative rounded-2xl border border-yellow-500/30 bg-gradient-to-br from-yellow-500/10 to-orange-500/10 backdrop-blur-xl p-6">
-              <h3 className="text-lg font-semibold text-white mb-3">
-                🔔 Friend Requests ({pendingRequests.length})
+            <div className="relative rounded-lg border border-yellow-500/30 bg-gradient-to-br from-yellow-500/10 to-orange-500/10 backdrop-blur-xl p-4">
+              <h3 className="text-base font-semibold text-white mb-2 flex items-center gap-2">
+                <Bell className="w-4 h-4" />
+                Friend Requests ({pendingRequests.length})
               </h3>
-              <p className="text-white/80 text-sm mb-3">
+              <p className="text-white/80 text-xs mb-2">
                 You have pending friend requests waiting for you
               </p>
               <Link href="/friends">
-                <Button size="sm" className="bg-gradient-to-r from-orange-500 to-yellow-500 hover:from-orange-600 hover:to-yellow-600 text-white">
+                <Button size="sm" className="bg-gradient-to-r from-orange-500 to-yellow-500 hover:from-orange-600 hover:to-yellow-600 text-white h-7 text-xs">
                   View Requests
                 </Button>
               </Link>
@@ -140,37 +142,43 @@ export default function Dashboard() {
 
           {/* Quick actions */}
           <div>
-            <h2 className="text-2xl font-bold text-white mb-4">Quick Actions</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <h2 className="text-xl font-semibold text-white mb-3">Quick Actions</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               <Link
                 href="/generate"
-                className="group relative rounded-2xl border border-white/20 bg-gradient-to-br from-purple-500/20 to-pink-500/20 backdrop-blur-xl p-6 hover:scale-105 transition-transform"
+                className="group relative rounded-lg border border-white/20 bg-gradient-to-br from-white/5 to-transparent backdrop-blur-sm p-4 hover:bg-white/10 transition-all"
               >
-                <div className="text-5xl mb-3">✨</div>
-                <h3 className="text-xl font-semibold text-white mb-2">Generate Image</h3>
-                <p className="text-white/70 text-sm">
+                <div className="text-white/40 mb-2">
+                  <Sparkles className="w-6 h-6" />
+                </div>
+                <h3 className="text-base font-semibold text-white mb-1">Generate Image</h3>
+                <p className="text-white/70 text-xs">
                   Create AI images with your friends
                 </p>
               </Link>
 
               <Link
                 href="/feed"
-                className="group relative rounded-2xl border border-white/20 bg-gradient-to-br from-blue-500/20 to-cyan-500/20 backdrop-blur-xl p-6 hover:scale-105 transition-transform"
+                className="group relative rounded-lg border border-white/20 bg-gradient-to-br from-white/5 to-transparent backdrop-blur-sm p-4 hover:bg-white/10 transition-all"
               >
-                <div className="text-5xl mb-3">📰</div>
-                <h3 className="text-xl font-semibold text-white mb-2">View Feed</h3>
-                <p className="text-white/70 text-sm">
+                <div className="text-white/40 mb-2">
+                  <Newspaper className="w-6 h-6" />
+                </div>
+                <h3 className="text-base font-semibold text-white mb-1">View Feed</h3>
+                <p className="text-white/70 text-xs">
                   See what everyone's sharing
                 </p>
               </Link>
 
               <Link
                 href="/friends"
-                className="group relative rounded-2xl border border-white/20 bg-gradient-to-br from-green-500/20 to-emerald-500/20 backdrop-blur-xl p-6 hover:scale-105 transition-transform"
+                className="group relative rounded-lg border border-white/20 bg-gradient-to-br from-white/5 to-transparent backdrop-blur-sm p-4 hover:bg-white/10 transition-all"
               >
-                <div className="text-5xl mb-3">👥</div>
-                <h3 className="text-xl font-semibold text-white mb-2">Find Friends</h3>
-                <p className="text-white/70 text-sm">
+                <div className="text-white/40 mb-2">
+                  <Users className="w-6 h-6" />
+                </div>
+                <h3 className="text-base font-semibold text-white mb-1">Find Friends</h3>
+                <p className="text-white/70 text-xs">
                   Connect with others and grow your network
                 </p>
               </Link>

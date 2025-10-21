@@ -3,6 +3,7 @@
 import { useFriends } from "@/hooks";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { Users, Image as ImageIcon } from "lucide-react";
 
 interface ProfileStatsProps {
   profileId: string;
@@ -38,30 +39,28 @@ export function ProfileStats({ profileId }: ProfileStatsProps) {
     {
       label: "Friends",
       value: friendsLoading ? "..." : friends.length,
-      icon: "👥",
-      color: "from-blue-500/20 to-cyan-500/20",
+      icon: <Users className="w-5 h-5" />,
     },
     {
       label: "Images Generated",
       value: imagesLoading ? "..." : imagesCount,
-      icon: "✨",
-      color: "from-purple-500/20 to-pink-500/20",
+      icon: <ImageIcon className="w-5 h-5" />,
     },
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
       {stats.map((stat) => (
         <div
           key={stat.label}
-          className={`relative rounded-2xl border border-white/20 bg-gradient-to-br ${stat.color} backdrop-blur-xl p-6`}
+          className="relative rounded-lg border border-white/20 bg-gradient-to-br from-white/5 to-transparent backdrop-blur-sm p-3"
         >
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-white/70 text-sm">{stat.label}</p>
-              <p className="text-4xl font-bold text-white mt-1">{stat.value}</p>
+              <p className="text-white/60 text-xs">{stat.label}</p>
+              <p className="text-2xl font-semibold text-white">{stat.value}</p>
             </div>
-            <div className="text-5xl opacity-40">{stat.icon}</div>
+            <div className="text-white/40">{stat.icon}</div>
           </div>
         </div>
       ))}

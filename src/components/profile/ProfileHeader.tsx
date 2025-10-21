@@ -47,21 +47,21 @@ export function ProfileHeader({ profile, onAvatarUpload }: ProfileHeaderProps) {
   };
 
   return (
-    <div className="relative rounded-2xl border border-white/20 bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl p-6 sm:p-8">
-      <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
+    <div className="relative rounded-lg border border-white/20 bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl p-4">
+      <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4">
         {/* Avatar */}
         <div className="relative group">
-          <div className="w-32 h-32 rounded-full overflow-hidden border-4 border-white/20 bg-white/5">
+          <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-white/20 bg-white/5">
             {profile.avatar_url ? (
               <Image
                 src={profile.avatar_url}
                 alt={profile.display_name}
-                width={128}
-                height={128}
+                width={80}
+                height={80}
                 className="w-full h-full object-cover"
               />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-6xl bg-gradient-to-br from-orange-500/20 to-yellow-500/20">
+              <div className="w-full h-full flex items-center justify-center text-3xl bg-gradient-to-br from-orange-500/20 to-yellow-500/20">
                 👤
               </div>
             )}
@@ -87,22 +87,22 @@ export function ProfileHeader({ profile, onAvatarUpload }: ProfileHeaderProps) {
 
         {/* Profile info */}
         <div className="flex-1 text-center sm:text-left">
-          <h2 className="text-3xl font-bold text-white">{profile.display_name}</h2>
-          <p className="text-white/70 text-lg">@{profile.username}</p>
+          <h2 className="text-xl font-semibold text-white">{profile.display_name}</h2>
+          <p className="text-white/70 text-sm">@{profile.username}</p>
           {profile.bio && (
-            <p className="mt-3 text-white/80 max-w-2xl">{profile.bio}</p>
+            <p className="mt-2 text-white/80 text-sm max-w-2xl">{profile.bio}</p>
           )}
 
           {/* Avatar notice */}
           {!profile.avatar_url && (
-            <div className="mt-4 p-3 rounded-lg bg-orange-500/10 border border-orange-500/20 text-sm text-white/90">
-              <span className="mr-2">⚠️</span>
+            <div className="mt-2 p-2 rounded bg-orange-500/10 border border-orange-500/20 text-xs text-white/90">
+              <span className="mr-1">⚠️</span>
               Upload an avatar to use AI image generation
             </div>
           )}
 
           {uploadError && (
-            <div className="mt-4 p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-sm text-red-200">
+            <div className="mt-2 p-2 rounded bg-red-500/10 border border-red-500/20 text-xs text-red-200">
               {uploadError}
             </div>
           )}
