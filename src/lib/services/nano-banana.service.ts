@@ -1,6 +1,6 @@
 import { GoogleGenAI } from '@google/genai'
 import { createClient } from '@/lib/supabase/server'
-import { getSourcePhotos, urlToBase64, uploadGeneratedImage } from './storage.service'
+import { urlToBase64, uploadGeneratedImage } from './storage.service'
 import type { Tables } from '@/types/database.types'
 
 /**
@@ -61,22 +61,18 @@ export async function generateImageWithParticipants(
     throw new Error(`Participants not found: ${participantsError?.message}`)
   }
 
-  // 3. Fetch source photos for all participants
-  const sourcePhotosPromises = participantIds.map((profileId) => getSourcePhotos(profileId))
-  const sourcePhotosArrays = await Promise.all(sourcePhotosPromises)
+  // 3. Get avatar URLs from participants (avatar-only approach)
+  const participantsWithAvatars = participants.filter((p) => p.avatar_url)
 
-  // Get primary photo for each participant (or first photo if no primary)
-  const primaryPhotos = sourcePhotosArrays
-    .map((photos) => photos.find((p) => p.is_primary) || photos[0])
-    .filter(Boolean)
-
-  if (primaryPhotos.length === 0) {
-    throw new Error('No source photos found for participants')
+  if (participantsWithAvatars.length === 0) {
+    throw new Error('Participants must have avatars uploaded. Please upload your avatar first.')
   }
 
-  // 4. Convert photos to base64
+  const avatarUrls = participantsWithAvatars.map((p) => p.avatar_url!)
+
+  // 4. Convert avatar URLs to base64
   const base64Photos = await Promise.all(
-    primaryPhotos.map((photo) => urlToBase64(photo.url))
+    avatarUrls.map((url) => urlToBase64(url))
   )
 
   // 5. Build prompt for Gemini
