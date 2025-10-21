@@ -19,6 +19,7 @@ export function GenerateWizard() {
   const [step, setStep] = useState<Step>("check-avatar");
   const [selectedActivityId, setSelectedActivityId] = useState<string | null>(null);
   const [selectedFriendIds, setSelectedFriendIds] = useState<string[]>([]);
+  const [generationMethod, setGenerationMethod] = useState<'single-stage' | 'two-stage'>('two-stage'); // Default to photorealistic
   const [generatedImageUrl, setGeneratedImageUrl] = useState<string | null>(null);
   const [generatedImageId, setGeneratedImageId] = useState<string | null>(null);
 
@@ -48,6 +49,7 @@ export function GenerateWizard() {
         activityId: selectedActivityId,
         participantIds,
         generationType: "manual",
+        generationMethod,
       });
 
       setGeneratedImageUrl(result.imageUrl);
@@ -63,6 +65,7 @@ export function GenerateWizard() {
     setStep("select-activity");
     setSelectedActivityId(null);
     setSelectedFriendIds([]);
+    setGenerationMethod('two-stage'); // Reset to default
     setGeneratedImageUrl(null);
     setGeneratedImageId(null);
   };
@@ -167,7 +170,38 @@ export function GenerateWizard() {
             onChange={setSelectedFriendIds}
           />
 
-          <div className="mt-8 flex gap-3">
+          {/* Generation Method Selector */}
+          <div className="mt-8 p-4 rounded-lg bg-white/5 border border-white/10">
+            <h3 className="text-white font-semibold mb-3">Generation Method</h3>
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                onClick={() => setGenerationMethod('two-stage')}
+                className={`p-4 rounded-lg border transition-all ${
+                  generationMethod === 'two-stage'
+                    ? 'bg-gradient-to-r from-orange-500/20 to-yellow-500/20 border-orange-500/50 ring-2 ring-orange-500/50'
+                    : 'bg-white/5 border-white/10 hover:bg-white/10'
+                }`}
+              >
+                <div className="text-2xl mb-2">✨</div>
+                <div className="text-white font-semibold text-sm">Photorealistic</div>
+                <div className="text-white/60 text-xs mt-1">Two-stage AI (Recommended)</div>
+              </button>
+              <button
+                onClick={() => setGenerationMethod('single-stage')}
+                className={`p-4 rounded-lg border transition-all ${
+                  generationMethod === 'single-stage'
+                    ? 'bg-gradient-to-r from-orange-500/20 to-yellow-500/20 border-orange-500/50 ring-2 ring-orange-500/50'
+                    : 'bg-white/5 border-white/10 hover:bg-white/10'
+                }`}
+              >
+                <div className="text-2xl mb-2">⚡</div>
+                <div className="text-white font-semibold text-sm">Fast</div>
+                <div className="text-white/60 text-xs mt-1">Single-stage (Legacy)</div>
+              </button>
+            </div>
+          </div>
+
+          <div className="mt-6 flex gap-3">
             <Button
               onClick={handleGenerate}
               disabled={selectedFriendIds.length === 0}
@@ -193,12 +227,17 @@ export function GenerateWizard() {
     return (
       <div className="relative rounded-2xl border border-white/20 bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl p-8">
         <div className="text-center py-12">
-          <div className="text-6xl mb-6 animate-bounce">✨</div>
+          <div className="text-6xl mb-6 animate-bounce">
+            {generationMethod === 'two-stage' ? '✨' : '⚡'}
+          </div>
           <h2 className="text-2xl font-bold text-white mb-4">
             Generating Your Image...
           </h2>
           <p className="text-white/80 mb-8">
-            Our AI is working its magic! This may take 30-60 seconds.
+            {generationMethod === 'two-stage'
+              ? 'Creating photorealistic scene with Imagen, then compositing with Nano Banana. This may take 60-90 seconds.'
+              : 'Our AI is working its magic! This may take 30-60 seconds.'
+            }
           </p>
 
           {/* Loading animation */}
