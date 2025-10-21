@@ -1,0 +1,1 @@
+When starting a new conversation with a user - always look at the docs located in docs/
