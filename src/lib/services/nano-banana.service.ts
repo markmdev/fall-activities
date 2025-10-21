@@ -1,5 +1,5 @@
 import { GoogleGenAI } from '@google/genai'
-import { createClient } from '@/lib/supabase/server'
+import { createServiceClient } from '@/lib/supabase/service'
 import { urlToBase64, uploadGeneratedImage } from './storage.service'
 import type { Tables } from '@/types/database.types'
 
@@ -38,7 +38,8 @@ export async function generateImageWithParticipants(
     apiKey: process.env.GOOGLE_GENAI_API_KEY!,
   })
 
-  const supabase = await createClient()
+  // Use service role client to bypass RLS for image generation
+  const supabase = createServiceClient()
 
   // 1. Fetch activity details
   const { data: activity, error: activityError } = await supabase

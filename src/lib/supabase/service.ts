@@ -21,17 +21,25 @@ export function createServiceClient() {
   const supabaseUrl = process.env.SUPABASE_PROJECT_URL
   const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
 
+  console.log('🔑 [Service Client] Creating service role client...')
+  console.log('🔑 [Service Client] URL:', supabaseUrl ? `${supabaseUrl.substring(0, 30)}...` : 'NOT SET')
+  console.log('🔑 [Service Client] Service Key:', supabaseServiceKey ? `${supabaseServiceKey.substring(0, 20)}...` : 'NOT SET')
+
   if (!supabaseUrl || !supabaseServiceKey) {
+    console.error('❌ [Service Client] Missing environment variables!')
     throw new Error(
       'Missing Supabase environment variables. ' +
       'Ensure SUPABASE_PROJECT_URL and SUPABASE_SERVICE_ROLE_KEY are set.'
     )
   }
 
-  return createClient<Database>(supabaseUrl, supabaseServiceKey, {
+  const client = createClient<Database>(supabaseUrl, supabaseServiceKey, {
     auth: {
       autoRefreshToken: false,
       persistSession: false,
     },
   })
+
+  console.log('✅ [Service Client] Service role client created successfully')
+  return client
 }

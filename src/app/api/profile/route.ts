@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
 import { createClient } from '@/lib/supabase/server'
+import { createServiceClient } from '@/lib/supabase/service'
 import type { ErrorResponse } from '@/types/api.types'
 
 /**
@@ -126,7 +127,8 @@ export async function PATCH(request: NextRequest) {
     if (display_name !== undefined) updates.display_name = display_name
     if (bio !== undefined) updates.bio = bio
 
-    const supabase = await createClient()
+    // Use service role client to bypass RLS for profile update
+    const supabase = createServiceClient()
 
     const { data: profile, error } = await supabase
       .from('profiles')

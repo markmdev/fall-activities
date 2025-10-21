@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
-import { createClient } from '@/lib/supabase/server'
+import { createServiceClient } from '@/lib/supabase/service'
 import type { ErrorResponse } from '@/types/api.types'
 
 /**
@@ -31,7 +31,9 @@ export async function PATCH(
     }
 
     const { id: commentId } = await params
-    const supabase = await createClient()
+
+    // Use service role client to bypass RLS for comment operations
+    const supabase = createServiceClient()
 
     // Get current user's profile
     const { data: profile, error: profileError } = await supabase
@@ -158,7 +160,9 @@ export async function DELETE(
     }
 
     const { id: commentId } = await params
-    const supabase = await createClient()
+
+    // Use service role client to bypass RLS for comment operations
+    const supabase = createServiceClient()
 
     // Get current user's profile
     const { data: profile, error: profileError } = await supabase
