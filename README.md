@@ -1,36 +1,21 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+**fall activities** 🍂
 
-## Getting Started
+generate ai photos of you living your best autumn life
 
-First, run the development server:
+take a selfie, get instant images of yourself at iconic fall experiences around the world—no prompts needed. powered by gemini's nano banana model.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+**features**
+- snap a photo → instantly appear at koyo viewing in japan, día de los muertos celebrations, diwali festivals, oktoberfest, macy's parade, northern lights viewing, and more
+- vintage disposable camera aesthetic (think mid-2000s casual film photography)
+- every photo includes location pins
+- add friends and generate photos together
+- comment on each other's adventures
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+**the vibe**
+these aren't obviously ai photos—they look like the kind of shots that fill a cool twenty-something's instagram feed. the ones that make people think you're actually out there living it up.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+**tech**
+- gemini nano banana model for image generation
+- no prompt writing required—just your face and our models do the rest
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+perfect for when you want to look like you're everywhere at once this fall, without leaving your couch.
