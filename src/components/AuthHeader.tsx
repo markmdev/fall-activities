@@ -12,11 +12,11 @@ export default function AuthHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navLinks = [
-    { href: "/dashboard", label: "Dashboard", icon: "🏠" },
-    { href: "/feed", label: "Feed", icon: "📰" },
-    { href: "/generate", label: "Generate", icon: "✨" },
-    { href: "/friends", label: "Friends", icon: "👥" },
-    { href: "/profile", label: "Profile", icon: "👤" },
+    { href: "/dashboard", label: "Dashboard", icon: "" },
+    { href: "/feed", label: "Feed", icon: "" },
+    { href: "/generate", label: "Generate", icon: "" },
+    { href: "/friends", label: "Friends", icon: "" },
+    { href: "/profile", label: "Profile", icon: "" },
   ];
 
   const isActive = (href: string) => pathname === href;
@@ -29,7 +29,7 @@ export default function AuthHeader() {
           href="/"
           className="text-white font-bold text-xl hover:opacity-80 transition-opacity"
         >
-          🍂 Fall Activities
+          {/* Fall Activities */}
         </Link>
 
         {/* Desktop Navigation */}
@@ -62,7 +62,7 @@ export default function AuthHeader() {
                 className="md:hidden p-2 text-white hover:bg-white/10 rounded-lg transition-colors"
                 aria-label="Toggle menu"
               >
-                {mobileMenuOpen ? "✕" : "☰"}
+                {mobileMenuOpen ? "×" : "≡"}
               </button>
 
               <UserButton

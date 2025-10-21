@@ -333,6 +333,64 @@
   }
 }
 
+/* Floating element animations */
+@keyframes float-0 {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.6;
+  }
+  25% {
+    transform: translate(20px, -15px) scale(1.2);
+    opacity: 0.8;
+  }
+  50% {
+    transform: translate(-10px, 25px) scale(0.8);
+    opacity: 0.4;
+  }
+  75% {
+    transform: translate(15px, 10px) scale(1.1);
+    opacity: 0.7;
+  }
+}
+
+@keyframes float-1 {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.5;
+  }
+  33% {
+    transform: translate(-25px, 30px) scale(1.3);
+    opacity: 0.9;
+  }
+  66% {
+    transform: translate(30px, -20px) scale(0.7);
+    opacity: 0.3;
+  }
+}
+
+@keyframes float-2 {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.7;
+  }
+  20% {
+    transform: translate(15px, -25px) scale(1.15);
+    opacity: 0.9;
+  }
+  40% {
+    transform: translate(-10px, 15px) scale(0.85);
+    opacity: 0.4;
+  }
+  60% {
+    transform: translate(20px, 10px) scale(1.1);
+    opacity: 0.8;
+  }
+  80% {
+    transform: translate(-5px, -20px) scale(0.95);
+    opacity: 0.6;
+  }
+}
+
 @layer base {
   * {
     border-color: var(--border);

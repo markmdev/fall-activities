@@ -187,19 +187,46 @@ export async function generateImageWithParticipants(
     throw new Error(`Participants not found: ${participantsError?.message}`)
   }
 
-  // 3. Get avatar URLs from participants (avatar-only approach)
-  const participantsWithAvatars = participants.filter((p) => p.avatar_url)
+  // 3. Prefer primary source photos when available. For the creator, require one.
+  const { data: primaryPhotos, error: primaryPhotosError } = await supabase
+    .from('source_photos')
+    .select('profile_id,url,is_primary')
+    .in('profile_id', participantIds)
+    .eq('is_primary', true)
 
-  if (participantsWithAvatars.length === 0) {
-    throw new Error('Participants must have avatars uploaded. Please upload your avatar first.')
+  if (primaryPhotosError) {
+    throw new Error(`Failed to fetch source photos: ${primaryPhotosError.message}`)
   }
 
-  const avatarUrls = participantsWithAvatars.map((p) => p.avatar_url!)
+  const profileIdToPrimaryUrl = new Map<string, string>()
+  for (const photo of primaryPhotos || []) {
+    if (photo && photo.profile_id && photo.url) {
+      profileIdToPrimaryUrl.set(photo.profile_id as string, photo.url as string)
+    }
+  }
 
-  // 4. Convert avatar URLs to base64
-  const base64Photos = await Promise.all(
-    avatarUrls.map((url) => urlToBase64(url))
-  )
+  const chosenSourceUrls: string[] = []
+  for (const p of participants) {
+    if (p.id === creatorId) {
+      const creatorSourceUrl = profileIdToPrimaryUrl.get(p.id)
+      if (!creatorSourceUrl) {
+        throw new Error('No source photos for current user. Please capture a photo using your camera.')
+      }
+      chosenSourceUrls.push(creatorSourceUrl)
+    } else {
+      const friendSourceUrl = profileIdToPrimaryUrl.get(p.id) || p.avatar_url || null
+      if (friendSourceUrl) {
+        chosenSourceUrls.push(friendSourceUrl)
+      }
+    }
+  }
+
+  if (chosenSourceUrls.length === 0) {
+    throw new Error('No source photos available for generation')
+  }
+
+  // 4. Convert chosen source URLs to base64
+  const base64Photos = await Promise.all(chosenSourceUrls.map((url) => urlToBase64(url)))
 
   // 5. Build prompt for Gemini
   const participantNames = participants.map((p) => p.display_name).join(', ')
