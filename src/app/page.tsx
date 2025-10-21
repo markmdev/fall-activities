@@ -104,32 +104,56 @@ export default function Home() {
           </p>
         </div>
 
-        {/* Additional content section */}
+        {/* Features section */}
         <div className="space-y-8 py-16">
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div className="lg:col-span-7">
-              <div className="text-center lg:text-left">
-                <p className="text-white/80 text-lg mb-6">
-                  Discover amazing fall activities and create beautiful memories
+            <div className="lg:col-span-12">
+              <div className="text-center">
+                <p className="text-white/80 text-lg mb-8">
+                  Create AI-generated fall memories with your friends 🍂✨
                 </p>
-                <div className="flex flex-col sm:flex-row gap-4 lg:justify-start justify-center">
-                  <a 
-                    href="/dashboard" 
+                <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
+                  <a
+                    href="/dashboard"
                     className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-orange-500 to-yellow-500 hover:from-orange-600 hover:to-yellow-600 text-white font-semibold rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105"
                   >
-                    🏠 Go to Dashboard
+                    🏠 Get Started
                   </a>
-                  <a 
-                    href="#activities" 
+                  <a
+                    href="/feed"
                     className="inline-flex items-center px-6 py-3 bg-white/10 border border-white/20 text-white font-semibold rounded-lg transition-all duration-200 hover:bg-white/20 backdrop-blur-sm"
                   >
-                    🍂 Explore Activities
+                    📰 View Feed
                   </a>
                 </div>
+
+                {/* Feature cards */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
+                  <div className="relative rounded-2xl border border-white/20 bg-gradient-to-br from-purple-500/20 to-pink-500/20 backdrop-blur-xl p-6 text-center">
+                    <div className="text-5xl mb-4">✨</div>
+                    <h3 className="text-xl font-bold text-white mb-2">AI Generation</h3>
+                    <p className="text-white/70 text-sm">
+                      Create amazing AI images with your friends doing fun fall activities
+                    </p>
+                  </div>
+
+                  <div className="relative rounded-2xl border border-white/20 bg-gradient-to-br from-blue-500/20 to-cyan-500/20 backdrop-blur-xl p-6 text-center">
+                    <div className="text-5xl mb-4">👥</div>
+                    <h3 className="text-xl font-bold text-white mb-2">Social Network</h3>
+                    <p className="text-white/70 text-sm">
+                      Connect with friends, share memories, and engage with the community
+                    </p>
+                  </div>
+
+                  <div className="relative rounded-2xl border border-white/20 bg-gradient-to-br from-green-500/20 to-emerald-500/20 backdrop-blur-xl p-6 text-center">
+                    <div className="text-5xl mb-4">🎃</div>
+                    <h3 className="text-xl font-bold text-white mb-2">Fall Activities</h3>
+                    <p className="text-white/70 text-sm">
+                      Choose from 10 fun fall activities: pumpkin picking, hayrides, and more
+                    </p>
+                  </div>
+                </div>
               </div>
-            </div>
-            <div className="lg:col-span-5">
-              <ActivityImageWizard />
             </div>
           </section>
         </div>
