@@ -1,7 +1,7 @@
 import { Webhook } from 'svix'
 import { headers } from 'next/headers'
 import { WebhookEvent } from '@clerk/nextjs/server'
-import { createClient } from '@/lib/supabase/server'
+import { createServiceClient } from '@/lib/supabase/service'
 
 /**
  * Clerk Webhook Handler
@@ -63,7 +63,8 @@ export async function POST(req: Request) {
 
   // Handle different event types
   const eventType = evt.type
-  const supabase = await createClient()
+  // Use service role client to bypass RLS for system operations
+  const supabase = createServiceClient()
 
   try {
     switch (eventType) {

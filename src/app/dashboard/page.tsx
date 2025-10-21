@@ -1,113 +1,180 @@
+"use client";
+
 import AuthHeader from "@/components/AuthHeader";
+import { useProfile, useFriends } from "@/hooks";
+import { useUser } from "@clerk/nextjs";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { Button } from "@/components/ui/button";
 
 export default function Dashboard() {
+  const { isSignedIn, isLoaded } = useUser();
+  const router = useRouter();
+  const { profile, loading: profileLoading } = useProfile();
+  const { friends, loading: friendsLoading } = useFriends("pending");
+
+  const pendingRequests = friends.filter((f) => !f.isRequester);
+
+  useEffect(() => {
+    if (isLoaded && !isSignedIn) {
+      router.push("/");
+    }
+  }, [isSignedIn, isLoaded, router]);
+
+  if (!isLoaded || profileLoading) {
+    return (
+      <div className="min-h-screen relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-orange-500/20 via-yellow-500/10 to-red-500/20" />
+        <AuthHeader />
+        <main className="relative z-10 p-8 sm:p-16 md:p-24 lg:p-32 pt-20">
+          <div className="max-w-6xl mx-auto">
+            <div className="animate-pulse space-y-6">
+              <div className="h-16 bg-white/10 rounded-2xl w-1/3" />
+              <div className="h-48 bg-white/10 rounded-2xl" />
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="h-40 bg-white/10 rounded-2xl" />
+                <div className="h-40 bg-white/10 rounded-2xl" />
+                <div className="h-40 bg-white/10 rounded-2xl" />
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen relative overflow-hidden">
-      {/* Animated background layers */}
+      {/* Animated background */}
       <div className="absolute inset-0 z-0">
-        {/* Primary animated gradient background */}
-        <div 
+        <div
           className="absolute inset-0 opacity-60"
           style={{
             background: `
               radial-gradient(circle at 20% 80%, rgba(255, 107, 53, 0.3) 0%, transparent 50%),
               radial-gradient(circle at 80% 20%, rgba(255, 193, 7, 0.25) 0%, transparent 50%),
-              radial-gradient(circle at 40% 40%, rgba(255, 87, 34, 0.2) 0%, transparent 50%),
               linear-gradient(135deg, rgba(255, 152, 0, 0.1) 0%, rgba(255, 107, 53, 0.15) 100%)
             `,
-            backgroundSize: '400% 400%, 300% 300%, 500% 500%, 100% 100%',
-            animation: 'backgroundShift 20s ease-in-out infinite, gradientPulse 15s ease-in-out infinite'
-          }}
-        />
-        
-        {/* Floating orbs */}
-        <div className="absolute inset-0">
-          <div 
-            className="absolute w-96 h-96 rounded-full opacity-20 blur-3xl"
-            style={{
-              background: 'linear-gradient(45deg, #ff6b35, #ffc107)',
-              top: '10%',
-              left: '10%',
-              animation: 'floatOrb1 25s ease-in-out infinite'
-            }}
-          />
-          <div 
-            className="absolute w-80 h-80 rounded-full opacity-15 blur-3xl"
-            style={{
-              background: 'linear-gradient(135deg, #ff5722, #ff9800)',
-              top: '60%',
-              right: '15%',
-              animation: 'floatOrb2 30s ease-in-out infinite'
-            }}
-          />
-          <div 
-            className="absolute w-64 h-64 rounded-full opacity-25 blur-2xl"
-            style={{
-              background: 'linear-gradient(225deg, #ffc107, #ff6b35)',
-              bottom: '20%',
-              left: '30%',
-              animation: 'floatOrb3 35s ease-in-out infinite'
-            }}
-          />
-        </div>
-        
-        {/* Animated mesh gradient overlay */}
-        <div 
-          className="absolute inset-0 opacity-30"
-          style={{
-            background: `
-              conic-gradient(from 0deg at 50% 50%, 
-                rgba(255, 107, 53, 0.1) 0deg,
-                rgba(255, 193, 7, 0.1) 60deg,
-                rgba(255, 87, 34, 0.1) 120deg,
-                rgba(255, 152, 0, 0.1) 180deg,
-                rgba(255, 107, 53, 0.1) 240deg,
-                rgba(255, 193, 7, 0.1) 300deg,
-                rgba(255, 107, 53, 0.1) 360deg
-              )
-            `,
-            animation: 'meshRotate 40s linear infinite'
           }}
         />
       </div>
-      
-      <AuthHeader />
-      
-      <main className="relative z-10 p-8 sm:p-16 md:p-24 lg:p-32 space-y-10 pt-20">
-        <div className="relative">
-          {/* Text glow effect */}
-          <div 
-            className="absolute -inset-4 bg-gradient-to-r from-orange-500/20 via-yellow-500/20 to-red-500/20 blur-xl rounded-lg opacity-0 animate-pulse"
-            style={{ animation: 'textGlow 3s ease-in-out infinite' }}
-          />
-          
-          <h1 
-            className="relative text-5xl sm:text-6xl font-bold bg-gradient-to-r from-orange-400 via-yellow-400 to-red-400 bg-clip-text text-transparent drop-shadow-2xl animate-fadeInUp"
-            style={{
-              textShadow: '0 0 30px rgba(255, 107, 53, 0.5), 0 0 60px rgba(255, 193, 7, 0.3)',
-              animation: 'textFloat 6s ease-in-out infinite'
-            }}
-          >
-            Dashboard
-          </h1>
-          
-          <p 
-            className="text-white/90 drop-shadow-lg mt-3 text-lg sm:text-xl font-medium animate-fadeInUp"
-            style={{ 
-              animationDelay: '0.5s',
-              textShadow: '0 2px 10px rgba(0,0,0,0.3)'
-            }}
-          >
-            Welcome to your dashboard
-          </p>
-        </div>
 
-        {/* Dashboard content area - empty as requested */}
-        <div className="space-y-8 py-16">
-          <div className="text-center">
-            <p className="text-white/60 text-lg">
-              Your dashboard is ready for content
+      <AuthHeader />
+
+      <main className="relative z-10 p-8 sm:p-16 md:p-24 lg:p-32 space-y-8 pt-28">
+        <div className="max-w-6xl mx-auto space-y-8">
+          {/* Welcome header */}
+          <div>
+            <h1 className="text-4xl sm:text-5xl font-bold bg-gradient-to-r from-orange-400 via-yellow-400 to-red-400 bg-clip-text text-transparent">
+              Welcome back{profile ? `, ${profile.display_name}` : ""}! 👋
+            </h1>
+            <p className="text-white/80 mt-2 text-lg">
+              Ready to create some fall memories?
             </p>
+          </div>
+
+          {/* Profile card */}
+          {profile && (
+            <div className="relative rounded-2xl border border-white/20 bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl p-6">
+              <div className="flex items-center gap-4">
+                <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-white/20 bg-white/5 flex-shrink-0">
+                  {profile.avatar_url ? (
+                    <Image
+                      src={profile.avatar_url}
+                      alt={profile.display_name}
+                      width={80}
+                      height={80}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-4xl bg-gradient-to-br from-orange-500/20 to-yellow-500/20">
+                      👤
+                    </div>
+                  )}
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-xl font-bold text-white">{profile.display_name}</h3>
+                  <p className="text-white/70">@{profile.username}</p>
+                </div>
+                <Link href="/profile">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="bg-white/10 border-white/20 text-white hover:bg-white/20"
+                  >
+                    Edit Profile
+                  </Button>
+                </Link>
+              </div>
+
+              {!profile.avatar_url && (
+                <div className="mt-4 p-3 rounded-lg bg-orange-500/10 border border-orange-500/20 text-sm text-white/90">
+                  <span className="mr-2">⚠️</span>
+                  Upload an avatar to start generating AI images!
+                  <Link href="/profile" className="ml-2 underline hover:text-white">
+                    Go to profile →
+                  </Link>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Pending friend requests */}
+          {pendingRequests.length > 0 && !friendsLoading && (
+            <div className="relative rounded-2xl border border-yellow-500/30 bg-gradient-to-br from-yellow-500/10 to-orange-500/10 backdrop-blur-xl p-6">
+              <h3 className="text-lg font-semibold text-white mb-3">
+                🔔 Friend Requests ({pendingRequests.length})
+              </h3>
+              <p className="text-white/80 text-sm mb-3">
+                You have pending friend requests waiting for you
+              </p>
+              <Link href="/friends">
+                <Button size="sm" className="bg-gradient-to-r from-orange-500 to-yellow-500 hover:from-orange-600 hover:to-yellow-600 text-white">
+                  View Requests
+                </Button>
+              </Link>
+            </div>
+          )}
+
+          {/* Quick actions */}
+          <div>
+            <h2 className="text-2xl font-bold text-white mb-4">Quick Actions</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <Link
+                href="/generate"
+                className="group relative rounded-2xl border border-white/20 bg-gradient-to-br from-purple-500/20 to-pink-500/20 backdrop-blur-xl p-6 hover:scale-105 transition-transform"
+              >
+                <div className="text-5xl mb-3">✨</div>
+                <h3 className="text-xl font-semibold text-white mb-2">Generate Image</h3>
+                <p className="text-white/70 text-sm">
+                  Create AI images with your friends
+                </p>
+              </Link>
+
+              <Link
+                href="/feed"
+                className="group relative rounded-2xl border border-white/20 bg-gradient-to-br from-blue-500/20 to-cyan-500/20 backdrop-blur-xl p-6 hover:scale-105 transition-transform"
+              >
+                <div className="text-5xl mb-3">📰</div>
+                <h3 className="text-xl font-semibold text-white mb-2">View Feed</h3>
+                <p className="text-white/70 text-sm">
+                  See what everyone's sharing
+                </p>
+              </Link>
+
+              <Link
+                href="/friends"
+                className="group relative rounded-2xl border border-white/20 bg-gradient-to-br from-green-500/20 to-emerald-500/20 backdrop-blur-xl p-6 hover:scale-105 transition-transform"
+              >
+                <div className="text-5xl mb-3">👥</div>
+                <h3 className="text-xl font-semibold text-white mb-2">Find Friends</h3>
+                <p className="text-white/70 text-sm">
+                  Connect with others and grow your network
+                </p>
+              </Link>
+            </div>
           </div>
         </div>
       </main>
