@@ -94,7 +94,7 @@ export function GenerateWizard() {
       <div className="relative rounded-2xl border border-white/20 bg-linear-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl p-8">
         <div className="space-y-6">
           <div className="text-center">
-            <div className="text-6xl mb-4">📷</div>
+            <div className="text-6xl mb-4"></div>
             <h2 className="text-2xl font-bold text-white mb-2">Take a quick selfie</h2>
             <p className="text-white/80 max-w-xl mx-auto">
               We use this photo as the source for AI generation. Your profile avatar is not used.
@@ -127,7 +127,7 @@ export function GenerateWizard() {
     return (
       <div className="relative rounded-2xl border border-white/20 bg-linear-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl p-8">
         <h2 className="text-2xl font-bold text-white mb-2">
-          Select Friends 👥
+          Select Friends
         </h2>
         <p className="text-white/70 mb-6">
           Choose friends to include in the image (you'll be included automatically)
@@ -151,7 +151,7 @@ export function GenerateWizard() {
                     : 'bg-white/5 border-white/10 hover:bg-white/10'
                 }`}
               >
-                <div className="text-2xl mb-2">✨</div>
+                <div className="text-2xl mb-2"></div>
                 <div className="text-white font-semibold text-sm">Photorealistic</div>
                 <div className="text-white/60 text-xs mt-1">Two-stage AI (Recommended)</div>
               </button>
@@ -163,7 +163,7 @@ export function GenerateWizard() {
                     : 'bg-white/5 border-white/10 hover:bg-white/10'
                 }`}
               >
-                <div className="text-2xl mb-2">⚡</div>
+                <div className="text-2xl mb-2"></div>
                 <div className="text-white font-semibold text-sm">Fast</div>
                 <div className="text-white/60 text-xs mt-1">Single-stage (Legacy)</div>
               </button>
@@ -176,7 +176,7 @@ export function GenerateWizard() {
             disabled={selectedFriendIds.length === 0}
             className="w-full bg-linear-to-r from-orange-500 to-yellow-500 hover:from-orange-600 hover:to-yellow-600 text-white"
           >
-            Generate Image ✨
+            Generate Image
           </Button>
         </div>
       </div>
@@ -189,7 +189,7 @@ export function GenerateWizard() {
       <div className="relative rounded-2xl border border-white/20 bg-linear-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl p-8">
         <div className="text-center py-12">
           <div className="text-6xl mb-6 animate-bounce">
-            {generationMethod === 'two-stage' ? '✨' : '⚡'}
+            {generationMethod === 'two-stage' ? '' : ''}
           </div>
           <h2 className="text-2xl font-bold text-white mb-4">
             Generating Your Image...
