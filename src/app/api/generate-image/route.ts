@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
 import { createClient } from '@/lib/supabase/server'
 import { generateImageWithParticipants } from '@/lib/services/nano-banana.service'
+import { generateTwoStageImage } from '@/lib/services/two-stage-generation.service'
 import type {
   GenerateImageRequest,
   GenerateImageResponse,
@@ -19,6 +20,12 @@ import type {
  * - activityId: UUID of the activity
  * - participantIds: Array of profile UUIDs to include in the image
  * - generationType: 'manual' or 'suggested'
+ * - generationMethod: 'single-stage' or 'two-stage' (optional, default: 'single-stage')
+ * - sceneReferenceId: Number 1-30 for specific scene (optional, two-stage only)
+ *
+ * Generation methods:
+ * - single-stage: Direct image generation with Gemini (legacy, faster)
+ * - two-stage: Imagen scene + Nano Banana compositing (photorealistic)
  *
  * @returns Generated image URL and metadata
  */
@@ -60,7 +67,13 @@ export async function POST(request: NextRequest) {
     // 3. Parse and validate request body
     const body: GenerateImageRequest = await request.json()
 
-    const { activityId, participantIds, generationType } = body
+    const {
+      activityId,
+      participantIds,
+      generationType,
+      generationMethod = 'single-stage', // Default to single-stage for backward compatibility
+      sceneReferenceId
+    } = body
 
     if (!activityId || !participantIds || !Array.isArray(participantIds)) {
       return NextResponse.json<ErrorResponse>(
@@ -92,6 +105,29 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    if (!['single-stage', 'two-stage'].includes(generationMethod)) {
+      return NextResponse.json<ErrorResponse>(
+        {
+          error: 'INVALID_REQUEST',
+          message: 'generationMethod must be "single-stage" or "two-stage"',
+        },
+        { status: 400 }
+      )
+    }
+
+    // Validate sceneReferenceId if provided (must be 1-30)
+    if (sceneReferenceId !== undefined) {
+      if (typeof sceneReferenceId !== 'number' || sceneReferenceId < 1 || sceneReferenceId > 30) {
+        return NextResponse.json<ErrorResponse>(
+          {
+            error: 'INVALID_REQUEST',
+            message: 'sceneReferenceId must be a number between 1 and 30',
+          },
+          { status: 400 }
+        )
+      }
+    }
+
     // 4. Verify user is one of the participants (optional validation)
     // For now, we'll allow anyone to create images with any participants
     // You can uncomment this if you want stricter validation:
@@ -106,13 +142,29 @@ export async function POST(request: NextRequest) {
     //   )
     // }
 
-    // 5. Generate the image
-    const result = await generateImageWithParticipants({
-      activityId,
-      participantIds,
-      creatorId: profile.id,
-      generationType,
-    })
+    // 5. Generate the image (route based on generation method)
+    console.log(`🎨 [Generate API] Using ${generationMethod} generation method`)
+
+    let result
+
+    if (generationMethod === 'two-stage') {
+      // Two-stage: Imagen scene + Nano Banana compositing
+      result = await generateTwoStageImage({
+        activityId,
+        participantIds,
+        creatorId: profile.id,
+        generationType,
+        sceneReferenceId,
+      })
+    } else {
+      // Single-stage: Direct Gemini generation (legacy)
+      result = await generateImageWithParticipants({
+        activityId,
+        participantIds,
+        creatorId: profile.id,
+        generationType,
+      })
+    }
 
     // 6. Format response
     const participants: Participant[] = result.participants.map((p) => ({
@@ -134,6 +186,12 @@ export async function POST(request: NextRequest) {
       prompt: result.prompt,
       participants,
       activity,
+      // Include scene metadata for two-stage generations
+      ...(generationMethod === 'two-stage' && 'sceneImageUrl' in result && {
+        sceneImageUrl: result.sceneImageUrl,
+        sceneLocation: result.sceneLocation,
+        sceneReferenceId: result.sceneReferenceId,
+      }),
     }
 
     return NextResponse.json(response, { status: 201 })

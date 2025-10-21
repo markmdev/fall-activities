@@ -7,6 +7,8 @@ export interface GenerateImageRequest {
   activityId: string
   participantIds: string[] // Profile IDs to include in the image
   generationType: 'manual' | 'suggested'
+  generationMethod?: 'single-stage' | 'two-stage' // Default: 'single-stage'
+  sceneReferenceId?: number // Optional: Force specific scene (1-30), two-stage only
 }
 
 /**
@@ -18,6 +20,10 @@ export interface GenerateImageResponse {
   prompt: string
   participants: Participant[]
   activity: Activity
+  // Two-stage generation metadata (only present for two-stage)
+  sceneImageUrl?: string
+  sceneLocation?: string
+  sceneReferenceId?: number
 }
 
 /**

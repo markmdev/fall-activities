@@ -127,31 +127,46 @@ export type Database = {
           activity_id: string
           created_at: string
           creator_id: string
+          generation_method: string | null
           generation_type: Database["public"]["Enums"]["generation_type"]
           id: string
           image_url: string
           is_public: boolean
           prompt: string
+          scene_description: string | null
+          scene_image_url: string | null
+          scene_location: string | null
+          scene_reference_id: number | null
         }
         Insert: {
           activity_id: string
           created_at?: string
           creator_id: string
+          generation_method?: string | null
           generation_type?: Database["public"]["Enums"]["generation_type"]
           id?: string
           image_url: string
           is_public?: boolean
           prompt: string
+          scene_description?: string | null
+          scene_image_url?: string | null
+          scene_location?: string | null
+          scene_reference_id?: number | null
         }
         Update: {
           activity_id?: string
           created_at?: string
           creator_id?: string
+          generation_method?: string | null
           generation_type?: Database["public"]["Enums"]["generation_type"]
           id?: string
           image_url?: string
           is_public?: boolean
           prompt?: string
+          scene_description?: string | null
+          scene_image_url?: string | null
+          scene_location?: string | null
+          scene_reference_id?: number | null
         }
         Relationships: [
           {
