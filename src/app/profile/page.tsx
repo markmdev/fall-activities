@@ -26,7 +26,7 @@ export default function ProfilePage() {
       <div className="min-h-screen relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-orange-500/20 via-yellow-500/10 to-red-500/20" />
         <AuthHeader />
-        <main className="relative z-10 p-8 sm:p-16 md:p-24 lg:p-32 pt-20">
+        <main className="relative z-10 p-8 sm:p-16 md:p-24 lg:p-32 pt-28">
           <div className="max-w-4xl mx-auto">
             {/* Loading skeleton */}
             <div className="animate-pulse space-y-6">
@@ -45,7 +45,7 @@ export default function ProfilePage() {
       <div className="min-h-screen relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-orange-500/20 via-yellow-500/10 to-red-500/20" />
         <AuthHeader />
-        <main className="relative z-10 p-8 sm:p-16 md:p-24 lg:p-32 pt-20">
+        <main className="relative z-10 p-8 sm:p-16 md:p-24 lg:p-32 pt-28">
           <div className="max-w-4xl mx-auto">
             <div className="rounded-2xl bg-red-500/10 border border-red-500/20 p-6 text-white">
               <p className="font-semibold">Error loading profile</p>
@@ -68,7 +68,7 @@ export default function ProfilePage() {
       <div className="min-h-screen relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-orange-500/20 via-yellow-500/10 to-red-500/20" />
         <AuthHeader />
-        <main className="relative z-10 p-8 sm:p-16 md:p-24 lg:p-32 pt-20">
+        <main className="relative z-10 p-8 sm:p-16 md:p-24 lg:p-32 pt-28">
           <div className="max-w-4xl mx-auto">
             <div className="rounded-2xl bg-white/10 border border-white/20 p-6 text-white text-center">
               <p className="text-lg font-semibold">Profile not found</p>

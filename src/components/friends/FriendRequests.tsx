@@ -3,6 +3,7 @@
 import { FriendCard } from "./FriendCard";
 import { useFriends } from "@/hooks";
 import type { Friend } from "@/hooks";
+import { Mail } from "lucide-react";
 
 interface FriendRequestsProps {
   requests: Friend[]; // Requests TO me
@@ -50,7 +51,9 @@ export function FriendRequests({ requests, sentRequests, loading }: FriendReques
   if (!hasRequests && !hasSentRequests) {
     return (
       <div className="text-center py-12">
-        <div className="text-6xl mb-4">📬</div>
+        <div className="w-16 h-16 mx-auto mb-4 text-white/40">
+          <Mail className="w-full h-full" />
+        </div>
         <h3 className="text-xl font-semibold text-white mb-2">
           No pending requests
         </h3>

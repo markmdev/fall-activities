@@ -9,6 +9,7 @@ import { UserSearch } from "@/components/friends/UserSearch";
 import { useUser } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { Users, Mail, Search } from "lucide-react";
 
 type Tab = "friends" | "requests" | "find";
 
@@ -45,9 +46,9 @@ export default function FriendsPage() {
   }
 
   const tabs = [
-    { id: "friends" as Tab, label: "My Friends", count: acceptedFriends.length, icon: "👥" },
-    { id: "requests" as Tab, label: "Requests", count: pendingRequests.length, icon: "📬" },
-    { id: "find" as Tab, label: "Find Friends", icon: "🔍" },
+    { id: "friends" as Tab, label: "My Friends", count: acceptedFriends.length, icon: Users },
+    { id: "requests" as Tab, label: "Requests", count: pendingRequests.length, icon: Mail },
+    { id: "find" as Tab, label: "Find Friends", icon: Search },
   ];
 
   return (
@@ -92,7 +93,7 @@ export default function FriendsPage() {
                     : "bg-white/5 text-white/70 hover:bg-white/10 hover:text-white"
                 }`}
               >
-                <span className="mr-2">{tab.icon}</span>
+                <tab.icon className="w-4 h-4 mr-2 inline" />
                 {tab.label}
                 {tab.count !== undefined && (
                   <span className="ml-2 px-2 py-0.5 bg-white/20 rounded-full text-xs">
