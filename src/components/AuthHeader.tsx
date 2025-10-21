@@ -10,7 +10,7 @@ export default function AuthHeader() {
     <header className="absolute top-0 left-0 right-0 z-20 p-6">
       <div className="flex justify-between items-center">
         <div className="text-white font-bold text-xl">
-          Fall Activities
+          {/* Fall Activities */}
         </div>
         
         <div className="flex items-center gap-4">

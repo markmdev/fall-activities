@@ -66,12 +66,12 @@ export function BentoGrid({
 export function useDefaultBentoItems(): GridItem[] {
   return React.useMemo(
     () => [
-      { id: "hero", src: "/back2.jpg", alt: "Crisp fall forest with golden leaves" },
-      { id: "leaf", src: "/back1.png", alt: "Fallen leaves on a wooden path" },
-      { id: "pumpkin", src: "/back4.jpg", alt: "Pumpkins and autumn decor scene" },
-      { id: "hike", src: "/back3.jpg", alt: "Trail through colorful fall woods" },
-      { id: "canoe", src: "/back2.jpg", alt: "Lake reflecting autumn trees" },
-      { id: "cabin", src: "/back4.jpg", alt: "Cozy cabin in the woods" },
+      { id: "hero", src: "https://cdn.tie.uz/back3.jpg", alt: "Crisp fall forest with golden leaves" },
+      { id: "leaf", src: "https://cdn.tie.uz/back3.jpg", alt: "Fallen leaves on a wooden path" },
+      { id: "pumpkin", src: "https://cdn.tie.uz/back3.jpg", alt: "Pumpkins and autumn decor scene" },
+      { id: "hike", src: "https://cdn.tie.uz/back3.jpg", alt: "Trail through colorful fall woods" },
+      { id: "canoe", src: "https://cdn.tie.uz/back3.jpg", alt: "Lake reflecting autumn trees" },
+      { id: "cabin", src: "https://cdn.tie.uz/back3.jpg", alt: "Cozy cabin in the woods" },
     ],
     []
   );
