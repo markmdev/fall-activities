@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createServiceClient } from '@/lib/supabase/service'
 
 /**
  * Uploads a generated image (base64) to Supabase Storage
@@ -10,7 +10,8 @@ export async function uploadGeneratedImage(
   base64Data: string,
   fileName: string
 ): Promise<string> {
-  const supabase = await createClient()
+  // Use service role client to bypass RLS for storage uploads
+  const supabase = createServiceClient()
 
   // Convert base64 to buffer
   const buffer = Buffer.from(base64Data, 'base64')
@@ -45,7 +46,8 @@ export async function uploadGeneratedImage(
  * @returns Array of source photo URLs and metadata
  */
 export async function getSourcePhotos(profileId: string) {
-  const supabase = await createClient()
+  // Use service role client to bypass RLS
+  const supabase = createServiceClient()
 
   const { data, error } = await supabase
     .from('source_photos')
