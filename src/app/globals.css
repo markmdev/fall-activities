@@ -149,12 +149,197 @@
   }
 }
 
+/* Gradient shift animation for card borders and overlays */
+@keyframes gradientShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* Enhanced card hover animations */
+@keyframes cardFloat {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(0.5deg);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%) skewX(-12deg);
+  }
+  100% {
+    transform: translateX(200%) skewX(-12deg);
+  }
+}
+
+/* Background animation keyframes */
+@keyframes backgroundShift {
+  0%, 100% {
+    background-position: 0% 0%, 0% 0%, 0% 0%, 0% 0%;
+  }
+  25% {
+    background-position: 100% 50%, 50% 100%, 25% 75%, 0% 0%;
+  }
+  50% {
+    background-position: 50% 100%, 100% 0%, 75% 25%, 0% 0%;
+  }
+  75% {
+    background-position: 0% 50%, 50% 0%, 50% 50%, 0% 0%;
+  }
+}
+
+@keyframes gradientPulse {
+  0%, 100% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.05);
+  }
+}
+
+/* Floating orb animations */
+@keyframes floatOrb1 {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  25% {
+    transform: translate(50px, -30px) scale(1.1);
+  }
+  50% {
+    transform: translate(20px, 40px) scale(0.9);
+  }
+  75% {
+    transform: translate(-30px, 20px) scale(1.05);
+  }
+}
+
+@keyframes floatOrb2 {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(-40px, 60px) scale(1.2);
+  }
+  66% {
+    transform: translate(60px, -20px) scale(0.8);
+  }
+}
+
+@keyframes floatOrb3 {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  20% {
+    transform: translate(30px, -50px) scale(1.15);
+  }
+  40% {
+    transform: translate(-20px, 30px) scale(0.85);
+  }
+  60% {
+    transform: translate(40px, 20px) scale(1.1);
+  }
+  80% {
+    transform: translate(-10px, -40px) scale(0.95);
+  }
+}
+
+/* Mesh gradient rotation */
+@keyframes meshRotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* Text animations */
+@keyframes fadeInUp {
+  0% {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Auto-hover animations for bento cards */
+@keyframes autoHoverPulse {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+  }
+  50% {
+    transform: scale(1.05) rotate(1deg);
+    box-shadow: 0 25px 50px rgba(0,0,0,0.25);
+  }
+}
+
+@keyframes autoHoverGlow {
+  0%, 100% {
+    box-shadow: 
+      0 8px 32px rgba(0,0,0,0.12),
+      inset 0 1px 0 rgba(255,255,255,0.2),
+      inset 0 -1px 0 rgba(255,255,255,0.1);
+  }
+  50% {
+    box-shadow: 
+      0 12px 40px rgba(255,107,53,0.2),
+      inset 0 1px 0 rgba(255,255,255,0.3),
+      inset 0 -1px 0 rgba(255,255,255,0.2),
+      0 0 20px rgba(255,193,7,0.3);
+  }
+}
+
+@keyframes autoHoverShimmer {
+  0% {
+    transform: translateX(-100%) skewX(-12deg);
+  }
+  100% {
+    transform: translateX(200%) skewX(-12deg);
+  }
+}
+
+@keyframes textFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes textGlow {
+  0%, 100% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
 @layer base {
   * {
     border-color: var(--border);
     outline-color: color-mix(in srgb, var(--ring) 50%, transparent);
   }
   body {
+    font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
     background-color: var(--background);
     color: var(--foreground);
     background-image: url('https://cdn.tie.uz/back3.jpg');
@@ -163,7 +348,6 @@
     background-repeat: no-repeat;
     background-attachment: fixed;
     min-height: 100vh;
-    filter: brightness(1.4) contrast(1.05) saturate(1.1);
     position: relative;
     overflow-x: hidden;
   }

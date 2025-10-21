@@ -67,7 +67,7 @@ export async function generateImageWithParticipants(
 
   // Get primary photo for each participant (or first photo if no primary)
   const primaryPhotos = sourcePhotosArrays
-    .map((photos) => photos.find((p) => p.is_primary) || photos[0])
+    .map((photos: any[]) => photos.find((p: any) => p.is_primary) || photos[0])
     .filter(Boolean)
 
   if (primaryPhotos.length === 0) {
@@ -76,7 +76,7 @@ export async function generateImageWithParticipants(
 
   // 4. Convert photos to base64
   const base64Photos = await Promise.all(
-    primaryPhotos.map((photo) => urlToBase64(photo.url))
+    primaryPhotos.map((photo: any) => urlToBase64(photo.url))
   )
 
   // 5. Build prompt for Gemini
@@ -93,7 +93,7 @@ export async function generateImageWithParticipants(
   // 6. Prepare Gemini API request with multi-image composition
   const contentParts = [
     // Add all source photos first
-    ...base64Photos.map((base64) => ({
+    ...base64Photos.map((base64: string) => ({
       inlineData: {
         mimeType: 'image/png' as const,
         data: base64,
@@ -117,10 +117,12 @@ export async function generateImageWithParticipants(
   // 8. Extract generated image from response
   let generatedImageBase64: string | null = null
 
-  for (const part of response.candidates[0].content.parts) {
-    if (part.inlineData) {
-      generatedImageBase64 = part.inlineData.data
-      break
+  if (response.candidates && response.candidates[0] && response.candidates[0].content && response.candidates[0].content.parts) {
+    for (const part of response.candidates[0].content.parts) {
+      if (part.inlineData) {
+        generatedImageBase64 = part.inlineData.data || null
+        break
+      }
     }
   }
 
