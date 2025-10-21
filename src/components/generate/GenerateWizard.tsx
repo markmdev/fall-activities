@@ -1,14 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { useProfile, useActivities, useFriends, useGenerateImage } from "@/hooks";
+import { useProfile, useActivities, useFriends, useGenerateImage, useSourcePhotos } from "@/hooks";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ActivitySelector } from "./ActivitySelector";
 import { FriendSelector } from "./FriendSelector";
 import { GeneratedImagePreview } from "./GeneratedImagePreview";
+import { CameraCapture } from "./CameraCapture";
 
-type Step = "check-avatar" | "select-activity" | "select-friends" | "generating" | "done";
+type Step = "capture-photo" | "select-activity" | "select-friends" | "generating" | "done";
 
 export function GenerateWizard() {
   const { profile, loading: profileLoading } = useProfile();
@@ -16,16 +17,27 @@ export function GenerateWizard() {
   const { friends, loading: friendsLoading } = useFriends("accepted");
   const { generateImage, loading: generating, error: generateError } = useGenerateImage();
 
-  const [step, setStep] = useState<Step>("check-avatar");
+  const [step, setStep] = useState<Step>("capture-photo");
   const [selectedActivityId, setSelectedActivityId] = useState<string | null>(null);
   const [selectedFriendIds, setSelectedFriendIds] = useState<string[]>([]);
   const [generatedImageUrl, setGeneratedImageUrl] = useState<string | null>(null);
   const [generatedImageId, setGeneratedImageId] = useState<string | null>(null);
+  const { uploadPhoto } = useSourcePhotos();
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
-  // Check avatar and move to next step
-  const handleAvatarCheck = () => {
-    if (profile?.avatar_url) {
+  // Capture step: upload captured photo and move to next step
+  const handleCaptureAndUpload = async (file: File) => {
+    try {
+      setUploading(true);
+      setUploadError(null);
+      // Mark as primary so generation will use it
+      await uploadPhoto(file, true);
       setStep("select-activity");
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : "Failed to upload photo");
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -67,10 +79,10 @@ export function GenerateWizard() {
     setGeneratedImageId(null);
   };
 
-  // Loading states
-  if (profileLoading || activitiesLoading || friendsLoading) {
+  // Loading states (don't block camera step on other loads)
+  if (step !== "capture-photo" && (profileLoading || activitiesLoading || friendsLoading)) {
     return (
-      <div className="relative rounded-2xl border border-white/20 bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl p-8">
+      <div className="relative rounded-2xl border border-white/20 bg-linear-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl p-8">
         <div className="animate-pulse space-y-4">
           <div className="h-8 bg-white/10 rounded w-1/3" />
           <div className="h-64 bg-white/10 rounded" />
@@ -79,30 +91,34 @@ export function GenerateWizard() {
     );
   }
 
-  // Step 1: Check avatar
-  if (step === "check-avatar" || !profile?.avatar_url) {
+  // Step 1: Capture photo with webcam (replaces avatar requirement)
+  if (step === "capture-photo") {
     return (
-      <div className="relative rounded-2xl border border-white/20 bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl p-8">
-        <div className="text-center py-12">
-          <div className="text-6xl mb-6">📸</div>
-          <h2 className="text-2xl font-bold text-white mb-4">Avatar Required</h2>
-          <p className="text-white/80 mb-6 max-w-md mx-auto">
-            You need to upload an avatar before generating AI images. Your avatar will be used as the
-            source for the AI generation.
-          </p>
-          {profile?.avatar_url ? (
-            <Button
-              onClick={handleAvatarCheck}
-              className="bg-gradient-to-r from-orange-500 to-yellow-500 hover:from-orange-600 hover:to-yellow-600 text-white"
-            >
-              Continue to Generate
-            </Button>
-          ) : (
-            <Link href="/profile">
-              <Button className="bg-gradient-to-r from-orange-500 to-yellow-500 hover:from-orange-600 hover:to-yellow-600 text-white">
-                Upload Avatar
-              </Button>
-            </Link>
+      <div className="relative rounded-2xl border border-white/20 bg-linear-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl p-8">
+        <div className="space-y-6">
+          <div className="text-center">
+            <div className="text-6xl mb-4">📷</div>
+            <h2 className="text-2xl font-bold text-white mb-2">Take a quick selfie</h2>
+            <p className="text-white/80 max-w-xl mx-auto">
+              We use this photo as the source for AI generation. Your profile avatar is not used.
+            </p>
+          </div>
+          <CameraCapture onCapture={handleCaptureAndUpload} />
+          {uploadError && (
+            <div className="p-4 rounded-lg bg-red-500/10 border border-red-500/20 text-red-200">
+              <p className="font-semibold mb-1">Upload Failed</p>
+              <p className="text-sm">{uploadError}</p>
+            </div>
+          )}
+          {uploading && (
+            <div className="text-center text-white/80">Uploading photo...</div>
+          )}
+          {!profileLoading && (
+            <div className="text-center">
+              <Link href="/profile" className="text-white/60 underline hover:text-white/90 text-sm">
+                Manage your source photos in profile
+              </Link>
+            </div>
           )}
         </div>
       </div>
@@ -112,7 +128,7 @@ export function GenerateWizard() {
   // Step 2: Select activity
   if (step === "select-activity") {
     return (
-      <div className="relative rounded-2xl border border-white/20 bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl p-8">
+      <div className="relative rounded-2xl border border-white/20 bg-linear-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl p-8">
         <h2 className="text-2xl font-bold text-white mb-6">
           Step 1: Choose Activity 🍂
         </h2>
@@ -132,7 +148,7 @@ export function GenerateWizard() {
     return (
       <div className="space-y-6">
         {/* Selected activity badge */}
-        <div className="relative rounded-2xl border border-white/20 bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl p-4">
+        <div className="relative rounded-2xl border border-white/20 bg-linear-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl p-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <span className="text-3xl">{selectedActivity?.emoji}</span>
@@ -153,7 +169,7 @@ export function GenerateWizard() {
         </div>
 
         {/* Friend selector */}
-        <div className="relative rounded-2xl border border-white/20 bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl p-8">
+        <div className="relative rounded-2xl border border-white/20 bg-linear-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl p-8">
           <h2 className="text-2xl font-bold text-white mb-2">
             Step 2: Select Friends 👥
           </h2>
@@ -171,7 +187,7 @@ export function GenerateWizard() {
             <Button
               onClick={handleGenerate}
               disabled={selectedFriendIds.length === 0}
-              className="flex-1 bg-gradient-to-r from-orange-500 to-yellow-500 hover:from-orange-600 hover:to-yellow-600 text-white"
+              className="flex-1 bg-linear-to-r from-orange-500 to-yellow-500 hover:from-orange-600 hover:to-yellow-600 text-white"
             >
               Generate Image ✨
             </Button>
@@ -191,7 +207,7 @@ export function GenerateWizard() {
   // Step 4: Generating
   if (step === "generating") {
     return (
-      <div className="relative rounded-2xl border border-white/20 bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl p-8">
+      <div className="relative rounded-2xl border border-white/20 bg-linear-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl p-8">
         <div className="text-center py-12">
           <div className="text-6xl mb-6 animate-bounce">✨</div>
           <h2 className="text-2xl font-bold text-white mb-4">
