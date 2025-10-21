@@ -1,103 +1,144 @@
-import Image from "next/image";
+import BentoShowcase from "@/components/BentoShowcase";
+import AuthHeader from "@/components/AuthHeader";
+import ActivityImageWizard from "@/components/ActivityImageWizard";
 
 export default function Home() {
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
+    <div className="min-h-screen relative overflow-hidden">
+      {/* Animated background layers */}
+      <div className="absolute inset-0 z-0">
+        {/* Primary animated gradient background */}
+        <div 
+          className="absolute inset-0 opacity-60"
+          style={{
+            background: `
+              radial-gradient(circle at 20% 80%, rgba(255, 107, 53, 0.3) 0%, transparent 50%),
+              radial-gradient(circle at 80% 20%, rgba(255, 193, 7, 0.25) 0%, transparent 50%),
+              radial-gradient(circle at 40% 40%, rgba(255, 87, 34, 0.2) 0%, transparent 50%),
+              linear-gradient(135deg, rgba(255, 152, 0, 0.1) 0%, rgba(255, 107, 53, 0.15) 100%)
+            `,
+            backgroundSize: '400% 400%, 300% 300%, 500% 500%, 100% 100%',
+            animation: 'backgroundShift 20s ease-in-out infinite, gradientPulse 15s ease-in-out infinite'
+          }}
         />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+        
+        {/* Floating orbs */}
+        <div className="absolute inset-0">
+          <div 
+            className="absolute w-96 h-96 rounded-full opacity-20 blur-3xl"
+            style={{
+              background: 'linear-gradient(45deg, #ff6b35, #ffc107)',
+              top: '10%',
+              left: '10%',
+              animation: 'floatOrb1 25s ease-in-out infinite'
+            }}
+          />
+          <div 
+            className="absolute w-80 h-80 rounded-full opacity-15 blur-3xl"
+            style={{
+              background: 'linear-gradient(135deg, #ff5722, #ff9800)',
+              top: '60%',
+              right: '15%',
+              animation: 'floatOrb2 30s ease-in-out infinite'
+            }}
+          />
+          <div 
+            className="absolute w-64 h-64 rounded-full opacity-25 blur-2xl"
+            style={{
+              background: 'linear-gradient(225deg, #ffc107, #ff6b35)',
+              bottom: '20%',
+              left: '30%',
+              animation: 'floatOrb3 35s ease-in-out infinite'
+            }}
+          />
         </div>
+        
+        {/* Animated mesh gradient overlay */}
+        <div 
+          className="absolute inset-0 opacity-30"
+          style={{
+            background: `
+              conic-gradient(from 0deg at 50% 50%, 
+                rgba(255, 107, 53, 0.1) 0deg,
+                rgba(255, 193, 7, 0.1) 60deg,
+                rgba(255, 87, 34, 0.1) 120deg,
+                rgba(255, 152, 0, 0.1) 180deg,
+                rgba(255, 107, 53, 0.1) 240deg,
+                rgba(255, 193, 7, 0.1) 300deg,
+                rgba(255, 107, 53, 0.1) 360deg
+              )
+            `,
+            animation: 'meshRotate 40s linear infinite'
+          }}
+        />
+      </div>
+      
+      <AuthHeader />
+      
+      <main className="relative z-10 p-8 sm:p-16 md:p-24 lg:p-32 space-y-10 pt-20">
+        <div className="relative">
+          {/* Text glow effect */}
+          <div 
+            className="absolute -inset-4 bg-gradient-to-r from-orange-500/20 via-yellow-500/20 to-red-500/20 blur-xl rounded-lg opacity-0 animate-pulse"
+            style={{ animation: 'textGlow 3s ease-in-out infinite' }}
+          />
+          
+          <h1 
+            className="relative text-5xl sm:text-6xl font-bold bg-gradient-to-r from-orange-400 via-yellow-400 to-red-400 bg-clip-text text-transparent drop-shadow-2xl animate-fadeInUp"
+            style={{
+              textShadow: '0 0 30px rgba(255, 107, 53, 0.5), 0 0 60px rgba(255, 193, 7, 0.3)',
+              animation: 'textFloat 6s ease-in-out infinite'
+            }}
+          >
+            Fall Activities
+          </h1>
+          
+          <p 
+            className="text-white/90 drop-shadow-lg mt-3 text-lg sm:text-xl font-medium animate-fadeInUp"
+            style={{ 
+              animationDelay: '0.5s',
+              textShadow: '0 2px 10px rgba(0,0,0,0.3)'
+            }}
+          >
+            Your fall activities app is ready!
+          </p>
+        </div>
+
+        {/* Additional content section */}
+        <div className="space-y-8 py-16">
+          <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div className="lg:col-span-7">
+              <div className="text-center lg:text-left">
+                <p className="text-white/80 text-lg mb-6">
+                  Discover amazing fall activities and create beautiful memories
+                </p>
+                <div className="flex flex-col sm:flex-row gap-4 lg:justify-start justify-center">
+                  <a 
+                    href="/dashboard" 
+                    className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-orange-500 to-yellow-500 hover:from-orange-600 hover:to-yellow-600 text-white font-semibold rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105"
+                  >
+                    🏠 Go to Dashboard
+                  </a>
+                  <a 
+                    href="#activities" 
+                    className="inline-flex items-center px-6 py-3 bg-white/10 border border-white/20 text-white font-semibold rounded-lg transition-all duration-200 hover:bg-white/20 backdrop-blur-sm"
+                  >
+                    🍂 Explore Activities
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div className="lg:col-span-5">
+              <ActivityImageWizard />
+            </div>
+          </section>
+        </div>
+
+        {/* Bento Grid - moved much further down */}
+        <section id="activities" className="pt-16 -mx-8 sm:-mx-16 md:-mx-24 lg:-mx-32">
+          <BentoShowcase />
+        </section>
       </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
     </div>
   );
 }

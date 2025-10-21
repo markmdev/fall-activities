@@ -89,7 +89,7 @@ export async function generateImageWithParticipants(
   // 6. Prepare Gemini API request with multi-image composition
   const contentParts = [
     // Add all source photos first
-    ...base64Photos.map((base64) => ({
+    ...base64Photos.map((base64: string) => ({
       inlineData: {
         mimeType: 'image/png' as const,
         data: base64,
@@ -113,10 +113,12 @@ export async function generateImageWithParticipants(
   // 8. Extract generated image from response
   let generatedImageBase64: string | null = null
 
-  for (const part of response.candidates[0].content.parts) {
-    if (part.inlineData) {
-      generatedImageBase64 = part.inlineData.data
-      break
+  if (response.candidates && response.candidates[0] && response.candidates[0].content && response.candidates[0].content.parts) {
+    for (const part of response.candidates[0].content.parts) {
+      if (part.inlineData) {
+        generatedImageBase64 = part.inlineData.data || null
+        break
+      }
     }
   }
 

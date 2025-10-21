@@ -1,0 +1,5 @@
+---
+alwaysApply: true
+---
+
+- DON'T EVER RUN `npm run dev`, if you need to check errors use tsc command.
