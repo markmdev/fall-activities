@@ -22,6 +22,41 @@
 - ai pipeline uses the gemini nano banana service (`src/lib/services/nano-banana.service.ts`) with fall activity templates stored in the database and accessed through `useActivities`.
 - social graph, feed, likes, and comments endpoints are implemented (see `docs/backend-complete-summary.md`, `docs/phase-2-complete.md`) with matching react hooks in `src/hooks`.
 
+## system architecture
+```text
+┌───────────────────────────────────────┐
+│             Cloudflare CDN            │
+│    edge cache & static distribution   │
+└────────────────────┬──────────────────┘
+                     │
+┌────────────────────▼──────────────────┐           ┌─────────────────────────────┐
+│        NextJS App (App Router)        │──────────▶│     Generation Orchestrator │
+│  ui surfaces & api route orchestration│           │     prompt & image pipeline │
+└───────────────┬──────────────┬────────┘           └──────────────┬──────────────┘
+                │              │                                   │
+                │              │                                   │
+┌───────────────▼────┐  ┌──────▼─────────┐                         │
+│        clerk.      │  │    Supabase    │                         │
+│ user auth + session│  │   postgres db  │                         │
+└────────────────────┘  └────────────────┘                         │
+                                                                   │
+                                                                   │
+                                            ┌──────────────────────▼─────────────────┐
+                                            │           gemini-2.5-flash             │
+                                            │           prompt generation            │
+                                            └──────────────────┬─────────────────────┘
+                                                               │
+                                            ┌──────────────────▼─────────────────────┐
+                                            │               imagen 3                 │
+                                            │             scene rendering            │
+                                            └──────────────────┬─────────────────────┘
+                                                               │
+                                            ┌──────────────────▼─────────────────────┐
+                                            │             nano banana                │
+                                            │          people compositing            │
+                                            └────────────────────────────────────────┘
+```
+
 ## feature workstreams
 
 ### 1. onboarding + capture foundation
