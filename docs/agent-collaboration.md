@@ -20,6 +20,7 @@
 3. **Implementation Agent Execution**  
    - Update the task file with approach summary, code diffs touched, testing evidence, and open questions.  
    - Keep changes scoped to requirements; escalate blockers in the task file.
+   - When wrapping up, add an “Outcome & Next Steps” section summarizing results, validation status, and any remaining risks before tagging for review.
 4. **Review Loop**  
    - CTO agent reviews code, records feedback directly in the same task file, iterates until acceptance criteria met.
 5. **Close**  
@@ -31,6 +32,7 @@
 - Prefer `pnpm` commands (once adopted) and record any command outputs that influence decisions.
 - Note tests run and outcomes; if tests cannot be executed, document why and proposed mitigations.
 - Keep responses concise; use bullet lists for clarity; avoid raw command dumps.
+- Follow the Git workflow defined in `work/shared.md` (branch per task, sync with `origin/main`, focused commits).
 
 ## Naming Conventions
 - Task IDs: `TASK-001`, `TASK-002`, etc.  

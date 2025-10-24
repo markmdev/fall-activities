@@ -24,3 +24,6 @@
 
 ## Discussion Log
 - _Leave this section empty; implementation agent fills in progress, decisions, blockers, test results._
+
+## Outcome & Next Steps
+- _Implementation agent: summarize the final state, validation results, and list any follow-up work or risks. Conclude with “Ready for review” when handing back._
