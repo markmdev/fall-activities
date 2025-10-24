@@ -20,8 +20,7 @@ export function GeneratedImagePreview({
       <div className="space-y-6">
         {/* Success message */}
         <div className="text-center">
-          <div className="text-6xl mb-4">🎉</div>
-          <h2 className="text-3xl font-bold text-white mb-2">Image Generated!</h2>
+          <h2 className="text-3xl font-bold text-white mb-2">Fall activity created!</h2>
           <p className="text-white/80">
             Your AI-generated fall memory is ready
           </p>

@@ -87,10 +87,10 @@ export default function ImageDetailPage() {
               </div>
 
               {/* Activity badge */}
-              <div className="flex items-center justify-center gap-2 p-4 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20">
+              {/* <div className="flex items-center justify-center gap-2 p-4 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20">
                 <span className="text-3xl">{image.activity.emoji}</span>
                 <span className="text-xl font-semibold text-white">{image.activity.name}</span>
-              </div>
+              </div> */}
             </div>
 
             {/* Right: Details */}

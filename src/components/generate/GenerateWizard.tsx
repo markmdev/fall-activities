@@ -176,7 +176,7 @@ export function GenerateWizard() {
             disabled={selectedFriendIds.length === 0}
             className="w-full bg-linear-to-r from-orange-500 to-yellow-500 hover:from-orange-600 hover:to-yellow-600 text-white"
           >
-            Generate Image
+            Create fall memories
           </Button>
         </div>
       </div>
@@ -196,7 +196,7 @@ export function GenerateWizard() {
           </h2>
           <p className="text-white/80 mb-8">
             {generationMethod === 'two-stage'
-              ? 'Creating photorealistic scene with Imagen, then compositing with Nano Banana. This may take 60-90 seconds.'
+              ? 'Creating memorable fall activities'
               : 'Our AI is working its magic! This may take 30-60 seconds.'
             }
           </p>

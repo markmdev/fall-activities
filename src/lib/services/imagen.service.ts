@@ -221,11 +221,18 @@ export async function generateScene(
       throw new Error('No pre-generated scene images found in public/scenes/. Please add PNG/JPG files.')
     }
 
-    // Pick random image
-    const randomImage = imageFiles[Math.floor(Math.random() * imageFiles.length)]
-    const imagePath = path.join(scenesDir, randomImage)
+    // ===== OPTION 1: Pick random image (COMMENTED OUT) =====
+    // const randomImage = imageFiles[Math.floor(Math.random() * imageFiles.length)]
+    // const imagePath = path.join(scenesDir, randomImage)
+    // console.log(`🎬 [Imagen] Selected random scene: ${randomImage}`)
 
-    console.log(`🎬 [Imagen] Selected random scene: ${randomImage}`)
+    // ===== OPTION 2: Always use specific scene (ACTIVE) =====
+    const specificSceneFile = 'unnamed.jpg'
+    if (!imageFiles.includes(specificSceneFile)) {
+      throw new Error(`Scene file '${specificSceneFile}' not found in public/scenes/. Available: ${imageFiles.join(', ')}`)
+    }
+    const imagePath = path.join(scenesDir, specificSceneFile)
+    console.log(`🎬 [Imagen] Using specific scene: ${specificSceneFile}`)
 
     // Read and convert to base64
     const imageBuffer = await fs.readFile(imagePath)
