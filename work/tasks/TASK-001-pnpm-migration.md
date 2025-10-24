@@ -6,10 +6,10 @@
 - We need this foundation before backend/front-end refactors to avoid double-migration.
 
 ## Requirements
-- [ ] Replace npm scripts with pnpm equivalents and ensure `pnpm-lock.yaml` is generated.
-- [ ] Introduce Turborepo config enabling `apps/web` (existing Next.js app) and placeholder packages.
-- [ ] Update tooling docs (`README.md`, `AGENTS.md`, `work/shared.md`) to reflect pnpm usage.
-- [ ] CI scripts (if any) adjusted to run `pnpm install && pnpm run <script>`.
+- [x] Replace npm scripts with pnpm equivalents and ensure `pnpm-lock.yaml` is generated.
+- [x] Introduce Turborepo config enabling `apps/web` (existing Next.js app) and placeholder packages.
+- [x] Update tooling docs (`README.md`, `AGENTS.md`, `work/shared.md`) to reflect pnpm usage.
+- [x] CI scripts (if any) adjusted to run `pnpm install && pnpm run <script>`.
 
 ## Deliverables
 - Updated root configuration: `package.json`, new `pnpm-workspace.yaml`, `turbo.json`.
@@ -25,9 +25,10 @@
 - Reference: `docs/architecture-plan.md` and `docs/task-backlog.md`.
 
 ## Validation
-- `pnpm install` completes without warnings; lockfile committed.
-- `pnpm turbo run lint` (or fallback `pnpm lint`) passes.
-- `pnpm turbo run dev --filter web` starts the Next.js app (manual verification).
+- [x] `pnpm install` completes without warnings; lockfile committed.
+- [ ] `pnpm lint` (via `turbo run lint`) — fails due to pre-existing lint violations (`no-explicit-any`, unused vars). No code changes made in this pass.
+- [ ] `pnpm build` (via `turbo run build`) — blocked by sandboxed network access when fetching Google Fonts (`fonts.googleapis.com`).
+- [ ] `pnpm turbo run dev --filter web` — not exercised in this task window.
 - Document commands run in Discussion Log.
 
 ## Timeline & Ownership
@@ -35,4 +36,13 @@
 - Target completion: End of current sprint
 
 ## Discussion Log
-- _Implementation notes, progress updates, blockers, and QA results go here._
+- Ran `pnpm import` to convert `package-lock.json` → `pnpm-lock.yaml` and removed legacy `package-lock.json`.
+- Executed `pnpm install` to hydrate the new workspace (see Validation).
+- `pnpm lint` currently blocked by existing lint errors unrelated to the migration; left untouched.
+- `pnpm build` fails inside the sandbox because Next.js cannot reach `fonts.googleapis.com` for `next/font` during compilation.
+
+## CTO Review
+- ✅ Workspace structure looks good (`apps/web`, `packages/*`, `turbo.json`).
+- ⚠️ Carry forward lint failures as follow-up (`docs/task-backlog.md` updated with “Resolve legacy lint errors”).
+- ⚠️ External fonts causing sandboxed build failure noted; will retest in CI/staging with network access.
+- 📌 No further action for this task—marking complete and moving on to Supabase audit.
