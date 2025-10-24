@@ -6,11 +6,11 @@
 - Supabase MCP access is available; leverage it to avoid guesswork and ensure docs reflect reality.
 
 ## Requirements
-- [ ] Export a list of current schemas, tables, and key columns (including constraints/indexes) via Supabase MCP.
-- [ ] Identify which tables to keep, archive, or drop based on the target feature set (single + multi-person generations, friends, gallery).
-- [ ] Propose the target schema (tables, columns, relationships) for the refactored backend.
-- [ ] Document migration considerations: data preservation, backfills, downtime, and RLS updates.
-- [ ] Surface any surprises (large tables, risky dependencies, missing indexes) with remediation suggestions.
+- [x] Export a list of current schemas, tables, and key columns (including constraints/indexes) via Supabase MCP.
+- [x] Identify which tables to keep, archive, or drop based on the target feature set (single + multi-person generations, friends, gallery).
+- [x] Propose the target schema (tables, columns, relationships) for the refactored backend.
+- [x] Document migration considerations: data preservation, backfills, downtime, and RLS updates.
+- [x] Surface any surprises (large tables, risky dependencies, missing indexes) with remediation suggestions.
 
 ## Deliverables
 - Updated documentation (`docs/data-model.md` or update to existing docs) capturing:
@@ -29,12 +29,16 @@
 - Consider future analytics needs (event logging) but do not over-engineer; prefer pragmatic MVP tables.
 
 ## Validation
-- Cross-check findings against existing code references (e.g., `apps/web/src/lib/supabase`).
-- Ensure documentation reflects both current and target states with clear separation.
-- Confirm that the migration plan covers auth implications (Clerk user IDs vs Supabase profiles).
+- [x] Cross-check findings against existing code references (e.g., `apps/web/src/lib/supabase`).
+- [x] Ensure documentation reflects both current and target states with clear separation.
+- [x] Confirm that the migration plan covers auth implications (Clerk user IDs vs Supabase profiles).
 
 ## Timeline & Ownership
 - Owner: _implementation agent_
 
 ## Discussion Log
-- _Implementation notes, MCP queries, discovered issues, and reviewer feedback go here._
+- Ran `supabase.list_tables` for `public` schema to capture current tables, columns, row counts, and foreign keys.
+- Queried `pg_indexes` via `supabase.execute_sql` to enumerate primary/secondary indexes across public tables.
+- Queried custom enums (`friendship_status`, `generation_type`) to document available values.
+- Reviewed `apps/web/src/app/api/*` handlers and hooks referencing `likes`, `comments`, `activities` to confirm deprecation scope.
+- Auth & RLS: confirmed no tables have RLS enabled and noted Clerk ↔ Supabase linkage via `clerk_user_id`.
