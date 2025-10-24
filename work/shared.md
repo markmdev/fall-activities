@@ -1,7 +1,7 @@
 # Shared Agent Instructions
 
 ## Environment Basics
-- Use `pnpm` commands for install/build/test once the workspace migration lands. Until then, default to `npm`.
+- Use `pnpm` commands for install/build/test. Root scripts are wired through Turborepo (`pnpm dev`, `pnpm build`, `pnpm lint`), and you can scope to the Next.js app with `pnpm --filter web <command>`.
 - Never remove or rewrite files outside the scope of the assigned task without explicit approval in the task brief.
 - Avoid destructive git commands (`reset --hard`, `clean -fd`) unless the CTO agent signs off.
 

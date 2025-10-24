@@ -1,8 +1,10 @@
 # Task Backlog
 
 ## Immediate (Sprint 1)
-- [ ] Adopt pnpm workspace tooling (update docs and scripts).
-- [ ] Spin up Turborepo scaffolding and migrate current Next.js app into `apps/web`.
+- [x] Adopt pnpm workspace tooling (update docs and scripts).
+- [ ] Resolve legacy lint errors to unblock `pnpm lint`.
+- [ ] Complete Supabase schema audit and transition plan (see TASK-002).
+- [x] Spin up Turborepo scaffolding and migrate current Next.js app into `apps/web`.
 - [ ] Create shared `packages/types` with Supabase-generated typings.
 - [ ] Remove feed-related routes/components (`src/app/feed`, `FeedCard`, likes/comments hooks).
 - [ ] Document environment variables and secrets needed for Clerk, Supabase, and model providers.

@@ -19,3 +19,9 @@ these aren't obviously ai photos—they look like the kind of shots that fill a 
 - no prompt writing required—just your face and our models do the rest
 
 perfect for when you want to look like you're everywhere at once this fall, without leaving your couch.
+
+**development**
+- install dependencies with `pnpm install`
+- run the app via `pnpm dev` (Next.js lives in `apps/web`)
+- lint and build through Turborepo: `pnpm lint` / `pnpm build`
+- target a single app with `pnpm dev:web`, `pnpm lint:web`, or `pnpm build:web`
