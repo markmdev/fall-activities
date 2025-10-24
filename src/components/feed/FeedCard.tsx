@@ -26,11 +26,11 @@ export function FeedCard({ item }: FeedCardProps) {
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
 
           {/* Activity badge */}
-          <div className="absolute top-2 left-2 px-2 py-1 rounded bg-black/50 backdrop-blur-sm border border-white/20">
+          {/* <div className="absolute top-2 left-2 px-2 py-1 rounded bg-black/50 backdrop-blur-sm border border-white/20">
             <span className="text-xs font-medium text-white">
               {item.activity.name}
             </span>
-          </div>
+          </div> */}
         </div>
 
         {/* Info */}
