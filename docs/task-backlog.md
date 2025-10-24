@@ -2,8 +2,8 @@
 
 ## Immediate (Sprint 1)
 - [x] Adopt pnpm workspace tooling (update docs and scripts).
-- [ ] Resolve legacy lint errors to unblock `pnpm lint`.
-- [ ] Complete Supabase schema audit and transition plan (see TASK-002).
+- [ ] Resolve legacy lint errors to unblock `pnpm lint` (see TASK-003).
+- [x] Complete Supabase schema audit and transition plan (see TASK-002).
 - [x] Spin up Turborepo scaffolding and migrate current Next.js app into `apps/web`.
 - [ ] Create shared `packages/types` with Supabase-generated typings.
 - [ ] Remove feed-related routes/components (`src/app/feed`, `FeedCard`, likes/comments hooks).
@@ -13,7 +13,7 @@
 ## Backend
 - [ ] Scaffold Hono app (`apps/api`) with base middleware (logging, error handling, auth).
 - [ ] Implement Clerk session verification and Supabase RLS policies for friends/generations.
-- [ ] Design migration scripts for new tables: `generation_requests`, `generated_images`, `friend_edges`, `model_variants`.
+- [ ] Design migration scripts for new tables and legacy renames (`generation_requests`, `generation_assets`, `friend_edges`, `profile_photos`, `model_variants`).
 - [ ] Integrate queue worker for asynchronous model execution (QStash or Supabase Queues).
 - [ ] Wrap current model provider (Gemini Nano Banana) in `ImageGenerationProvider` interface.
 - [ ] Add load test script (k6) targeting `/generations` peak usage scenarios.
