@@ -42,3 +42,9 @@
 - Queried custom enums (`friendship_status`, `generation_type`) to document available values.
 - Reviewed `apps/web/src/app/api/*` handlers and hooks referencing `likes`, `comments`, `activities` to confirm deprecation scope.
 - Auth & RLS: confirmed no tables have RLS enabled and noted Clerk ↔ Supabase linkage via `clerk_user_id`.
+
+## CTO Review
+- ✅ Current-state inventory lines up with Supabase MCP snapshot (validated via `supabase.list_tables`).
+- ✅ Proposed schema matches architecture goals (requests/assets split, participants table rename, model variants).
+- ⚠️ Follow-up: schedule migration tasks for renaming tables (`source_photos` → `profile_photos`, etc.) and implementing RLS.
+- 📌 Marking TASK-002 complete; roadmap and backlog updated.
