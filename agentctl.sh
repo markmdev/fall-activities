@@ -61,7 +61,6 @@ case "${ROLE}" in
     TASK_NOTES="$(read_file "${TASK_DIR}/notes.md")"
     CONVENTIONS="$(read_file "conventions.md")"
     PROJECT_INFO="$(read_file "project.yaml")"
-    COLLAB_DOC="$(read_file "docs/agent-collaboration.md")"
     MEMORY="$(read_file "memory.jsonl")"
 
     INITIAL_PROMPT="$PROMPT_CONTENT
@@ -77,9 +76,6 @@ ${CONVENTIONS}
 
 REFERENCE — PROJECT SNAPSHOT:
 ${PROJECT_INFO}
-
-AGENT COLLABORATION DOC:
-${COLLAB_DOC}
 
 MEMORY LOG:
 ${MEMORY}
