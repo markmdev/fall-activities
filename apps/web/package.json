@@ -13,6 +13,7 @@
     "@fall-activities/types": "workspace:*",
     "@google/genai": "^1.25.0",
     "@radix-ui/react-slot": "^1.2.3",
+    "@sentry/nextjs": "^8.37.0",
     "@supabase/ssr": "^0.7.0",
     "@supabase/supabase-js": "^2.76.1",
     "class-variance-authority": "^0.7.1",
