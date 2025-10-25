@@ -1,0 +1,37 @@
+id: TASK-006
+title: Document environment variables & secrets
+status: pending
+summary: >
+  Produce a centralized reference for all required environment variables/secrets
+  (Clerk, Supabase, model providers, storage, etc.) so onboarding and multi-agent
+  work is consistent across environments.
+requirements:
+  - id: R1
+    description: Audit the codebase for environment variables and secrets currently in use or planned (web app + future API).
+    status: todo
+  - id: R2
+    description: Create `.env.example` (or update existing doc) listing each variable, purpose, default, and where it is consumed.
+    status: todo
+  - id: R3
+    description: Define handling policies (local `.env`, Vercel env, Supabase secrets) and note rotation procedures.
+    status: todo
+deliverables:
+  - `.env.example` (or updated doc) containing variable matrix and handling guidance.
+  - Any README/link updates pointing contributors to the new doc.
+implementation_notes:
+  - Include both current web variables and anticipated backend ones (Hono service, model providers).
+  - Note which variables are optional vs. required, and how to obtain them.
+  - Reference Supabase and Clerk docs where appropriate.
+validation:
+  commands:
+    - pnpm lint
+resources:
+  docs:
+    - docs/agent-ops-guide.md
+    - project.yaml
+    - docs/data-model.md
+  code_paths:
+    - docs/environment.md
+    - README.md
+review:
+  checklist: agent-work/review-checklist.md
