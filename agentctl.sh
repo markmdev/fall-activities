@@ -131,7 +131,6 @@ ${CONVENTIONS}"
     MEMORY="$(read_file "memory.jsonl")"
     WORKSPACE="$(read_file "workspace.map.json")"
     COLLAB_DOC="$(read_file "docs/agent-collaboration.md")"
-    OPS_GUIDE="$(read_file "docs/agent-ops-guide.md")"
 
     INITIAL_PROMPT="$PROMPT_CONTENT
 
@@ -146,9 +145,6 @@ ${WORKSPACE}
 
 AGENT COLLABORATION DOC:
 ${COLLAB_DOC}
-
-OPS GUIDE:
-${OPS_GUIDE}
 
 BACKLOG:
 ${BACKLOG}
