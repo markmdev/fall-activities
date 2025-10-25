@@ -147,6 +147,6 @@ All deliverables completed and committed:
 - TypeScript, ESLint, Vitest configs
 
 ### PR
-Creating pull request next.
+Pull request created: https://github.com/markmdev/fall-activities/pull/24
 
 **Ready for review.**
