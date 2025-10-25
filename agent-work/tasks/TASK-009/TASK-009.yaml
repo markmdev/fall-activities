@@ -1,0 +1,86 @@
+id: TASK-009
+title: Scaffold Hono API Backend
+status: pending
+summary: |
+  Create the foundational Hono API backend (apps/api) to enable server-side
+  operations for friends, generations, and asset management. This establishes
+  the base infrastructure for Phase 2 backend work, including authentication,
+  database access, and typed API contracts.
+
+requirements:
+  - id: R1
+    description: Create apps/api workspace package with Hono framework, package.json, and tsconfig.json for Node.js runtime.
+    status: todo
+  - id: R2
+    description: Implement base middleware stack (logger, error handler, CORS, request ID, secure headers).
+    status: todo
+  - id: R3
+    description: Add Clerk JWT authentication middleware that verifies tokens and attaches user context.
+    status: todo
+  - id: R4
+    description: Integrate Supabase client using service role key for backend database operations.
+    status: todo
+  - id: R5
+    description: Set up @hono/zod-openapi for type-safe routes with automatic OpenAPI schema generation.
+    status: todo
+  - id: R6
+    description: Create initial route structure (/health, /api/v1 prefix) with health check endpoint returning service status.
+    status: todo
+  - id: R7
+    description: Add integration tests using Vitest and Supertest covering health endpoint and auth middleware.
+    status: todo
+  - id: R8
+    description: Document API setup, dev commands, environment variables, and testing approach in apps/api/README.md.
+    status: todo
+
+deliverables:
+  - apps/api/package.json with Hono, Clerk, Supabase, Zod, Vitest dependencies
+  - apps/api/src/index.ts - Main server entry point
+  - apps/api/src/middleware/ - Auth, logging, error handling, CORS middleware
+  - apps/api/src/routes/ - Route modules with /health and /api/v1 structure
+  - apps/api/src/lib/ - Supabase client and utilities
+  - apps/api/src/types/ - API-specific types (leverage @fall-activities/types for DB)
+  - apps/api/tests/ - Integration tests for core functionality
+  - apps/api/README.md - Setup and usage documentation
+  - Updated turbo.json and pnpm-workspace.yaml if needed
+
+implementation_notes:
+  - Use Node.js runtime (@hono/node-server) for simplicity; structure code to be portable to Edge runtime later
+  - Avoid Node-specific APIs in business logic to maintain portability
+  - Use @clerk/backend for JWT verification; reference docs/external-services/clerk.md
+  - Reference Hono best practices from docs/external-services/hono.md and https://hono.dev/llms-full.txt
+  - Import Database types from @fall-activities/types for Supabase operations
+  - Structure middleware as composable functions following Hono patterns
+  - Use zod schemas for request/response validation; export OpenAPI spec at /doc endpoint
+  - Consistent error response format (JSON with error, message, status fields)
+  - Dev server should support hot reload (tsx watch or similar)
+  - Environment variables: CLERK_SECRET_KEY, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (reference docs/environment.md)
+  - Rate limiting can be deferred to future task; add TODO marker
+
+validation:
+  commands:
+    - pnpm install
+    - pnpm --filter api dev (verify server starts on localhost:3001 or similar)
+    - pnpm --filter api test
+    - pnpm lint
+  manual_steps:
+    - Verify GET /health returns 200 with JSON status
+    - Verify /doc endpoint serves OpenAPI schema
+    - Verify authenticated endpoint rejects requests without valid Clerk token
+    - Verify authenticated endpoint accepts requests with valid Clerk token
+
+resources:
+  docs:
+    - docs/external-services/hono.md
+    - docs/external-services/clerk.md
+    - docs/architecture-plan.md
+    - docs/environment.md
+    - docs/data-model.md
+  code_paths:
+    - apps/api/** (new package)
+    - packages/types/src/index.ts (shared types)
+    - turbo.json (may need api dev/build tasks)
+    - pnpm-workspace.yaml (should already include apps/*)
+
+review:
+  checklist: agent-work/review-checklist.md
