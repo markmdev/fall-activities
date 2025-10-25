@@ -1,6 +1,6 @@
 id: TASK-007
 title: Retire feed and social UI
-status: in_review
+status: completed
 summary: >
   Remove the deprecated community feed and social interactions (likes/comments UI)
   from the web app so we focus solely on personal generation, friends, and gallery

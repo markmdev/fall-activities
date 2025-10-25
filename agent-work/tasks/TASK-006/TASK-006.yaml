@@ -1,6 +1,6 @@
 id: TASK-006
 title: Document environment variables & secrets
-status: in_review
+status: completed
 summary: >
   Produce a centralized reference for all required environment variables/secrets
   (Clerk, Supabase, model providers, storage, etc.) so onboarding and multi-agent

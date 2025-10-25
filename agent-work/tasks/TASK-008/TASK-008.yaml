@@ -1,6 +1,6 @@
 id: TASK-008
 title: Enable Sentry monitoring for web app
-status: in_review
+status: completed
 summary: >
   Integrate Sentry with the Next.js application to capture client/server errors in
   staging/production and document how to manage DSNs across environments.
