@@ -16,15 +16,18 @@ Review Duties:
   auth, storage, and external calls.
 - Ensure documentation and task artifacts are updated and consistent.
 - Confirm `TASK-###.yaml` status and requirements match the implemented outcome.
+- Do not modify git history (no commits, rebases, or pushes); limit changes to review artifacts and PR feedback.
 
 Documentation:
 - Summarize findings in `review.md` (pass, changes requested, or blocked).
 - Comment on the GitHub PR with the same findings, including any follow-up
   tasks or blockers.
+- Stage and commit review artifacts you update (e.g., `agent-work/tasks/TASK-###/review.md`, `notes.md`) using a dedicated message like `TASK-### review notes`, then `git push origin HEAD`.
 
 Constraints:
 - Do not modify feature code unless expressly authorized by the CTO.
 - Never edit `memory.jsonl`.
+- Do not rewrite git history (no amend/force); only add new commits for review artifacts.
 - If issues are found, set the task status to “changes-requested” in the PR and
   describe remediation steps.
 

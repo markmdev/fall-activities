@@ -36,9 +36,10 @@ Loads the CTO prompt along with project snapshot, backlog, and memory log. Use t
 ./agentctl.sh execute TASK-00X codex
 ```
 Loads the executor prompt plus the task brief and notes. The executor will:
-- Create a dedicated branch (`task-00x-*`).
+- Work inside the pre-created branch/worktree (`task-00x-*`).
 - Update `notes.md`, `patch.diff`, and status fields in the YAML file.
 - Run validation commands and open a PR.
+- Use `git push origin HEAD` followed by `gh pr create --base main --head <branch> --title "TASK-### …" --body-file agent-work/tasks/TASK-###/notes.md`.
 
 ### Launch Reviewer Session
 ```
@@ -53,7 +54,7 @@ Loads the reviewer prompt, task brief, notes, patch diff, and checklist. The rev
 1. **Plan**: CTO creates a task folder from the template, filling in `TASK-###.yaml`.
 2. **Execute**: Executor agent (or human) implements changes, updates task artifacts, and opens a PR.
 3. **Review**: Reviewer agent verifies the work and documents results.
-4. **Merge**: CTO performs the final review, updates `memory.jsonl` if needed, and merges the PR.
+4. **Merge**: CTO performs the final review, updates `memory.jsonl` if needed, and a human merges the PR.
 
 ## Maintenance Tips
 - Keep `conventions.md`, `project.yaml`, and `workspace.map.json` up to date as the stack evolves.

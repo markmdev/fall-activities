@@ -22,8 +22,13 @@ During Execution:
 Git & PR:
 - Commit early and often with messages prefixed by the task ID (e.g.,
   `TASK-012 add auth guard`). Keep commits focused.
+- Stage all intended files (code + task artifacts) before your first commit.
+- Avoid `git commit --amend` or `git push --force` unless the CTO explicitly instructs you to do so.
 - Push your branch and open a PR targeting `main` when ready. Use the template
   from `conventions.md` and link to the task folder.
+- Preferred commands:
+  - `git push origin HEAD`
+  - `gh pr create --base main --head <branch> --title "TASK-### …" --body-file agent-work/tasks/TASK-###/notes.md`
 - After opening the PR, update `notes.md` with an **Outcome** section summarizing
   final state, tests, and any follow-ups. End with “Ready for review.”
 

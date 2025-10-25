@@ -82,7 +82,7 @@ ${MEMORY}
 
 Remember: update notes.md, patch.diff, and open a PR before tagging for review."
 
-    "${ENGINE}" "${INITIAL_PROMPT}" --full-auto
+    "${ENGINE}" "${INITIAL_PROMPT}" --yolo
     ;;
 
   review)
@@ -120,7 +120,7 @@ ${CHECKLIST}
 REFERENCE — CONVENTIONS:
 ${CONVENTIONS}"
 
-    "${ENGINE}" "${INITIAL_PROMPT}" --full-auto
+    "${ENGINE}" "${INITIAL_PROMPT}" --yolo
     ;;
 
   cto)
@@ -152,7 +152,7 @@ ${BACKLOG}
 MEMORY LOG:
 ${MEMORY}"
 
-    "${ENGINE}" "${INITIAL_PROMPT}" --full-auto
+    "${ENGINE}" "${INITIAL_PROMPT}" --yolo
     ;;
 
   *)
