@@ -6,10 +6,10 @@
 - [x] Complete Supabase schema audit and transition plan (see TASK-002).
 - [x] Spin up Turborepo scaffolding and migrate current Next.js app into `apps/web`.
 - [x] Create shared `packages/types` with Supabase-generated typings. (TASK-004)
-- [ ] Remove feed-related routes/components (`src/app/feed`, `FeedCard`, likes/comments hooks).
-- [ ] Document environment variables and secrets needed for Clerk, Supabase, and model providers.
-- [ ] Enable Sentry (or chosen APM) keys in staging environment.
-- [ ] Unblock `pnpm --filter web build` (see TASK-005).
+- [ ] Remove feed-related routes/components (`src/app/feed`, `FeedCard`, likes/comments hooks). (see TASK-007)
+- [ ] Document environment variables and secrets needed for Clerk, Supabase, and model providers. (see TASK-006)
+- [ ] Enable Sentry (or chosen APM) keys in staging environment. (see TASK-008)
+- [x] Unblock `pnpm --filter web build` (see TASK-005).
 
 ## Backend
 - [ ] Scaffold Hono app (`apps/api`) with base middleware (logging, error handling, auth).

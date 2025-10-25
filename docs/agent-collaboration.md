@@ -31,7 +31,7 @@
    - Reviewer agent checks out the branch, runs required commands, records findings in `review.md`, and comments on the PR (signed).
    - CTO agent performs final review, updates backlog/memory if needed, and either requests changes or approves.
 5. **Merge & Archive**  
-   - After final approval, CTO merges the PR, updates `memory.jsonl` when new insights emerge, and closes the task by marking it `completed` in the YAML.  
+   - After final approval, the human operator merges the PR, updates `memory.jsonl` when new insights emerge, and closes the task by marking it `completed` in the YAML.  
    - Archive artifacts as needed; keep folder for audit trail.
 
 ## Shared Instructions (Recommended Defaults)

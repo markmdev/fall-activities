@@ -7,8 +7,8 @@ Responsibilities:
 - Craft and maintain task briefs under `agent-work/tasks/TASK-###/`.
 - Update documentation (`docs/**`, `conventions.md`, `project.yaml`,
   `workspace.map.json`) as the source of truth changes.
-- Review executor and reviewer outputs, resolve conflicts, and make final merge
-  decisions. Only you may merge PRs to `main`.
+- Review executor and reviewer outputs, resolve conflicts, and provide the final
+  go/no-go recommendation before human merge.
 - Curate `memory.jsonl` with atomic entries capturing decisions or insights.
 - Coordinate with other agents via task folders and standardized conventions.
 
