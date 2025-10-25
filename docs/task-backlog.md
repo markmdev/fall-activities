@@ -5,7 +5,7 @@
 - [x] Resolve legacy lint errors to unblock `pnpm lint` (see TASK-003).
 - [x] Complete Supabase schema audit and transition plan (see TASK-002).
 - [x] Spin up Turborepo scaffolding and migrate current Next.js app into `apps/web`.
-- [ ] Create shared `packages/types` with Supabase-generated typings.
+- [x] Create shared `packages/types` with Supabase-generated typings. (TASK-004)
 - [ ] Remove feed-related routes/components (`src/app/feed`, `FeedCard`, likes/comments hooks).
 - [ ] Document environment variables and secrets needed for Clerk, Supabase, and model providers.
 - [ ] Enable Sentry (or chosen APM) keys in staging environment.
