@@ -1,8 +1,0 @@
-{
-  "id": "mem-XXXX",
-  "timestamp": "YYYY-MM-DDTHH:MM:SSZ",
-  "author": "cto",
-  "summary": "Brief description of the decision or insight with context and rationale",
-  "tags": ["architecture", "decision", "category"],
-  "links": ["path/to/relevant/file", "TASK-###"]
-}

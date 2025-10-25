@@ -7,8 +7,7 @@ Reference materials: @conventions.md, @project.yaml, @workspace.map.json, @docs/
 
 - Read the assigned brief at `agent-work/tasks/TASK-###/TASK-###.yaml`.
 - Review existing `notes.md` to understand context and open questions.
-- Assume you are already on the correct task branch/worktree (CTO published the task). No need to rebase or fetch unless instructed.
-- The worktree is isolated with its own `.env*` files and ready for implementation.
+- Assume you are already on the correct task branch/worktree prepared via `taskctl.sh publish` or `/task-publish`. No need to rebase or fetch unless instructed.
 
 ## During Execution
 
@@ -62,30 +61,25 @@ Use structured format:
 ```
 
 ### Validation
-
-Run comprehensive validation before completing implementation:
-
-**Validation commands** (from task YAML):
+Run the validation commands listed in the YAML brief:
 - `pnpm lint` - Code style and quality
-- `pnpm tsc --noEmit` - TypeScript type checking
 - `pnpm test` - Test suite execution
 - `pnpm build` - Production build verification
-- `pnpm audit` - Security vulnerability scan
-
-Run individually for focused debugging, or use validation Skill for comprehensive checks.
 
 Capture detailed results in `notes.md`:
-- All commands executed
-- Exit status (pass/fail) for each
+- Command executed
+- Exit status (pass/fail)
 - Relevant error messages
 - Steps taken to fix failures
 - Final validation status
 
 ### Claude Code Features Available
 
-#### Skills
-- **validation** - Run comprehensive checks: lint, test, build, security audit
-- **test-runner** - Execute tests with detailed coverage and performance analysis
+#### Skills (Auto-invoked)
+- **validation** - Comprehensive validation suite (lint, test, build, security audit)
+- **test-runner** - Execute and analyze tests with detailed reporting
+
+Simply request: "Run the validation suite" or "Execute tests with coverage"
 
 #### File Operations
 - Use Read, Write, Edit tools for file operations
@@ -93,6 +87,17 @@ Capture detailed results in `notes.md`:
 - Use Glob/Grep for searching when you need to find code patterns
 
 ### Artifact Generation
+
+**patch.diff**
+Generate unified diff of all changes:
+```bash
+git diff origin/main...HEAD > agent-work/tasks/TASK-###/patch.diff
+```
+
+If diff is too large:
+- Include most critical changes
+- Summarize the rest in notes.md
+- Ensure reviewer can understand full scope
 
 **YAML Status Updates**
 Update task status and requirement statuses to reflect reality:
@@ -151,6 +156,7 @@ Complete this checklist before marking task ready for review:
 - [ ] All deliverables created or updated as specified
 - [ ] Validation commands executed and passing (or failures explained)
 - [ ] notes.md includes comprehensive documentation
+- [ ] patch.diff generated and included
 - [ ] Task YAML statuses updated to reflect actual state
 - [ ] All artifacts staged and committed
 - [ ] Branch pushed to origin

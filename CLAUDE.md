@@ -63,36 +63,22 @@ Each task lives in `agent-work/tasks/TASK-###/` containing:
 - `patch.diff` - Unified diff of changes
 - `review.md` - Reviewer findings and verdict
 
-### Available Skills
+### Claude Code Features
 
-**task-manager** (CTO-only)
-- Scripts: `create_task.py`, `publish_task.sh`, `check_status.py`
-- Guides: `CREATION-GUIDE.md`, `PUBLISHING-GUIDE.md`, `STATUS-GUIDE.md`
-- Template: `templates/task.yaml.template`
-- Use for: task creation, publishing, status tracking
+**Slash Commands** (available in any session):
+- `/task-create <description>` - Generate comprehensive task brief
+- `/task-status [TASK-ID|all]` - Check task progress
+- `/task-publish TASK-###` - Prepare git worktree
 
-**validation** (all agents)
-- Script: `.claude/skills/validation/scripts/run_validation.sh`
-- Executes: lint, type-check, test, build, security audit
-- Returns: structured pass/fail report with error details
-- Use for: code quality verification before review/merge
+**Agent Skills** (auto-invoked):
+- `validation` - Run lint, test, build with comprehensive reporting
+- `test-runner` - Execute and analyze tests with coverage
+- `memory-curator` - Manage architectural decision log (CTO-only)
 
-**test-runner** (all agents)
-- Execute test suites with coverage analysis
-- Report: pass/fail, coverage %, performance metrics
-- Use for: test execution and analysis
-
-**memory-curator** (CTO-only)
-- Templates: `templates/memory-entry.json`, `templates/example-entry.json`
-- Append to: `memory.jsonl` (JSONL format)
-- Required fields: id, timestamp, author, summary, tags, links
-- Use for: documenting architectural decisions
-
-**Progress Tracking**
-Use TodoWrite tool to:
-- Break work into trackable subtasks
-- Mark items: in-progress, completed, blocked
-- Show real-time progress to user
+**Progress Tracking**:
+- TodoWrite tool shows real-time implementation progress
+- Track validation steps and blockers
+- Visualize multi-step workflows
 
 ### Configuration
 
@@ -109,70 +95,44 @@ Key reference materials:
 - `@project.yaml` - Infrastructure configuration
 - `@workspace.map.json` - Quick directory reference
 - `@memory.jsonl` - Architectural decision log
-- `@docs/README.md` - Documentation Index (Review it, so you can what docs you can access)
+- `@docs/agent-collaboration.md` - Multi-agent coordination
+- `@docs/agent-ops-guide.md` - Human operator procedures
 
-### CTO Workflow
+### Workflow Example
 
-When user requests task creation:
 ```bash
-# 1. Run script
-python .claude/skills/task-manager/scripts/create_task.py
+# 1. Start CTO session for strategic planning
+./cto.sh
 
-# 2. Fill YAML from templates/task.yaml.template
-# Include: title, summary (context/impact/alignment), 3-6 requirements, deliverables, validation
+# 2. Create new task
+/task-create Implement Redis caching for API responses
 
-# 3. Publish task
-bash .claude/skills/task-manager/scripts/publish_task.sh TASK-009
+# 3. Prepare task for execution
+/task-publish TASK-009
 
-# 4. Report to user
-"Task TASK-009 published. Worktree: ../task-009-redis-caching
-Delegate: 'Delegate TASK-009 to executor agent'
-Direct: cd ../task-009-redis-caching && ./executor.sh TASK-009"
+# 4. Delegate to executor (or launch executor directly)
+"Delegate TASK-009 to executor agent"
+# Or: cd ../task-009-redis && ./executor.sh TASK-009
+
+# 5. After implementation, review work
+"Delegate TASK-009 to reviewer agent"
+# Or: cd ../task-009-redis && ./reviewer.sh TASK-009
+
+# 6. Update memory with insights
+"Update memory.jsonl with Redis caching decision and rationale"
+
+# 7. Human operator merges PR
 ```
 
-### Executor Workflow
+## Content Workflow Tips
 
-In task worktree:
-```bash
-# 1. Read task brief
-Read agent-work/tasks/TASK-009/TASK-009.yaml
+Prompt copy edits should update both `apps/web/prompts/` and any surfaced strings in `apps/web/src/components/*`. Asset updates belong in `apps/web/public` with logical names. We no longer maintain reference scene catalogs—focus static content on brand assets while model inputs come from user selfies and avatars.
 
-# 2. Implement requirements
-# Update requirement statuses in YAML as you progress
+## Migration from Codex
 
-# 3. Run validation
-bash .claude/skills/validation/scripts/run_validation.sh
-
-# 4. Document work
-# Update notes.md with decisions, obstacles, validation results
-
-# 5. Create PR
-git push origin HEAD
-gh pr create --title "TASK-009 Implement Redis caching" \
-  --body-file agent-work/tasks/TASK-009/notes.md
-```
-
-### Reviewer Workflow
-
-In task worktree:
-```bash
-# 1. Review code changes
-git diff origin/main...HEAD
-
-# 2. Run validation
-bash .claude/skills/validation/scripts/run_validation.sh
-
-# 3. Document findings in review.md
-# Include: code quality, validation results, requirements compliance, security
-
-# 4. Approve or request changes
-# Update task status in YAML
-```
-
-### Memory Update (CTO)
-
-After significant decisions:
-```bash
-# Use templates/memory-entry.json
-# Append to memory.jsonl with: id, timestamp, author, summary, tags, links
-```
+Original Codex documentation preserved in `codex-agent-docs/` and `codex-prompts/` for reference. Current system uses Claude Code native features with enhanced capabilities:
+- Native agent delegation via Task tool
+- Real-time progress tracking with TodoWrite
+- Auto-invoked skills for validation and testing
+- Slash commands for common operations
+- Better context management and tool permissions

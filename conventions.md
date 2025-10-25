@@ -33,7 +33,7 @@
 
 ### Branch Management
 - Worktree already exists for each task; stay on the provided branch (e.g., `task-###-slug`).
-- CTO creates worktree via task-manager Skill: "Publish TASK-###"
+- Create worktree via `/task-publish TASK-###` or `./taskctl.sh publish TASK-###`
 
 ### Preferred Commands
 ```bash
@@ -69,22 +69,36 @@ gh pr create \
 
 ## Task Management (Claude Code)
 
-### Creating Tasks (CTO only)
+### Creating Tasks
 
-When user requests task creation:
-1. Run: `python .claude/skills/task-manager/scripts/create_task.py`
-2. Script returns: task ID, folder path
-3. Fill `TASK-###.yaml` from `templates/task.yaml.template`
-4. Include: title, summary (context/impact/alignment), 3-6 requirements, deliverables, validation
-5. Details: See `CREATION-GUIDE.md`
+**Option 1: Slash Command** (from any session):
+```bash
+/task-create Implement Redis caching for API responses
+```
+Claude Code generates comprehensive YAML brief automatically.
 
-### Publishing Tasks (CTO only)
+**Option 2: Manual** (for more control):
+1. Copy `agent-work/tasks/TASK-000-template` to `TASK-###`
+2. Customize `TASK-###.yaml` with requirements and validation
+3. Initialize `notes.md`, `review.md`, `patch.diff`
 
-After YAML is complete:
-1. Run: `bash .claude/skills/task-manager/scripts/publish_task.sh TASK-###`
-2. Script executes: commit to main, push, create worktree, copy .env files
-3. Report to user: worktree path, branch name, next steps
-4. Details: See `PUBLISHING-GUIDE.md`
+### Publishing Tasks
+
+Prepare task worktree:
+```bash
+/task-publish TASK-###
+```
+
+Or via script:
+```bash
+./taskctl.sh publish TASK-### [slug]
+```
+
+This automatically:
+- Commits task folder to main branch
+- Pushes to origin
+- Creates git worktree at `../task-###-slug`
+- Copies `.env*` files for local development
 
 ### Task Execution
 
@@ -102,34 +116,31 @@ cd ../task-009-feature
 
 ### Progress Tracking
 
-Use TodoWrite tool to:
-- Break requirements into trackable subtasks
-- Mark items: in-progress, completed, blocked
-- Show progress to user in real-time
-- Track validation steps and blockers
+**TodoWrite Tool**: Agents use TodoWrite to show real-time progress:
+- Break down requirements into subtasks
+- Mark items as in-progress, completed, or blocked
+- Provide visibility into implementation workflow
+- Track validation steps
 
-Check status (CTO only):
-- Run: `python .claude/skills/task-manager/scripts/check_status.py TASK-###`
-- Or: `python .claude/skills/task-manager/scripts/check_status.py all`
-- Script returns: status, progress %, requirements, git/PR info
+**Check Status**:
+```bash
+/task-status TASK-009    # Specific task
+/task-status all         # All tasks
+```
 
 ## Testing Strategy
 
 ### Automated Validation
-
-Run comprehensive validation:
-```bash
-bash .claude/skills/validation/scripts/run_validation.sh
+Use the `validation` skill for comprehensive checks:
+```
+"Run the validation suite"
 ```
 
-Script executes:
+This executes:
 - `pnpm lint` - Code style and quality (blocking)
-- `pnpm tsc --noEmit` - TypeScript type checking
 - `pnpm test` - Unit/integration tests with coverage
 - `pnpm build` - Production build verification
-- `pnpm audit` - Security vulnerability scan
-
-Format results with pass/fail status for each step.
+- Security audit and dependency checks
 
 ### Test Organization
 - **Unit/Integration**: Add or update `*.test.ts(x)` when touching logic
@@ -137,17 +148,16 @@ Format results with pass/fail status for each step.
 - **Manual QA**: Document in task notes when automated coverage is missing
 
 ### Test Execution
-
-Run tests with coverage:
-```bash
-pnpm test --coverage
+Run tests via `test-runner` skill:
+```
+"Execute full test suite with coverage analysis"
 ```
 
-Report results:
-- Pass/fail count
-- Coverage percentages (overall, per file)
-- Failed tests with error messages
-- Performance metrics (execution time)
+Provides structured report with:
+- Pass/fail status for each test
+- Coverage percentages
+- Performance metrics
+- Actionable recommendations
 
 ## Branching & Releases
 
@@ -194,33 +204,30 @@ Format:
 }
 ```
 
-## Available Skills
+## Claude Code Agent Skills
 
-**task-manager** (CTO-only)
-- Scripts: `create_task.py`, `publish_task.sh`, `check_status.py`
-- Guides: `CREATION-GUIDE.md`, `PUBLISHING-GUIDE.md`, `STATUS-GUIDE.md`
-- Use for: task creation, publishing, status tracking
+### Available Skills
+- **validation** - Comprehensive validation suite (lint, test, build, security)
+- **test-runner** - Execute and analyze tests with detailed reporting
+- **memory-curator** - Manage memory.jsonl (CTO-only)
 
-**validation** (all agents)
-- Script: `.claude/skills/validation/scripts/run_validation.sh`
-- Executes: lint, type-check, test, build, security audit
-- Returns: structured pass/fail report
-- Use for: code quality verification before review/merge
-
-**test-runner** (all agents)
-- Execute test suites with coverage analysis
-- Report: pass/fail, coverage %, performance metrics
-- Use for: detailed test analysis and reporting
-
-**memory-curator** (CTO-only)
-- Templates: `templates/memory-entry.json`, `templates/example-entry.json`
-- Append to: `memory.jsonl` (JSONL format)
-- Required: id, timestamp, author, summary, tags, links
-- Use for: documenting architectural decisions
+### Skill Invocation
+Skills are automatically invoked based on request context:
+```
+"Run the validation suite"           → validation skill
+"Execute tests with coverage"        → test-runner skill
+"Update memory with this decision"   → memory-curator skill
+```
 
 ## Slash Commands
 
-Only `/test-agent` remains for testing delegation. Task management now uses Skills (see above).
+### Task Management
+- `/task-create <description>` - Create new task with brief
+- `/task-status [TASK-ID|all]` - Check task progress
+- `/task-publish TASK-###` - Prepare git worktree
+
+### Agent Testing
+- `/test-agent` - Verify agent delegation works correctly
 
 ## Agent Responsibilities
 
@@ -274,7 +281,19 @@ Before marking task complete:
 - [ ] Validation suite passing
 - [ ] Documentation updated
 - [ ] notes.md comprehensive with outcome section
+- [ ] patch.diff generated
 - [ ] Task YAML statuses updated
 - [ ] PR created with proper description
 - [ ] Security implications reviewed
 - [ ] Performance impact assessed
+
+## Migration Notes
+
+Original Codex conventions preserved in `codex-agent-docs/conventions.md` for reference. Current conventions enhanced for Claude Code with:
+- Native task management slash commands
+- Agent skill integration
+- TodoWrite progress tracking
+- Structured validation reporting
+- Enhanced documentation requirements
+
+See `docs/claude-code-migration.md` for migration details.

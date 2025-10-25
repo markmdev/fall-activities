@@ -1,0 +1,200 @@
+diff --git a/.env.example b/.env.example
+new file mode 100644
+index 0000000..5f8ce9f
+--- /dev/null
++++ b/.env.example
+@@ -0,0 +1,112 @@
++# Fall Activities Environment Template
++# ------------------------------------
++# Copy this file to `.env.local` (web) or export values in your runtime.
++# Any value marked "Required: Yes" must be set before running the app.
++# Keep secrets out of version control—configure them in Vercel/Supabase instead.
++
++#######################################
++# Clerk Authentication
++#######################################
++# NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
++# - Scope: Client (Next.js web)
++# - Required: Yes (enables ClerkProvider + middleware)
++# - Used by: apps/web/src/app/layout.tsx, apps/web/src/middleware.ts
++# - Source: Clerk Dashboard → Development instance → Publishable key
++# - Default: none
++NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=""
++
++# CLERK_SECRET_KEY
++# - Scope: Server (Next.js edge/functions, planned Hono API)
++# - Required: Yes for auth-protected routes
++# - Used by: @clerk/nextjs/server helpers, middleware session verification
++# - Source: Clerk Dashboard → Development instance → Secret key
++# - Default: none
++CLERK_SECRET_KEY=""
++
++# CLERK_WEBHOOK_SECRET
++# - Scope: Server (Next.js route handler)
++# - Required: Yes when Clerk webhooks are configured
++# - Used by: apps/web/src/app/api/webhooks/clerk/route.ts
++# - Source: Clerk Dashboard → Webhooks → Signing secret for fall-activities webhook
++# - Default: none
++CLERK_WEBHOOK_SECRET=""
++
++#######################################
++# Supabase
++#######################################
++# NEXT_PUBLIC_SUPABASE_PROJECT_URL
++# - Scope: Client
++# - Required: Yes (Supabase browser client)
++# - Used by: apps/web/src/lib/supabase/client.ts
++# - Source: Supabase Dashboard → Project Settings → URL
++# - Default: none
++NEXT_PUBLIC_SUPABASE_PROJECT_URL=""
++
++# NEXT_PUBLIC_SUPABASE_PUBLIC_KEY
++# - Scope: Client
++# - Required: Yes (Supabase browser client)
++# - Used by: apps/web/src/lib/supabase/client.ts
++# - Source: Supabase Dashboard → Project Settings → API → anon public key
++# - Default: none
++NEXT_PUBLIC_SUPABASE_PUBLIC_KEY=""
++
++# SUPABASE_PROJECT_URL
++# - Scope: Server
++# - Required: Yes (server + service clients)
++# - Used by: apps/web/src/lib/supabase/server.ts, service.ts
++# - Source: Supabase Dashboard → Project Settings → URL
++# - Default: none
++SUPABASE_PROJECT_URL=""
++
++# SUPABASE_PUBLIC_KEY
++# - Scope: Server
++# - Required: Yes (SSR Supabase client)
++# - Used by: apps/web/src/lib/supabase/server.ts
++# - Source: Supabase Dashboard → Project Settings → API → anon public key
++# - Default: none
++SUPABASE_PUBLIC_KEY=""
++
++# SUPABASE_SERVICE_ROLE_KEY
++# - Scope: Server (never expose to browser)
++# - Required: Yes for tasks that bypass RLS
++# - Used by: apps/web/src/lib/supabase/service.ts (service client, storage uploads)
++# - Source: Supabase Dashboard → Project Settings → API → service_role key
++# - Default: none
++SUPABASE_SERVICE_ROLE_KEY=""
++
++#######################################
++# Model Providers
++#######################################
++# GOOGLE_GENAI_API_KEY
++# - Scope: Server
++# - Required: Yes for Gemini Nano Banana + Imagen integrations
++# - Used by: apps/web/src/lib/services/nano-banana.service.ts
++# - Source: Google AI Studio → API Keys → Generative Language key
++# - Default: none
++GOOGLE_GENAI_API_KEY=""
++
++#######################################
++# Planned API Service (apps/api)
++#######################################
++# The upcoming Hono API will reuse the Supabase + Clerk secrets above.
++# Additional secrets will be finalized during API scaffolding. Expect entries for:
++# - Session signing (e.g. API_SESSION_SECRET)
++# - Queue provider credentials (Upstash QStash or Supabase Queues)
++# - Observability tooling (e.g. SENTRY_DSN)
++# Document and uncomment the exact variable names once the API app lands.
++#
++# API_SESSION_SECRET=""
++# QSTASH_TOKEN=""
++# UPSTASH_REDIS_REST_URL=""
++# UPSTASH_REDIS_REST_TOKEN=""
++# SENTRY_DSN=""
++
++#######################################
++# Storage / CDN (future)
++#######################################
++# Generated assets may move to R2 or Cloudflare Images.
++# When that happens, capture the credentials here and mark them required.
++# Example placeholders:
++# R2_ACCESS_KEY_ID=""
++# R2_SECRET_ACCESS_KEY=""
++# R2_BUCKET_NAME=""
+diff --git a/.gitignore b/.gitignore
+index 90b057a..ef1ed32 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -2,6 +2,7 @@
+ 
+ # dependencies
+ node_modules/
++.pnpm-store/
+ /.pnp
+ .pnp.*
+ .yarn/*
+@@ -33,6 +34,7 @@ yarn-error.log*
+ 
+ # env files (can opt-in for committing if needed)
+ .env*
++!.env.example
+ 
+ # vercel
+ .vercel
+diff --git a/README.md b/README.md
+index 45c881b..1685fb5 100644
+--- a/README.md
++++ b/README.md
+@@ -25,3 +25,4 @@ perfect for when you want to look like you're everywhere at once this fall, with
+ - run the app via `pnpm dev` (Next.js lives in `apps/web`)
+ - lint and build through Turborepo: `pnpm lint` / `pnpm build`
+ - target a single app with `pnpm dev:web`, `pnpm lint:web`, or `pnpm build:web`
++- copy `.env.example` to `.env.local` and follow `docs/environment.md` for provider keys and rotation steps
+diff --git a/agent-work/tasks/TASK-006/TASK-006.yaml b/agent-work/tasks/TASK-006/TASK-006.yaml
+index 84705e2..bd7ab5a 100644
+--- a/agent-work/tasks/TASK-006/TASK-006.yaml
++++ b/agent-work/tasks/TASK-006/TASK-006.yaml
+@@ -1,13 +1,13 @@
+-id: TASK-006
+-title: Document environment variables & secrets
+-status: pending
++id: TASK-006
++title: Document environment variables & secrets
++status: in_review
+ summary: >
+   Produce a centralized reference for all required environment variables/secrets
+   (Clerk, Supabase, model providers, storage, etc.) so onboarding and multi-agent
+   work is consistent across environments.
+ requirements:
+-  - id: R1
+-    description: Audit the codebase for environment variables and secrets currently in use or planned (web app + future API).
+-    status: todo
++  - id: R1
++    description: Audit the codebase for environment variables and secrets currently in use or planned (web app + future API).
++    status: done
+   - id: R2
+     description: Create `.env.example` (or update existing doc) listing each variable, purpose, default, and where it is consumed.
+-    status: todo
++    status: done
+   - id: R3
+     description: Define handling policies (local `.env`, Vercel env, Supabase secrets) and note rotation procedures.
+-    status: todo
++    status: done
+diff --git a/agent-work/tasks/TASK-006/notes.md b/agent-work/tasks/TASK-006/notes.md
+index d64821c..4c05806 100644
+--- a/agent-work/tasks/TASK-006/notes.md
++++ b/agent-work/tasks/TASK-006/notes.md
+@@ -1,3 +1,18 @@
+ # Notes
+ - _Record findings, manual audits, and validation results here._
+ - _Conclude with an **Outcome** summary and PR link when ready for review._
++- Audited repo with `rg "process.env"` and collected active variables: Supabase (project URL, public key, service role), Clerk (publishable, secret, webhook), Google GenAI API key.
++- Authored `.env.example` summarizing each variable, scope, requirements, and added placeholders for planned Hono API secrets.
++- Created `docs/environment.md` with matrix + handling policies covering local, Vercel, Supabase, Clerk, and model provider rotations.
++- Updated README to point developers at the new environment guide before running commands.
++- Validation:
++  - `pnpm lint` → failed initially (`turbo: command not found`) because dependencies were absent; resolved after `pnpm install`.
++  - `pnpm lint` → pass after installing workspace dependencies.
++- Added `.pnpm-store/` to `.gitignore` to keep pnpm's local content-addressed store out of commits.
++- Blockers:
++  - GitHub CLI TLS failure prevented automated PR creation; PR opened manually in browser.
++
++**Outcome**
++- Pushed `task-006-document-environment-variables-secrets` with `.env.example`, `docs/environment.md`, README callout, task artifacts updated.
++- `pnpm lint` passing; `pnpm test/build` not run (not required).
++- PR: https://github.com/markmdev/fall-activities/pull/22. Ready for review.

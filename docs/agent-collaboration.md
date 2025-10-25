@@ -30,6 +30,7 @@ The fall-activities project uses a multi-agent development framework powered by 
 - Run validation suite
 - Create pull requests
 - Update notes.md with decisions and progress
+- Generate patch.diff of changes
 
 **Tool Access**: Read/Write/Edit for code, TodoWrite for progress, validation skills
 
@@ -64,6 +65,7 @@ agent-work/
     └── TASK-###/               # Per-task folder
         ├── TASK-###.yaml       # Task brief and requirements
         ├── notes.md            # Executor implementation log
+        ├── patch.diff          # Unified diff of changes
         └── review.md           # Reviewer findings
 ```
 
@@ -85,75 +87,89 @@ docs/
 ├── agents/                     # Subagent configurations
 │   ├── executor.md
 │   └── reviewer.md
-└── skills/                     # Reusable capabilities with helper scripts
-    ├── task-manager/           # Task lifecycle management
-    │   ├── SKILL.md
-    │   ├── scripts/            # Helper scripts (create, publish, status)
-    │   └── templates/          # Task templates
-    ├── validation/             # Code quality validation
-    └── memory-curator/         # Memory.jsonl management
+├── skills/                     # Reusable capabilities
+│   ├── validation.md
+│   ├── test-runner.md
+│   └── memory-curator.md
+└── commands/                   # Slash commands
+    ├── task-create.md
+    ├── task-status.md
+    └── task-publish.md
 ```
 
 ## Task Lifecycle
 
 ### 1. Task Creation (CTO)
 
-**CTO**: Create task brief with requirements
+**CTO agent** creates task brief with requirements:
 
-When user requests task creation:
-1. Run: `python .claude/skills/task-manager/scripts/create_task.py`
-2. Script returns: task ID, folder path
-3. Fill `TASK-###.yaml` from template with:
-   - Title and summary (context/impact/alignment)
-   - 3-6 specific, testable requirements
-   - Deliverables with paths
-   - Validation commands and manual steps
-   - Implementation notes and resources
+Via slash command:
+```
+/task-create Implement Redis caching for API responses
+```
+
+Or manually:
+- Copy `agent-work/tasks/TASK-000-template`
+- Populate `TASK-###.yaml` with requirements, validation, deliverables
+- Define acceptance criteria and success metrics
 
 ### 2. Task Publication (CTO)
 
-**CTO**: Publish task for execution
+**Prepare worktree** for execution:
+```
+/task-publish TASK-###
+```
 
-After YAML is complete:
-1. Run: `bash .claude/skills/task-manager/scripts/publish_task.sh TASK-###`
-2. Script executes: commit to main, push, create worktree, copy .env
-3. Report to user: worktree path, branch, next steps
-
-Script output includes:
-- Worktree location: `../task-###-slug`
-- Branch name: `task-###-slug`
-- Next steps for delegation or direct launch
+This automatically:
+- Commits task folder to main
+- Creates git worktree at `../task-###-slug`
+- Sets up task branch
+- Copies environment files
 
 ### 3. Implementation (Executor)
 
-**Executor**: Implement requirements in task worktree
+**Executor agent** implements changes:
 
-Launch options:
-- Direct: `cd ../task-009-feature && ./executor.sh TASK-009`
-- Delegation: CTO says "Delegate TASK-009 to executor agent for implementation"
+Direct launch:
+```bash
+cd ../task-009-feature
+./executor.sh TASK-009
+```
 
-Implementation workflow:
+Or CTO delegates:
+```
+"Delegate TASK-009 to executor agent for implementation"
+```
+
+Executor workflow:
 1. Read task brief and existing notes
 2. Implement code changes following conventions
-3. Update notes.md with decisions and progress
-4. Use TodoWrite tool to track implementation steps
-5. Run validation suite
-6. Update task YAML requirement statuses
+3. Update notes.md with decisions and progress (use TodoWrite for tracking)
+4. Run validation suite (`validation` skill)
+5. Generate patch.diff
+6. Update task YAML statuses
 7. Create pull request
 8. Add Outcome section to notes.md
 
 ### 4. Review (Reviewer)
 
-**Reviewer**: Validate implementation quality
+**Reviewer agent** validates work:
 
-Launch options:
-- Direct: `cd ../task-009-feature && ./reviewer.sh TASK-009`
-- Delegation: CTO says "Delegate TASK-009 to reviewer agent for validation"
+Direct launch:
+```bash
+cd ../task-009-feature
+./reviewer.sh TASK-009
+```
 
-Review workflow:
-1. Read task brief and executor notes
-2. Inspect code changes via `git diff origin/main...HEAD`
-3. Run validation suite and tests
+Or CTO delegates:
+```
+"Delegate TASK-009 to reviewer agent for validation"
+```
+
+Reviewer workflow:
+1. Read task brief, executor notes, and patch.diff
+2. Inspect code changes thoroughly
+3. Run validation suite and tests (`validation` and `test-runner` skills)
 4. Check security, performance, and quality
 5. Verify requirements compliance
 6. Document findings in review.md
@@ -162,20 +178,18 @@ Review workflow:
 
 ### 5. Coordination & Resolution (CTO)
 
-**CTO**: Coordinate final steps and make go/no-go decision
+**CTO agent** coordinates final steps:
 
-Resolution workflow:
-1. Review executor's notes.md
-2. Check changes via `git diff` if needed
-3. Review reviewer's findings in review.md
-4. Resolve any conflicts or disagreements
-5. If changes needed:
+1. Review executor's notes.md and patch.diff
+2. Review reviewer's findings in review.md
+3. Resolve any conflicts or disagreements
+4. If changes needed:
    - Pass reviewer feedback to executor
    - Executor makes changes
    - Delegate back to reviewer for re-validation
-6. Make final go/no-go decision
-7. Update memory.jsonl with insights
-8. Update architecture docs if needed
+5. Make final go/no-go decision
+6. Update memory.jsonl with insights (`memory-curator` skill)
+7. Update architecture docs if needed
 
 ### 6. Merge (Human Operator)
 
@@ -198,20 +212,12 @@ cd ../task-009 && ./reviewer.sh TASK-009    # Validation
 CTO coordinates from main session:
 ```
 # CTO session workflow:
-# 1. Create task
-python .claude/skills/task-manager/scripts/create_task.py
-# Fill TASK-009.yaml
-
-# 2. Publish task
-bash .claude/skills/task-manager/scripts/publish_task.sh TASK-009
-
-# 3. Delegate to executor
+/task-create New feature description
+/task-publish TASK-009
 "Delegate TASK-009 to executor agent"
-
-# 4. Wait for completion, then delegate to reviewer
+# Wait for completion
 "Delegate TASK-009 to reviewer agent"
-
-# 5. Review outcomes
+# Review outcomes
 "Update memory with architectural decision"
 ```
 
@@ -225,7 +231,7 @@ CTO delegates multiple tasks concurrently:
 
 ### Executor → Reviewer
 - **notes.md**: Comprehensive implementation documentation
-- **Git commits**: All code changes viewable via `git diff` / `git log`
+- **patch.diff**: All code changes
 - **YAML updates**: Requirement statuses
 - **PR description**: High-level summary
 
