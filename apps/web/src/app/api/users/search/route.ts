@@ -68,7 +68,7 @@ export async function GET(req: NextRequest) {
     // Use case-insensitive ILIKE for partial matching
     const searchPattern = `%${query.trim()}%`
 
-    let usersQuery = supabase
+    const usersQuery = supabase
       .from('profiles')
       .select('id, username, display_name, avatar_url')
       .neq('id', currentProfile.id) // Exclude current user

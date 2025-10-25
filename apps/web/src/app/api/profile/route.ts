@@ -3,6 +3,7 @@ import { auth } from '@clerk/nextjs/server'
 import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import type { ErrorResponse } from '@/types/api.types'
+import type { Database } from '@/types/database.types'
 
 /**
  * GET /api/profile?userId=xxx (optional)
@@ -116,10 +117,18 @@ export async function PATCH(request: NextRequest) {
     }
 
     const body = await request.json()
-    const { username, display_name, bio } = body
+    const { username, display_name, bio } = body as {
+      username?: string
+      display_name?: string
+      bio?: string
+    }
 
     // Build update object (only include provided fields)
-    const updates: Record<string, any> = {
+    type ProfileRow = Database['public']['Tables']['profiles']['Row']
+
+    const updates: Partial<Pick<ProfileRow, 'username' | 'display_name' | 'bio'>> & {
+      updated_at: string
+    } = {
       updated_at: new Date().toISOString(),
     }
 

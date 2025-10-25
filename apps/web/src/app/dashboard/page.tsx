@@ -166,7 +166,7 @@ export default function Dashboard() {
                 </div>
                 <h3 className="text-base font-semibold text-white mb-1">View Feed</h3>
                 <p className="text-white/70 text-xs">
-                  See what everyone's sharing
+                  See what everyone&apos;s sharing
                 </p>
               </Link>
 

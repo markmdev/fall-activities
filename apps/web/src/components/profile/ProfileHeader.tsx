@@ -6,7 +6,7 @@ import Image from "next/image";
 
 interface ProfileHeaderProps {
   profile: Tables<"profiles">;
-  onAvatarUpload: (file: File) => Promise<any>;
+  onAvatarUpload: (file: File) => Promise<Tables<"profiles"> | void>;
 }
 
 export function ProfileHeader({ profile, onAvatarUpload }: ProfileHeaderProps) {
@@ -36,6 +36,7 @@ export function ProfileHeader({ profile, onAvatarUpload }: ProfileHeaderProps) {
       await onAvatarUpload(file);
       // Success - page will re-render with new avatar
     } catch (error) {
+      console.error("Avatar upload failed", error);
       setUploadError(error instanceof Error ? error.message : "Upload failed");
     } finally {
       setUploading(false);

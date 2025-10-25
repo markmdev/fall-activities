@@ -32,6 +32,7 @@ export function UserSearch() {
       // Refresh search to update status
       search(query);
     } catch (error) {
+      console.error("Failed to send friend request", error);
       alert("Failed to send friend request");
     } finally {
       setSendingRequest(null);

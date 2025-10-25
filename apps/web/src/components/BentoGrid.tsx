@@ -99,7 +99,7 @@ function FloatingElements({ isActive }: { isActive: boolean }) {
 
 function BentoCard({ item, index }: { item: GridItem; index: number }) {
   const [isAutoHovered, setIsAutoHovered] = React.useState(false);
-  const [hoverTimeout, setHoverTimeout] = React.useState<NodeJS.Timeout | null>(null);
+  const hoverTimeoutRef = React.useRef<NodeJS.Timeout | null>(null);
   const [isClicked, setIsClicked] = React.useState(false);
 
   // Determine card type based on index for variety
@@ -122,14 +122,15 @@ function BentoCard({ item, index }: { item: GridItem; index: number }) {
         }, hoverDuration);
       }, delay);
       
-      setHoverTimeout(timeout);
+      hoverTimeoutRef.current = timeout;
     };
 
     startAutoHover();
 
     return () => {
-      if (hoverTimeout) {
-        clearTimeout(hoverTimeout);
+      if (hoverTimeoutRef.current) {
+        clearTimeout(hoverTimeoutRef.current);
+        hoverTimeoutRef.current = null;
       }
     };
   }, []);
@@ -422,5 +423,4 @@ export function useDefaultBentoItems(): GridItem[] {
 }
 
 export default BentoGrid;
-
 

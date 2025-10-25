@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 
 /**
  * Hook to manage likes for an image
@@ -27,7 +27,7 @@ export function useLikes(imageId: string | null) {
   const [error, setError] = useState<string | null>(null)
 
   // Check if current user has liked this image
-  const checkLikeStatus = async () => {
+  const checkLikeStatus = useCallback(async () => {
     if (!imageId) return
 
     try {
@@ -41,7 +41,7 @@ export function useLikes(imageId: string | null) {
       // Check if current user liked it
       const likesResponse = await fetch(`/api/images/${imageId}/like`)
       if (likesResponse.ok) {
-        const likesData = await likesResponse.json()
+        await likesResponse.json()
         // This is a simplified check - in production you'd check if current user is in the list
         // For now, we'll need to track this separately or add a dedicated endpoint
         setIsLiked(false) // TODO: Implement proper check
@@ -49,11 +49,11 @@ export function useLikes(imageId: string | null) {
     } catch (err) {
       console.error('Failed to check like status:', err)
     }
-  }
+  }, [imageId])
 
   useEffect(() => {
     checkLikeStatus()
-  }, [imageId])
+  }, [checkLikeStatus])
 
   const toggleLike = async () => {
     if (!imageId || loading) return

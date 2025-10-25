@@ -25,6 +25,9 @@ export interface ImagenSceneResult {
 
   /** The raw reference scene object */
   reference: SceneReference
+
+  /** Full prompt composed for Imagen (useful for debugging/reporting) */
+  prompt: string
 }
 
 /**

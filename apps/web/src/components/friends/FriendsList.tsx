@@ -19,6 +19,7 @@ export function FriendsList({ friends, loading }: FriendsListProps) {
     try {
       await removeFriend(friendshipId);
     } catch (error) {
+      console.error("Failed to remove friend", error);
       alert("Failed to remove friend");
     }
   };
