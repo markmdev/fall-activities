@@ -71,4 +71,4 @@ Available skills (auto-invoked):
 Begin by reviewing current state and identifying next priorities."
 
 # Launch Claude Code with CTO context
-claude-code "$INITIAL_PROMPT"
+claude "$INITIAL_PROMPT"
