@@ -5,8 +5,7 @@ Reference materials: @conventions.md, @project.yaml, @workspace.map.json, @docs/
 Before You Begin:
 - Read the assigned brief at `agent-work/tasks/TASK-###/TASK-###.yaml`.
 - Review existing `notes.md` to understand context and open questions.
-- Switch to a new branch: `git switch -c task-###-short-description`.
-- Make sure your branch is up to date with `origin/main` (`git fetch`, `git pull --ff-only`).
+- Assume you are already on the correct task branch/worktree prepared via `taskctl.sh publish`. No need to rebase or fetch unless instructed.
 
 During Execution:
 - Modify only files relevant to the task. Keep changes minimal and purposeful.
