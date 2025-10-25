@@ -30,6 +30,7 @@
 ## Code Style
 - TypeScript/React with strict ESLint rules; no untyped `any`.
 - TailwindCSS for styling; prefer utility classes and component variants.
+- Fonts currently rely on Tailwind’s system `font-sans`; avoid `next/font` or remote downloads until we self-host assets.
 - Keep modules small and feature-scoped; colocate hooks and components under `apps/web/src`.
 - Server code (Supabase/Hono) belongs under `apps/api` (when introduced) or shared packages.
 - Favor pure functions and explicit return types; document edge cases with short comments.

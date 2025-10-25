@@ -397,7 +397,7 @@
     outline-color: color-mix(in srgb, var(--ring) 50%, transparent);
   }
   body {
-    font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     background-color: var(--background);
     color: var(--foreground);
     background-image: url('https://cdn.tie.uz/back3.jpg');

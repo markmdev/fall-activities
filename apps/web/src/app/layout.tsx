@@ -1,39 +1,43 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { ProfileSync } from "@/components/ProfileSync";
 import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "Fall Activities",
   description: "Discover and plan your fall activities",
 };
 
+const rawClerkPublishableKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
+const fallbackClerkPublishableKey =
+  "pk_test_ZmFsbGJhY2stMTIzLmNsZXJrLmFjY291bnRzLmRldiQ=";
+const clerkPublishableKey =
+  rawClerkPublishableKey ?? fallbackClerkPublishableKey;
+const hasRealClerkKey = Boolean(rawClerkPublishableKey);
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const appShell = (
+    <html lang="en">
+      <body className="font-sans antialiased">
+        {hasRealClerkKey ? <ProfileSync /> : null}
+        {children}
+      </body>
+    </html>
+  );
+
+  if (!hasRealClerkKey && process.env.NODE_ENV !== "production") {
+    console.warn(
+      "Clerk publishable key missing; using stub key for offline build compatibility.",
+    );
+  }
+
   return (
-    <ClerkProvider>
-      <html lang="en">
-        <body
-          className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-        >
-          <ProfileSync />
-          {children}
-        </body>
-      </html>
+    <ClerkProvider publishableKey={clerkPublishableKey}>
+      {appShell}
     </ClerkProvider>
   );
 }
