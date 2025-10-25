@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { createClient as createSupabaseClient } from "@/lib/supabase/client";
-import type { Tables } from "@/types/database.types";
+import type { Tables } from "@fall-activities/types";
 import { SignedIn, SignedOut, SignInButton } from "@clerk/nextjs";
 
 type Stage = "choose" | "upload" | "processing" | "done";
@@ -466,5 +466,4 @@ export default function ActivityImageWizard() {
     </div>
   );
 }
-
 

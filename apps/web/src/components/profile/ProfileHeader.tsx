@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
-import type { Tables } from "@/types/database.types";
+import type { Tables } from "@fall-activities/types";
 import Image from "next/image";
 
 interface ProfileHeaderProps {

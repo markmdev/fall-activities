@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { Search, Filter, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { createClient } from '@/lib/supabase/client'
-import type { Tables } from '@/types/database.types'
+import type { Tables } from '@fall-activities/types'
 import type { GeneratedImagesFilters } from '@/types/api.types'
 
 interface FiltersPanelProps {

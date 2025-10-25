@@ -1,0 +1,45 @@
+id: TASK-004
+title: Publish Supabase Types Package
+status: pending
+summary: >
+  Create a shared `@fall-activities/types` workspace package that exposes Supabase
+  database typings generated from the live project, and update the web app to
+  consume it instead of local copies.
+requirements:
+  - id: R1
+    description: Generate up-to-date Supabase TypeScript definitions via Supabase MCP or CLI.
+    status: todo
+  - id: R2
+    description: Add a `packages/types` workspace package that exports the generated types.
+    status: todo
+  - id: R3
+    description: Update `apps/web` to depend on `@fall-activities/types` and replace local imports.
+    status: todo
+  - id: R4
+    description: Remove or deprecate `apps/web/src/types/database.types.ts` (no duplicate sources of truth).
+    status: todo
+deliverables:
+  - `packages/types/package.json`, `src/index.ts`, and generated type file (e.g., `src/database.types.ts`).
+  - Updated `apps/web/package.json` and TypeScript imports pointing to the new package.
+  - Removal (or re-export shim with TODO) of legacy `apps/web/src/types/database.types.ts`.
+  - Documentation of the generation command in the package README or comments.
+implementation_notes:
+  - Use `supabase__generate_typescript_types` MCP call to fetch the current definitions, then write them verbatim into the package.
+  - Expose `Database`, `Tables`, `TablesInsert`, `TablesUpdate`, `Enums`, and helper types via `src/index.ts`.
+  - Add a script (e.g., `pnpm run generate:types`) or document the MCP command in `packages/types/README.md` for regeneration.
+  - Ensure `apps/web` imports from `@fall-activities/types` (e.g., `import type { Database } from '@fall-activities/types'`).
+validation:
+  commands:
+    - pnpm install
+    - pnpm lint
+    - pnpm --filter web typecheck (or `pnpm --filter web build` if typecheck script unavailable)
+resources:
+  docs:
+    - project.yaml
+    - docs/data-model.md
+  code_paths:
+    - packages/types/**
+    - apps/web/src/**/types*.ts
+    - apps/web/package.json
+review:
+  checklist: agent-work/review-checklist.md

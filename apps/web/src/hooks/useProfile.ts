@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import type { Tables } from '@/types/database.types'
+import type { Tables } from '@fall-activities/types'
 
 /**
  * Hook to fetch and manage user profile

@@ -3,7 +3,7 @@ import path from 'path'
 import { GoogleGenAI } from '@google/genai'
 import { createServiceClient } from '@/lib/supabase/service'
 import { urlToBase64, uploadGeneratedImage } from './storage.service'
-import type { Tables } from '@/types/database.types'
+import type { Tables } from '@fall-activities/types'
 
 /**
  * Result of image generation

@@ -1,5 +1,5 @@
 import { createBrowserClient } from '@supabase/ssr'
-import type { Database } from '@/types/database.types'
+import type { Database } from '@fall-activities/types'
 
 /**
  * Creates a Supabase client for client-side operations

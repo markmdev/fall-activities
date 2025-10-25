@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Tables } from "@/types/database.types";
+import type { Tables } from "@fall-activities/types";
 import { Button } from "@/components/ui/button";
 
 interface ProfileEditFormProps {
