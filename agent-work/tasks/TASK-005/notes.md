@@ -8,3 +8,10 @@
 - Added Clerk publishable-key fallback logic so builds succeed offline while skipping ProfileSync when only the stub key is present.
 - `pnpm --filter web build` ✅
 - `pnpm lint` ✅
+
+**Outcome**
+- Remote fonts removed in favor of system stack and stubbed Clerk key so `next/font` no longer blocks sandboxed builds.
+- Type guards updated in friends API, profile page, and filters to keep `pnpm --filter web build` green.
+- Tests: `pnpm lint`, `pnpm --filter web build`.
+- PR: https://github.com/markmdev/fall-activities/pull/19
+Ready for review.

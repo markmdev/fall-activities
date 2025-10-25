@@ -1,6 +1,6 @@
 id: TASK-005
 title: Unblock pnpm build (remove Google Fonts dependency)
-status: in_progress
+status: in_review
 summary: >
   The Next.js build (`pnpm --filter web build`) fails in sandboxed/CI environments
   because `next/font` attempts to download Google fonts. Temporarily remove or stub
