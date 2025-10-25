@@ -18,7 +18,8 @@ This guide explains how to work with the multi-agent development framework as a 
    ```
    ./taskctl.sh publish TASK-00X [slug]
    ```
-   This commits the folder to `main`, pushes to origin, and creates a worktree at `../task-00x-task-title`.
+   This commits the folder to `main`, pushes to origin, and creates a worktree at `../task-00x-task-title`.  
+   All `.env*` files in the source repo are copied into the new worktree automatically for convenience.
 3. `cd` into the worktree before launching the executor so branches stay isolated.
 
 ## Running Agents

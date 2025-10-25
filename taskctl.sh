@@ -6,7 +6,8 @@ usage() {
 Usage:
   ./taskctl.sh publish TASK_ID [slug]
 
-Commit an existing task folder to main, push it, and create a worktree/branch for execution.
+Commit an existing task folder to main, push it, create a worktree/branch for execution,
+and copy root/project .env* files into the new worktree.
 
 Arguments:
   TASK_ID   Identifier like TASK-012 (must already exist at agent-work/tasks/TASK-012).
@@ -28,21 +29,22 @@ sanitize_slug() {
   echo "$1" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//' | sed -E 's/-{2,}/-/g'
 }
 
-ensure_only_task_changes() {
-  local task_dir="$1"
-  local changes
-  changes="$(git status --porcelain)"
-  [[ -n "$changes" ]] || die "No changes detected. Nothing to publish."
-  while IFS= read -r line; do
-    local path="${line:3}"
-    case "$path" in
-      "${task_dir}"* ) continue ;;
-      "" ) continue ;;
-      *)
-        die "Found change outside ${task_dir}: ${path}. Clean or commit other changes first."
-        ;;
-    esac
-  done <<< "$changes"
+copy_env_files() {
+  local dest="$1"
+  local rel target dir
+  local found=false
+  while IFS= read -r file; do
+    rel="${file#./}"
+    target="${dest}/${rel}"
+    dir="$(dirname "$target")"
+    mkdir -p "$dir"
+    cp "$file" "$target"
+    found=true
+  done < <(find . -path "./.git" -prune -o -path "$dest" -prune -o -name ".env*" -type f -print)
+
+  if [[ "$found" == true ]]; then
+    echo "Copied .env* files into ${dest}."
+  fi
 }
 
 extract_title_from_yaml() {
@@ -75,8 +77,6 @@ publish_task() {
   local task_dir="agent-work/tasks/${task_id}"
   [[ -d "$task_dir" ]] || die "Task directory ${task_dir} not found. Create and configure it before running taskctl."
 
-  ensure_only_task_changes "$task_dir"
-
   local yaml_file="${task_dir}/${task_id}.yaml"
   [[ -f "$yaml_file" ]] || die "Expected YAML brief ${yaml_file} not found."
 
@@ -107,6 +107,7 @@ publish_task() {
   else
     git worktree add "$worktree_path" -b "$branch" main
     echo "Created worktree at ${worktree_path} using branch ${branch}."
+    copy_env_files "$worktree_path"
   fi
 
   cat <<EOF

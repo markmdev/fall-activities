@@ -38,6 +38,7 @@
 ## Task Scaffolding
 - Create the task folder from the template (copy `agent-work/tasks/TASK-000-template` and customize the YAML/notes).
 - Run `./taskctl.sh publish TASK-### [slug]` from a clean `main` branch to commit the folder, push to origin, and spin up a worktree/branch (`task-###-slug` by default).
+- The script automatically copies any `.env*` files into the worktree so local secrets stay available.
 - Keeping task metadata on `main` ensures all worktrees and CI environments share the same context.
 
 ## Testing Strategy
