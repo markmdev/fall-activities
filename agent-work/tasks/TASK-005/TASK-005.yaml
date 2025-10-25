@@ -1,0 +1,39 @@
+id: TASK-005
+title: Unblock pnpm build (remove Google Fonts dependency)
+status: pending
+summary: >
+  The Next.js build (`pnpm --filter web build`) fails in sandboxed/CI environments
+  because `next/font` attempts to download Google fonts. Temporarily remove or stub
+  this dependency so builds succeed without network access.
+requirements:
+  - id: R1
+    description: Replace the `next/font` Google font usage in the web app with a local fallback or remove it entirely.
+    status: todo
+  - id: R2
+    description: Verify `pnpm --filter web build` completes successfully offline (or with network disabled).
+    status: todo
+  - id: R3
+    description: Document the change in `conventions.md` or relevant README, noting future plans for font reintroduction if needed.
+    status: todo
+deliverables:
+  - Updated font configuration in `apps/web/src/app/layout.tsx` (or related entry point).
+  - Confirmation in `notes.md` that `pnpm --filter web build` runs successfully.
+  - Documentation update describing current font approach and any limitations.
+implementation_notes:
+  - If removing `next/font`, ensure CSS still references a reasonable system font stack.
+  - Consider migrating to self-hosted fonts later; for now, prioritize build stability.
+  - Double-check that the change doesn't introduce lint/type errors (run `pnpm lint`).
+validation:
+  commands:
+    - pnpm --filter web build
+    - pnpm lint
+resources:
+  docs:
+    - conventions.md
+    - docs/task-backlog.md
+  code_paths:
+    - apps/web/src/app/layout.tsx
+    - apps/web/package.json
+    - any font-related config files
+review:
+  checklist: agent-work/review-checklist.md
