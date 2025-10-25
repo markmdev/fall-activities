@@ -15,6 +15,7 @@ Review Duties:
 - Check for security, privacy, and performance regressions—especially around
   auth, storage, and external calls.
 - Ensure documentation and task artifacts are updated and consistent.
+- Confirm `TASK-###.yaml` status and requirements match the implemented outcome.
 
 Documentation:
 - Summarize findings in `review.md` (pass, changes requested, or blocked).

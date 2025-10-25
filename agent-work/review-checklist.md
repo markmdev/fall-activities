@@ -6,5 +6,6 @@
 - [ ] Run required automated checks (`pnpm lint`, `pnpm test`, `pnpm build`) unless documented as infeasible.
 - [ ] Validate security-sensitive code (auth, storage, secrets) for regressions.
 - [ ] Ensure docs/templates updated when behavior changes.
+- [ ] Confirm task YAML (`TASK-###.yaml`) status and requirement checkboxes reflect current state.
 - [ ] Verify task `notes.md` includes outcome summary and validation results.
 - [ ] Record findings and verdict in `review.md`, then comment on the PR.
