@@ -9,6 +9,7 @@
 - [ ] Remove feed-related routes/components (`src/app/feed`, `FeedCard`, likes/comments hooks).
 - [ ] Document environment variables and secrets needed for Clerk, Supabase, and model providers.
 - [ ] Enable Sentry (or chosen APM) keys in staging environment.
+- [ ] Unblock `pnpm --filter web build` by removing or stubbing Google Fonts fetch in Next.js config.
 
 ## Backend
 - [ ] Scaffold Hono app (`apps/api`) with base middleware (logging, error handling, auth).

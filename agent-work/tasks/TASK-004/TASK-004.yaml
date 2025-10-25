@@ -1,6 +1,6 @@
 id: TASK-004
 title: Publish Supabase Types Package
-status: pending
+status: completed
 summary: >
   Create a shared `@fall-activities/types` workspace package that exposes Supabase
   database typings generated from the live project, and update the web app to
@@ -8,16 +8,16 @@ summary: >
 requirements:
   - id: R1
     description: Generate up-to-date Supabase TypeScript definitions via Supabase MCP or CLI.
-    status: todo
+    status: done
   - id: R2
     description: Add a `packages/types` workspace package that exports the generated types.
-    status: todo
+    status: done
   - id: R3
     description: Update `apps/web` to depend on `@fall-activities/types` and replace local imports.
-    status: todo
+    status: done
   - id: R4
     description: Remove or deprecate `apps/web/src/types/database.types.ts` (no duplicate sources of truth).
-    status: todo
+    status: done
 deliverables:
   - `packages/types/package.json`, `src/index.ts`, and generated type file (e.g., `src/database.types.ts`).
   - Updated `apps/web/package.json` and TypeScript imports pointing to the new package.
