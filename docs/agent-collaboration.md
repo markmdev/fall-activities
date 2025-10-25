@@ -6,25 +6,33 @@
 - Maintain a durable paper trail of decisions, iterations, and QA notes.
 
 ## Folder Layout
-- `work/`: Workspace root for in-flight efforts.
-  - `work/shared.md`: Live instructions and norms for all contributing agents.
-  - `work/tasks/TASK-###.md`: Individual task briefs and execution logs.
+- `agent-work/`: Workspace root for multi-agent execution.
+  - `agent-work/review-checklist.md`: Reviewer agent rubric.
+  - `agent-work/tasks/TASK-###/`: Per-task folder containing:
+    - `TASK-###.yaml` — authoritative brief/acceptance criteria.
+    - `notes.md` — executor log (decisions, blockers, outcome).
+    - `patch.diff` — unified diff produced by executor.
+    - `review.md` — reviewer feedback and verdict.
 - `docs/`: Long-lived documentation (architecture, roadmap, backlog) owned by the CTO agent.
 
 ## Task Lifecycle
 1. **Author Brief**  
-   - Create `work/tasks/TASK-###.md` (incrementing ID).  
-   - Include context, acceptance criteria, dependencies, deliverables, validation steps, and owner.
+   - Create `agent-work/tasks/TASK-###/TASK-###.yaml` (incrementing ID).  
+   - Include context, requirements, deliverables, validation steps, owner, and references.
 2. **Assign**  
-   - Share the task file with an implementation agent; they work only inside that file and referenced code paths.
+   - Share the task directory with an executor agent; they touch only the declared code paths.
 3. **Implementation Agent Execution**  
-   - Update the task file with approach summary, code diffs touched, testing evidence, and open questions.  
+   - Work in a dedicated git branch (`task-###-*`).  
+   - Update `notes.md` with approach summary, code paths, testing evidence, open questions, and final outcome.  
+   - Capture resulting diff in `patch.diff` (post-format, pre-commit state).  
    - Keep changes scoped to requirements; escalate blockers in the task file.
-   - When wrapping up, add an “Outcome & Next Steps” section summarizing results, validation status, and any remaining risks before tagging for review.
+   - When wrapping up, add an **Outcome** section in `notes.md`, update checklist statuses in the YAML if needed, and open a PR.
 4. **Review Loop**  
-   - CTO agent reviews code, records feedback directly in the same task file, iterates until acceptance criteria met.
-5. **Close**  
-   - When satisfied, mark the checklist as complete, note remaining risks/follow-ups, and cross-link to roadmap/backlog.
+   - Reviewer agent checks out the branch, runs required commands, records findings in `review.md`, and comments on the PR (signed).
+   - CTO agent performs final review, updates backlog/memory if needed, and either requests changes or approves.
+5. **Merge & Archive**  
+   - After final approval, CTO merges the PR, updates `memory.jsonl` when new insights emerge, and closes the task by marking it `completed` in the YAML.  
+   - Archive artifacts as needed; keep folder for audit trail.
 
 ## Shared Instructions (Recommended Defaults)
 - Start every task with a short rationale before diving into code.
@@ -32,7 +40,7 @@
 - Prefer `pnpm` commands (once adopted) and record any command outputs that influence decisions.
 - Note tests run and outcomes; if tests cannot be executed, document why and proposed mitigations.
 - Keep responses concise; use bullet lists for clarity; avoid raw command dumps.
-- Follow the Git workflow defined in `work/shared.md` (branch per task, sync with `origin/main`, focused commits).
+- Follow the git workflow defined in `conventions.md` (branch per task, sync with `origin/main`, focused commits).
 
 ## Naming Conventions
 - Task IDs: `TASK-001`, `TASK-002`, etc.  
@@ -40,5 +48,6 @@
 - Commit messages should match roadmap items when possible (`TASK-001 remove feed route`).
 
 ## Maintenance
-- Update `work/shared.md` whenever processes or conventions change.  
-- Archive completed task files by moving them to `work/archive/` after merge; keep references in the backlog.
+- Keep `conventions.md` current as processes evolve.  
+- Update `prompts/*-agent.md` if role guidance evolves.
+- Refresh `project.yaml`, `workspace.map.json`, and `memory.jsonl` as the source of truth changes.

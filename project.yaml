@@ -1,0 +1,70 @@
+name: fall-activities
+description: |
+  AI-generated autumn photo experiences. Initially a Next.js monorepo, evolving
+  into a pnpm/Turborepo workspace with a Hono backend and future React Native app.
+repository:
+  root: .
+  main_branch: main
+  default_remote: origin
+  issue_tracking: GitHub
+monorepo:
+  package_manager: pnpm@9
+  build_system: turborepo
+  apps:
+    - name: web
+      type: nextjs
+      path: apps/web
+      entry_point: apps/web/src/app/page.tsx
+      dev_command: pnpm --filter web dev
+      build_command: pnpm --filter web build
+      lint_command: pnpm --filter web lint
+    - name: api
+      type: hono (planned)
+      path: apps/api
+      status: planned
+  packages:
+    - name: config
+      path: packages/config
+      purpose: Shared ESLint/Tailwind/TS config
+    - name: ui
+      path: packages/ui
+      purpose: Shared UI primitives (stub)
+commands:
+  install: pnpm install
+  dev: pnpm dev
+  lint: pnpm lint
+  build: pnpm build
+  test: pnpm test # TODO: configure Vitest
+code_style:
+  languages:
+    - typescript
+    - react
+  linting: eslint (flat config, next/core-web-vitals)
+  formatting: leverage ESLint rules; Prettier not enabled
+  css: tailwindcss v4
+testing:
+  unit: vitest (planned)
+  integration: testing-library (planned)
+  e2e: playwright (planned)
+  manual: document steps in task notes when automated coverage absent
+secrets_policy:
+  - Never commit `.env*` files; store secrets in local env or platform secret manager.
+  - Supabase service role and Clerk keys managed via platform settings; reference through runtime env.
+  - Regenerate keys when rotating providers; document changes in memory.jsonl.
+deployment:
+  web: Vercel (current)
+  api: TBD (Fly.io or Cloudflare Workers)
+  mobile: Expo (future)
+contacts:
+  cto: mark (llm CTO agent)
+artifacts:
+  backlog: docs/task-backlog.md
+  roadmap: docs/refactor-roadmap.md
+  architecture: docs/architecture-plan.md
+  collaboration: docs/agent-collaboration.md
+  operator_guide: docs/agent-ops-guide.md
+  conventions: conventions.md
+  agent_prompts:
+    - prompts/cto-agent.md
+    - prompts/executor-agent.md
+    - prompts/reviewer-agent.md

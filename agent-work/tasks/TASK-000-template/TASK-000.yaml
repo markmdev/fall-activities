@@ -1,0 +1,30 @@
+id: TASK-000
+title: Title Here
+status: pending
+summary: >
+  Briefly explain why this task exists and how it ties to roadmap/backlog items.
+requirements:
+  - id: R1
+    description: Acceptance criterion 1
+    status: todo
+  - id: R2
+    description: Acceptance criterion 2
+    status: todo
+deliverables:
+  - Description of expected code or docs output (include relative paths).
+  - Tests to add or update.
+implementation_notes:
+  - Constraints, architectural guidelines, APIs to touch.
+  - Link to relevant docs (e.g., docs/architecture-plan.md).
+validation:
+  commands:
+    - pnpm lint
+    - pnpm test
+    - pnpm build
+  manual_steps:
+    - Describe any manual QA or verification required.
+resources:
+  docs: []
+  code_paths: []
+review:
+  checklist: agent-work/review-checklist.md

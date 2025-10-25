@@ -1,0 +1,40 @@
+id: TASK-003
+title: Resolve Legacy Lint Errors
+status: completed
+summary: >
+  Clean up legacy lint violations so the pnpm/Turborepo pipeline runs lint checks cleanly
+  and future refactors start from a strict baseline.
+requirements:
+  - id: R1
+    description: Capture the failing lint output before changes.
+    status: done
+  - id: R2
+    description: Replace unsafe `any` usage with typed helpers and remove unused code.
+    status: done
+  - id: R3
+    description: Update affected components/hooks to satisfy ESLint rules without disabling them.
+    status: done
+  - id: R4
+    description: Re-run `pnpm lint` and confirm success, noting any remaining TODOs.
+    status: done
+deliverables:
+  - Type-safe API handlers, hooks, and gallery utilities (no eslint errors).
+  - Updated docs/task-backlog.md reflecting completed work.
+  - Task notes summarizing lint output and validation.
+implementation_notes:
+  - Prefer strengthening types (`Database` helpers) over suppressing ESLint rules.
+  - If encountering architectural debt, add `TODO` markers and log follow-up tasks.
+validation:
+  commands:
+    - pnpm lint
+resources:
+  docs:
+    - docs/task-backlog.md
+  code_paths:
+    - apps/web/src/app/api/**
+    - apps/web/src/app/generated-images/**
+    - apps/web/src/components/**
+    - apps/web/src/hooks/**
+    - apps/web/src/lib/**
+review:
+  checklist: agent-work/review-checklist.md

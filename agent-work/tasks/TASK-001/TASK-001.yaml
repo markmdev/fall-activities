@@ -1,0 +1,44 @@
+id: TASK-001
+title: Adopt pnpm Workspace + Turborepo Skeleton
+status: completed
+summary: >
+  Migrate the hackathon Next.js project into a pnpm/Turborepo monorepo layout so
+  future backend and frontend refactors land on a stable foundation.
+requirements:
+  - id: R1
+    description: Replace npm scripts with pnpm equivalents and commit the generated pnpm-lock.yaml.
+    status: done
+  - id: R2
+    description: Introduce Turborepo config to orchestrate apps and packages.
+    status: done
+  - id: R3
+    description: Relocate the existing Next.js app under apps/web without regressions.
+    status: done
+  - id: R4
+    description: Update docs to reflect pnpm/Turbo workflows.
+    status: done
+deliverables:
+  - package.json, pnpm-workspace.yaml, turbo.json configured for pnpm + Turborepo.
+  - apps/web directory containing migrated Next.js codebase.
+  - Updated README.md, AGENTS.md, and supporting docs with new commands.
+implementation_notes:
+  - Use pnpm import to convert the previous package-lock.json.
+  - Ensure path aliases (tsconfig, eslint ignores) follow the new apps/web location.
+  - Avoid addressing legacy lint/build failures; capture them as follow-up tasks.
+validation:
+  commands:
+    - pnpm install
+  notes:
+    - pnpm lint was blocked by pre-existing violations; deferred to TASK-003.
+    - pnpm build failed in sandbox due to Google Fonts fetch; to be re-tested in CI.
+resources:
+  docs:
+    - docs/architecture-plan.md
+    - docs/task-backlog.md
+  code_paths:
+    - package.json
+    - pnpm-workspace.yaml
+    - turbo.json
+    - apps/web/**
+review:
+  checklist: agent-work/review-checklist.md

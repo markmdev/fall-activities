@@ -1,0 +1,10 @@
+# Review Checklist
+
+- [ ] Confirm branch is up to date with `origin/main` (fast-forward merge).
+- [ ] Review task brief (`TASK-XYZ.yaml`) to understand scope and requirements.
+- [ ] Inspect `patch.diff` and repository diff for unintended changes.
+- [ ] Run required automated checks (`pnpm lint`, `pnpm test`, `pnpm build`) unless documented as infeasible.
+- [ ] Validate security-sensitive code (auth, storage, secrets) for regressions.
+- [ ] Ensure docs/templates updated when behavior changes.
+- [ ] Verify task `notes.md` includes outcome summary and validation results.
+- [ ] Record findings and verdict in `review.md`, then comment on the PR.
