@@ -66,7 +66,10 @@ artifacts:
   architecture: docs/architecture-plan.md
   collaboration: docs/agent-collaboration.md
   operator_guide: docs/agent-ops-guide.md
+  environment: docs/environment.md
   conventions: conventions.md
+  external_services:
+    - docs/external-services/hono.md
   agent_prompts:
     - prompts/cto-agent.md
     - prompts/executor-agent.md
