@@ -13,8 +13,8 @@ export default function AuthHeader() {
 
   const navLinks = [
     { href: "/dashboard", label: "Dashboard", icon: "" },
-    { href: "/feed", label: "Feed", icon: "" },
     { href: "/generate", label: "Generate", icon: "" },
+    { href: "/generated-images", label: "Gallery", icon: "" },
     { href: "/friends", label: "Friends", icon: "" },
     { href: "/profile", label: "Profile", icon: "" },
   ];

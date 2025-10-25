@@ -45,10 +45,10 @@ export default function Home() {
                     Get Started
                   </a>
                   <a
-                    href="/feed"
+                    href="/generated-images"
                     className="inline-flex items-center px-6 py-3 bg-white/10 border border-white/20 text-white font-semibold rounded-lg transition-all duration-200 hover:bg-white/20 backdrop-blur-sm"
                   >
-                    View Feed
+                    Browse Gallery
                   </a>
                 </div>
 
@@ -62,9 +62,9 @@ export default function Home() {
                   </div>
 
                   <div className="relative rounded-lg border border-white/20 bg-white/5 backdrop-blur-sm p-6 text-center">
-                    <h3 className="text-xl font-bold text-white mb-2">Social Network</h3>
+                    <h3 className="text-xl font-bold text-white mb-2">Friends Gallery</h3>
                     <p className="text-white/70 text-sm">
-                      Connect with friends, share memories, and engage with the community
+                      Explore shared creations with people you know and relive the best fall moments together
                     </p>
                   </div>
 

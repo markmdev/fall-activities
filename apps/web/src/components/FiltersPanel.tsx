@@ -107,7 +107,7 @@ export default function FiltersPanel({ onFiltersChange, currentFilters }: Filter
 
         {/* Advanced Filters */}
         {showFilters && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-white/20">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-4 border-t border-white/20">
             {/* Activity Filter */}
             <div>
               <label className="block text-sm font-medium text-white/80 mb-2">
@@ -149,24 +149,6 @@ export default function FiltersPanel({ onFiltersChange, currentFilters }: Filter
                 <option value="">All Types</option>
                 <option value="manual">Manual</option>
                 <option value="suggested">Suggested</option>
-              </select>
-            </div>
-
-            {/* Sort By */}
-            <div>
-              <label className="block text-sm font-medium text-white/80 mb-2">
-                Sort By
-              </label>
-              <select
-                value={localFilters.sortBy || 'created_at'}
-              onChange={(e) =>
-                handleFilterChange('sortBy', e.target.value as GeneratedImagesFilters['sortBy'])
-              }
-                className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-orange-500/50"
-              >
-                <option value="created_at">Date Created</option>
-                <option value="likes_count">Most Liked</option>
-                <option value="comments_count">Most Commented</option>
               </select>
             </div>
 

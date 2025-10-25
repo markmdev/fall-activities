@@ -57,7 +57,6 @@ export interface GeneratedImagesFilters {
   activityId?: string
   generationType?: 'manual' | 'suggested'
   search?: string
-  sortBy?: 'created_at' | 'likes_count' | 'comments_count'
   sortOrder?: 'asc' | 'desc'
 }
 
@@ -79,15 +78,12 @@ export interface GeneratedImageWithRelations {
     name: string
     emoji: string
   }
-  likes_count: number
-  comments_count: number
   participants: Array<{
     id: string
     username: string | null
     display_name: string | null
     avatar_url: string | null
   }>
-  user_has_liked: boolean
 }
 
 /**
