@@ -3,6 +3,8 @@ import { auth } from '@clerk/nextjs/server'
 import { createClient } from '@/lib/supabase/server'
 import { generateImageWithParticipants } from '@/lib/services/nano-banana.service'
 import { generateTwoStageImage } from '@/lib/services/two-stage-generation.service'
+import type { GenerateImageResult } from '@/lib/services/nano-banana.service'
+import type { TwoStageGenerationResult } from '@/lib/services/two-stage-generation.service'
 import type {
   GenerateImageRequest,
   GenerateImageResponse,
@@ -145,7 +147,7 @@ export async function POST(request: NextRequest) {
     // 5. Generate the image (route based on generation method)
     console.log(`🎨 [Generate API] Using ${generationMethod} generation method`)
 
-    let result
+    let result: GenerateImageResult | TwoStageGenerationResult
 
     if (generationMethod === 'two-stage') {
       // Two-stage: Imagen scene + Nano Banana compositing

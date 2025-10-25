@@ -134,7 +134,16 @@ export default function FiltersPanel({ onFiltersChange, currentFilters }: Filter
               </label>
               <select
                 value={localFilters.generationType || ''}
-                onChange={(e) => handleFilterChange('generationType', e.target.value || undefined)}
+                onChange={(e) => {
+                  const value = e.target.value
+                  if (value === '') {
+                    handleFilterChange('generationType', undefined)
+                    return
+                  }
+                  if (value === 'manual' || value === 'suggested') {
+                    handleFilterChange('generationType', value)
+                  }
+                }}
                 className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-orange-500/50"
               >
                 <option value="">All Types</option>

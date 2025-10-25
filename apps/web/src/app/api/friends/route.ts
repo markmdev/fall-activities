@@ -4,6 +4,12 @@ import { createClient } from '@/lib/supabase/server'
 import type { ErrorResponse } from '@/types/api.types'
 import type { Database } from '@fall-activities/types'
 
+const STATUS_FILTERS = ['pending', 'accepted', 'blocked', 'all'] as const
+type StatusFilter = (typeof STATUS_FILTERS)[number]
+
+const isStatusFilter = (value: string | null): value is StatusFilter =>
+  value !== null && STATUS_FILTERS.includes(value as StatusFilter)
+
 /**
  * GET /api/friends?status=accepted
  *
@@ -50,7 +56,10 @@ export async function GET(request: NextRequest) {
 
     // Get filter
     const searchParams = request.nextUrl.searchParams
-    const statusFilter = searchParams.get('status') || 'accepted'
+    const rawStatus = searchParams.get('status')
+    const statusFilter: StatusFilter = isStatusFilter(rawStatus)
+      ? rawStatus
+      : 'accepted'
 
     // Build query for friendships where user is either user_id or friend_id
     let query = supabase
@@ -100,8 +109,12 @@ export async function GET(request: NextRequest) {
 
     const friends = formattedFriendships
       .filter(
-        (friendship): friendship is Required<FriendshipRecord> =>
-          friendship.user !== null && friendship.friend !== null
+        (
+          friendship
+        ): friendship is FriendshipRecord & {
+          user: FriendProfile
+          friend: FriendProfile
+        } => friendship.user !== null && friendship.friend !== null
       )
       .map((friendship) => {
         const isRequester = friendship.user.id === profile.id

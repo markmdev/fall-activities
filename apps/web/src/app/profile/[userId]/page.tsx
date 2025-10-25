@@ -103,7 +103,7 @@ export default function UserProfilePage() {
   }
 
   const friendshipStatus = friendship?.status || "none";
-  const isSentByMe = friendship?.isRequester;
+  const isSentByMe = !!friendship?.isRequester;
 
   let friendButtonText = "Add Friend";
   let friendButtonDisabled = false;
