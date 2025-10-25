@@ -1,6 +1,5 @@
 import BentoShowcase from "@/components/BentoShowcase";
 import AuthHeader from "@/components/AuthHeader";
-import ActivityImageWizard from "@/components/ActivityImageWizard";
 
 export default function Home() {
   return (

@@ -21,11 +21,7 @@ import {
   getSceneById,
   type SceneReference
 } from '@/lib/utils/scene-parser'
-import type {
-  ImagenSceneResult,
-  SceneGenerationOptions,
-  ImagenConfig
-} from '@/types/imagen.types'
+import type { ImagenSceneResult, SceneGenerationOptions } from '@/types/imagen.types'
 
 // Cache for parsed scene references (loaded once at startup)
 let scenesCache: SceneReference[] | null = null
@@ -164,9 +160,9 @@ export async function generateScene(
       console.log(`🎬 [Imagen] Randomly selected scene #${selectedScene.id}: ${selectedScene.activity}`)
     }
 
-    // 3. Build complete prompt (kept for reference, not used with pre-generated images)
-    // const prompt = await buildScenePrompt(selectedScene)
-    // console.log('🎬 [Imagen] Built prompt with technical specs')
+    // 3. Build complete prompt (kept for reference and metadata)
+    const prompt = await buildScenePrompt(selectedScene)
+    console.log('🎬 [Imagen] Built prompt with technical specs')
 
     // ===== COMMENTED OUT: Imagen 4 API Call =====
     // Using pre-generated images from public/scenes/ instead
@@ -247,7 +243,8 @@ export async function generateScene(
       location: selectedScene.location || 'unknown location',
       sceneDescription: selectedScene.description,
       referenceId: selectedScene.id,
-      reference: selectedScene
+      reference: selectedScene,
+      prompt,
     }
   } catch (error) {
     console.error('❌ [Imagen] Scene generation failed:', error)

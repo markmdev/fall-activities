@@ -14,7 +14,7 @@ export function GenerateWizard() {
   const { profile, loading: profileLoading } = useProfile();
   const { activities, loading: activitiesLoading } = useActivities();
   const { friends, loading: friendsLoading } = useFriends("accepted");
-  const { generateImage, loading: generating, error: generateError } = useGenerateImage();
+  const { generateImage, error: generateError } = useGenerateImage();
 
   const [step, setStep] = useState<Step>("capture-photo");
   const [selectedFriendIds, setSelectedFriendIds] = useState<string[]>([]);
@@ -130,7 +130,7 @@ export function GenerateWizard() {
           Select Friends
         </h2>
         <p className="text-white/70 mb-6">
-          Choose friends to include in the image (you'll be included automatically)
+          Choose friends to include in the image (you&apos;ll be included automatically)
         </p>
 
           <FriendSelector

@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import type { Tables } from '@/types/database.types'
 
 /**
  * Friend item with profile and friendship metadata

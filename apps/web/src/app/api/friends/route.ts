@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
 import { createClient } from '@/lib/supabase/server'
 import type { ErrorResponse } from '@/types/api.types'
+import type { Database } from '@/types/database.types'
 
 /**
  * GET /api/friends?status=accepted
@@ -82,18 +83,38 @@ export async function GET(request: NextRequest) {
     }
 
     // Format response: return the "other" person in the friendship
-    const friends = (friendships || []).map((friendship: any) => {
-      const isRequester = friendship.user.id === profile.id
-      const friendProfile = isRequester ? friendship.friend : friendship.user
+    type FriendProfile = Pick<
+      Database['public']['Tables']['profiles']['Row'],
+      'id' | 'username' | 'display_name' | 'avatar_url'
+    >
 
-      return {
-        friendshipId: friendship.id,
-        status: friendship.status,
-        profile: friendProfile,
-        isRequester, // true if current user sent the request
-        createdAt: friendship.created_at,
-      }
-    })
+    type FriendshipRecord = {
+      id: string
+      status: Database['public']['Enums']['friendship_status']
+      created_at: string
+      user: FriendProfile | null
+      friend: FriendProfile | null
+    }
+
+    const formattedFriendships = (friendships ?? []) as FriendshipRecord[]
+
+    const friends = formattedFriendships
+      .filter(
+        (friendship): friendship is Required<FriendshipRecord> =>
+          friendship.user !== null && friendship.friend !== null
+      )
+      .map((friendship) => {
+        const isRequester = friendship.user.id === profile.id
+        const friendProfile = isRequester ? friendship.friend : friendship.user
+
+        return {
+          friendshipId: friendship.id,
+          status: friendship.status,
+          profile: friendProfile,
+          isRequester, // true if current user sent the request
+          createdAt: friendship.created_at,
+        }
+      })
 
     return NextResponse.json({ friends })
   } catch (error) {

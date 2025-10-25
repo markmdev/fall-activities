@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import AuthHeader from "@/components/AuthHeader";
 import { useFeed } from "@/hooks";
 import { FeedCard } from "@/components/feed/FeedCard";
-import { Newspaper, Camera, PartyPopper, User, Heart, MessageCircle } from "lucide-react";
+import { Camera, PartyPopper } from "lucide-react";
 
 export default function FeedPage() {
   const { isSignedIn, isLoaded } = useUser();
@@ -149,7 +149,7 @@ export default function FeedPage() {
                 <div className="text-center py-6">
                   <p className="text-white/60 text-sm flex items-center justify-center gap-2">
                     <PartyPopper className="w-4 h-4" />
-                    You've reached the end of the feed
+                    You&apos;ve reached the end of the feed
                   </p>
                 </div>
               )}

@@ -78,7 +78,7 @@ export async function POST(req: Request) {
           'User'
 
         // Create Supabase profile
-        const { data: profile, error } = await supabase
+        const { error } = await supabase
           .from('profiles')
           .insert({
             clerk_user_id: id,

@@ -54,10 +54,27 @@ export async function GET(
       .select('*', { count: 'exact', head: true })
       .eq('image_id', imageId)
 
-    // Format participants
-    const participants = (image.participants || [])
-      .map((p: any) => p.profile)
-      .filter(Boolean)
+    type ParticipantProfile = {
+      id: string
+      username: string | null
+      display_name: string | null
+      avatar_url: string | null
+    }
+
+    type ParticipantRecord = {
+      profile: ParticipantProfile | null
+    }
+
+    // Format participants while filtering out null joins from Supabase
+    const participants = Array.isArray(image.participants)
+      ? (image.participants as ParticipantRecord[])
+          .map((participant) => participant.profile)
+          .filter(
+            (
+              profile
+            ): profile is NonNullable<ParticipantRecord['profile']> => Boolean(profile)
+          )
+      : []
 
     const response = {
       id: image.id,

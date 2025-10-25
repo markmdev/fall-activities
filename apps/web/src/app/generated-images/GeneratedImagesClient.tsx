@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import type { GeneratedImageWithRelations, GeneratedImagesFilters } from '@/types/api.types'
+import type { Database } from '@/types/database.types'
 import ImageCard from '@/components/ImageCard'
 import FiltersPanel from '@/components/FiltersPanel'
 import Pagination from '@/components/Pagination'
@@ -25,7 +26,7 @@ export default function GeneratedImagesClient({ searchParams }: GeneratedImagesC
   const router = useRouter()
   const urlSearchParams = useSearchParams()
   const supabase = createClient()
-  
+
   const [images, setImages] = useState<GeneratedImageWithRelations[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -36,6 +37,38 @@ export default function GeneratedImagesClient({ searchParams }: GeneratedImagesC
   const [refreshing, setRefreshing] = useState(false)
   
   const itemsPerPage = 12
+
+  type ProfilePreview = Pick<
+    Database['public']['Tables']['profiles']['Row'],
+    'id' | 'username' | 'display_name' | 'avatar_url'
+  >
+
+  type ActivityPreview = Pick<
+    Database['public']['Tables']['activities']['Row'],
+    'id' | 'name' | 'emoji'
+  >
+
+  type CountRecord = { count: number | null }
+
+  type ParticipantRecord = {
+    profile: ProfilePreview | null
+  }
+
+  type GeneratedImageQueryResult = Pick<
+    Database['public']['Tables']['generated_images']['Row'],
+    | 'id'
+    | 'image_url'
+    | 'prompt'
+    | 'generation_type'
+    | 'is_public'
+    | 'created_at'
+  > & {
+    creator: ProfilePreview | null
+    activity: ActivityPreview | null
+    likes_count: CountRecord[] | null
+    comments_count: CountRecord[] | null
+    participants: ParticipantRecord[] | null
+  }
 
   const fetchImages = useCallback(async (page: number = 1, filters: GeneratedImagesFilters = {}) => {
     try {
@@ -102,20 +135,41 @@ export default function GeneratedImagesClient({ searchParams }: GeneratedImagesC
       }
 
       // Transform the data to match our interface
-      const transformedImages: GeneratedImageWithRelations[] = (data || []).map((image: any) => ({
-        id: image.id,
-        image_url: image.image_url,
-        prompt: image.prompt,
-        generation_type: image.generation_type,
-        is_public: image.is_public,
-        created_at: image.created_at,
-        creator: image.creator,
-        activity: image.activity,
-        likes_count: image.likes_count?.[0]?.count || 0,
-        comments_count: image.comments_count?.[0]?.count || 0,
-        participants: image.participants?.map((p: any) => p.profile) || [],
-        user_has_liked: false // TODO: Implement user like status
-      }))
+      const rawImages = (data ?? []) as GeneratedImageQueryResult[]
+
+      const transformedImages = rawImages.reduce<GeneratedImageWithRelations[]>(
+        (acc, image) => {
+          if (!image.creator || !image.activity) {
+            return acc
+          }
+
+          const participantProfiles = (image.participants ?? [])
+            .map((participant) => participant.profile)
+            .filter(
+              (
+                profile
+              ): profile is NonNullable<ParticipantRecord['profile']> => profile != null
+            )
+
+          acc.push({
+            id: image.id,
+            image_url: image.image_url,
+            prompt: image.prompt,
+            generation_type: image.generation_type,
+            is_public: image.is_public,
+            created_at: image.created_at,
+            creator: image.creator,
+            activity: image.activity,
+            likes_count: image.likes_count?.[0]?.count ?? 0,
+            comments_count: image.comments_count?.[0]?.count ?? 0,
+            participants: participantProfiles,
+            user_has_liked: false, // TODO: Implement user like status
+          })
+
+          return acc
+        },
+        []
+      )
 
       setImages(transformedImages)
       setTotalCount(count || 0)

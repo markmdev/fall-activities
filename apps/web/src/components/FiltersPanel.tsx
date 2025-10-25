@@ -27,6 +27,11 @@ export default function FiltersPanel({ onFiltersChange, currentFilters }: Filter
         .eq('is_active', true)
         .order('name')
       
+      if (error) {
+        console.error('Failed to load activities', error)
+        return
+      }
+
       if (data) {
         setActivities(data)
       }
@@ -35,7 +40,10 @@ export default function FiltersPanel({ onFiltersChange, currentFilters }: Filter
     fetchActivities()
   }, [supabase])
 
-  const handleFilterChange = (key: keyof GeneratedImagesFilters, value: any) => {
+  const handleFilterChange = <K extends keyof GeneratedImagesFilters>(
+    key: K,
+    value: GeneratedImagesFilters[K]
+  ) => {
     const newFilters = { ...localFilters, [key]: value }
     setLocalFilters(newFilters)
   }
@@ -142,7 +150,9 @@ export default function FiltersPanel({ onFiltersChange, currentFilters }: Filter
               </label>
               <select
                 value={localFilters.sortBy || 'created_at'}
-                onChange={(e) => handleFilterChange('sortBy', e.target.value)}
+              onChange={(e) =>
+                handleFilterChange('sortBy', e.target.value as GeneratedImagesFilters['sortBy'])
+              }
                 className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-orange-500/50"
               >
                 <option value="created_at">Date Created</option>
@@ -158,7 +168,12 @@ export default function FiltersPanel({ onFiltersChange, currentFilters }: Filter
               </label>
               <select
                 value={localFilters.sortOrder || 'desc'}
-                onChange={(e) => handleFilterChange('sortOrder', e.target.value)}
+              onChange={(e) =>
+                handleFilterChange(
+                  'sortOrder',
+                  e.target.value as GeneratedImagesFilters['sortOrder']
+                )
+              }
                 className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-orange-500/50"
               >
                 <option value="desc">Newest First</option>
@@ -211,7 +226,7 @@ export default function FiltersPanel({ onFiltersChange, currentFilters }: Filter
             
             {currentFilters.search && (
               <div className="flex items-center gap-1 bg-orange-500/20 text-orange-300 px-2 py-1 rounded-full text-sm">
-                Search: "{currentFilters.search}"
+                Search: &quot;{currentFilters.search}&quot;
                 <button
                   onClick={() => handleFilterChange('search', undefined)}
                   className="ml-1 hover:text-orange-200"

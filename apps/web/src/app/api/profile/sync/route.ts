@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
 import { auth, currentUser } from '@clerk/nextjs/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import type { ErrorResponse } from '@/types/api.types'
@@ -11,7 +11,7 @@ import type { ErrorResponse } from '@/types/api.types'
  *
  * @returns The created/updated profile
  */
-export async function POST(request: NextRequest) {
+export async function POST() {
   try {
     // 1. Authenticate with Clerk
     const { userId: clerkUserId } = await auth()

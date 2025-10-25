@@ -25,6 +25,7 @@ export function CommentSection({ imageId }: CommentSectionProps) {
       await addComment(newComment.trim());
       setNewComment("");
     } catch (error) {
+      console.error("Failed to post comment", error);
       alert("Failed to post comment");
     } finally {
       setSubmitting(false);
@@ -37,6 +38,7 @@ export function CommentSection({ imageId }: CommentSectionProps) {
     try {
       await deleteComment(commentId);
     } catch (error) {
+      console.error("Failed to delete comment", error);
       alert("Failed to delete comment");
     }
   };

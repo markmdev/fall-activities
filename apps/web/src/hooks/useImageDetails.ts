@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import type { FeedItem } from './useFeed'
 
 /**
@@ -16,7 +16,7 @@ export function useImageDetails(imageId: string | null) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  const fetchImage = async () => {
+  const fetchImage = useCallback(async () => {
     if (!imageId) {
       setLoading(false)
       return
@@ -38,11 +38,11 @@ export function useImageDetails(imageId: string | null) {
     } finally {
       setLoading(false)
     }
-  }
+  }, [imageId])
 
   useEffect(() => {
     fetchImage()
-  }, [imageId])
+  }, [fetchImage])
 
   return {
     image,

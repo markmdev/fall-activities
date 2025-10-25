@@ -48,6 +48,31 @@ export async function GET(request: NextRequest) {
       )
     }
 
+    type ParticipantProfile = {
+      id: string
+      username: string | null
+      display_name: string | null
+      avatar_url: string | null
+    }
+
+    type ParticipantRecord = {
+      profile: ParticipantProfile | null
+    }
+
+    const toParticipantProfiles = (rawParticipants: unknown): ParticipantProfile[] => {
+      if (!Array.isArray(rawParticipants)) {
+        return []
+      }
+
+      return (rawParticipants as ParticipantRecord[])
+        .map((participant) => participant.profile)
+        .filter(
+          (
+            profile
+          ): profile is NonNullable<ParticipantRecord['profile']> => profile != null
+        )
+    }
+
     // For each image, fetch like and comment counts
     const feedItems = await Promise.all(
       (images || []).map(async (image) => {
@@ -64,9 +89,7 @@ export async function GET(request: NextRequest) {
           .eq('image_id', image.id)
 
         // Format participants (flatten the nested structure)
-        const participants = (image.participants || [])
-          .map((p: any) => p.profile)
-          .filter(Boolean)
+        const participants = toParticipantProfiles(image.participants)
 
         return {
           id: image.id,

@@ -18,6 +18,7 @@ export function FriendRequests({ requests, sentRequests, loading }: FriendReques
     try {
       await acceptRequest(friendshipId);
     } catch (error) {
+      console.error("Failed to accept friend request", error);
       alert("Failed to accept friend request");
     }
   };
@@ -26,6 +27,7 @@ export function FriendRequests({ requests, sentRequests, loading }: FriendReques
     try {
       await removeFriend(friendshipId);
     } catch (error) {
+      console.error("Failed to decline friend request", error);
       alert("Failed to decline friend request");
     }
   };
@@ -58,7 +60,7 @@ export function FriendRequests({ requests, sentRequests, loading }: FriendReques
           No pending requests
         </h3>
         <p className="text-white/70">
-          You're all caught up! No friend requests at the moment.
+          You&apos;re all caught up! No friend requests at the moment.
         </p>
       </div>
     );
