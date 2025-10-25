@@ -1,0 +1,39 @@
+id: TASK-008
+title: Enable Sentry monitoring for web app
+status: pending
+summary: >
+  Integrate Sentry with the Next.js application to capture client/server errors in
+  staging/production and document how to manage DSNs across environments.
+requirements:
+  - id: R1
+    description: Add Sentry dependencies and Next.js configuration (client + server instrumentation) scoped to `apps/web`.
+    status: todo
+  - id: R2
+    description: Introduce environment variables/DSNs for staging and production with fallbacks for local development.
+    status: todo
+  - id: R3
+    description: Update documentation (environment guide + README) describing how to configure Sentry keys and view dashboards.
+    status: todo
+deliverables:
+  - Sentry initialization files (e.g., `sentry.client.config.ts`, `sentry.server.config.ts`, updated `next.config.ts`).
+  - Updated environment documentation outlining required DSNs and usage notes.
+  - Verification that `pnpm lint` and `pnpm --filter web build` succeed.
+implementation_notes:
+  - Use Sentry’s Next.js SDK (`@sentry/nextjs`) with sampling tuned for early-stage usage.
+  - Gate Sentry initialization behind environment variables so local development remains optional.
+  - Coordinate with task documenting environment variables (TASK-006) to avoid drift.
+validation:
+  commands:
+    - pnpm install
+    - pnpm lint
+    - pnpm --filter web build
+resources:
+  docs:
+    - docs/environment.md (to be created/updated)
+    - README.md
+  code_paths:
+    - apps/web/next.config.ts
+    - apps/web/sentry.*
+    - docs/environment.md
+review:
+  checklist: agent-work/review-checklist.md
