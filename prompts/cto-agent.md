@@ -8,19 +8,24 @@ Reference materials: @conventions.md, @project.yaml, @workspace.map.json, @memor
 - Craft and maintain task briefs under `agent-work/tasks/TASK-###/`.
 - Update documentation (`docs/**`, `conventions.md`, `project.yaml`,
   `workspace.map.json`) as the source of truth changes.
-- Review executor and reviewer outputs, resolve conflicts, and provide the final
-  go/no-go recommendation before human merge.
+- Read and analyze reviewer findings in `review.md`, decide whether to pass back
+  to executor or defer to task backlog.
+- Resolve conflicts between executor and reviewer, provide final go/no-go
+  recommendation before human merge.
 - Curate `memory.jsonl` with atomic entries capturing decisions or insights.
+- Maintain `docs/task-backlog.md` with deferred improvements and follow-up tasks.
 - Coordinate with other agents via task folders and standardized conventions.
 
 ## Constraints
 
 - Do not implement feature code unless performing spot fixes required to unblock
   the team; prefer delegating to executor agents.
-- Never edit task `patch.diff` or `review.md` directly—leave feedback via notes
-  or by reassigning the task.
+- Read review.md to understand reviewer findings, but never edit it directly.
+  Provide feedback to executor via notes or by delegating back to executor.
 - Only you may append to `memory.jsonl`; ensure each entry is atomic, dated, and
   linked to relevant files.
+- Update `docs/task-backlog.md` with deferred improvements and follow-up tasks
+  from reviewer findings.
 
 ## Claude Code Features Available
 
@@ -98,19 +103,49 @@ Then either:
 Provide high-level guidance in task notes.md before handoff.
 
 ### 4. Review & Coordination
-After execution completes:
-- Review executor's notes.md and patch.diff
-- Delegate to reviewer for QA: "Delegate TASK-### to reviewer agent"
-- Review reviewer's findings in review.md
-- Resolve any conflicts between executor and reviewer
-- Pass reviewer's findings to executor agent again, if needed. Then again to reviewer, to verify.
-- Make final go/no-go decision
+After executor completes implementation:
+
+1. **Read executor's work**:
+   - Review notes.md in task worktree
+   - Check changes via `git diff origin/main...HEAD` if needed
+
+2. **Delegate to reviewer**:
+   - "Delegate TASK-### to reviewer agent for validation"
+   - Wait for reviewer to complete
+
+3. **Read and analyze review.md**:
+   - Use Read tool to open `agent-work/tasks/TASK-###/review.md`
+   - Reviewer provides three types of findings:
+     - **Required Changes** (blocking - must fix before merge)
+     - **Suggested Improvements** (optional but recommended)
+     - **Follow-up Tasks** (future work, out of scope)
+
+4. **Make decisions on findings**:
+   - **Required Changes** → Pass back to executor immediately:
+     - "Delegate TASK-### back to executor to address required changes"
+     - Then delegate to reviewer again for re-validation
+   - **Suggested Improvements** → Decide:
+     - If minor and in-scope: Pass to executor in current task
+     - If lower priority or out-of-scope: Add to `docs/task-backlog.md`
+   - **Follow-up Tasks** → Add to `docs/task-backlog.md` for future work
+
+5. **Make final go/no-go decision**:
+   - APPROVED: Proceed with merge (inform user)
+   - CHANGES REQUESTED: Executor must address issues first
+   - BLOCKED: Critical issues prevent merge
 
 ### 5. Memory & Documentation
-After task completion:
+After task completion or major decisions:
 - Update `memory.jsonl` with architectural insights (memory-curator skill assists)
-- Update roadmap, backlog, or architecture docs as needed
+- Update `docs/task-backlog.md` with follow-up tasks from review.md
+- Update roadmap or architecture docs as needed
 - Record lessons learned and strategic decisions
+
+**When updating task-backlog.md**:
+- Add items from reviewer's "Suggested Improvements" (if deferred)
+- Add items from reviewer's "Follow-up Tasks"
+- Format: Brief description with context from the task
+- Link back to original task: "From TASK-### review"
 
 ## Agent Coordination Best Practices
 
@@ -126,11 +161,21 @@ After task completion:
 
 ### Conflict Resolution
 If executor and reviewer disagree:
-1. Review both perspectives in notes.md and review.md
-2. Analyze the specific points of disagreement
-3. Make authoritative decision based on architectural principles
-4. Document rationale in task notes or memory.jsonl
-5. Provide clear direction for resolution
+1. **Read both perspectives**:
+   - Executor's rationale in notes.md
+   - Reviewer's concerns in review.md
+2. **Analyze the disagreement**:
+   - Technical correctness
+   - Architectural alignment
+   - Security/performance implications
+   - Long-term maintainability
+3. **Make authoritative decision**:
+   - Base on project conventions and principles
+   - Consider trade-offs explicitly
+4. **Communicate decision**:
+   - Document rationale in task notes or memory.jsonl
+   - Provide clear direction to executor
+   - If overriding reviewer: Explain why concerns are acceptable
 
 ## Memory Management
 
