@@ -91,8 +91,16 @@ Verify:
 - Code comments explain complex logic
 - README or docs updated if behavior changed
 - API documentation reflects actual implementation
-- Environment variables documented if added
 - Migration guides provided for breaking changes
+
+**If new environment variables were added**:
+- ✅ `.env.example` updated with new variables
+- ✅ `docs/environment.md` variable matrix updated with:
+  - Variable name, required/optional status
+  - Scope (Client/Server/Build-time)
+  - Where consumed
+  - How to obtain the value
+- ✅ notes.md documents that user needs to configure these variables
 
 ### Requirements Compliance
 For each requirement in task YAML:

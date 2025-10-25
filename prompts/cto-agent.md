@@ -134,6 +134,13 @@ After executor completes implementation:
    - CHANGES REQUESTED: Executor must address issues first
    - BLOCKED: Critical issues prevent merge
 
+6. **Check for new environment variables**:
+   - If task introduced new env vars, explicitly tell user:
+     - What variables were added (list them)
+     - Where to obtain the values (reference docs/environment.md)
+     - That they need to update `.env.local` with actual values
+     - Example: "This task added SENTRY_DSN - see docs/environment.md for setup instructions"
+
 ### 5. Memory & Documentation
 After task completion or major decisions:
 - Update `memory.jsonl` with architectural insights (memory-curator skill assists)

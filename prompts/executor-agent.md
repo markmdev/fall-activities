@@ -17,6 +17,16 @@ Reference materials: @conventions.md, @project.yaml, @workspace.map.json, @docs/
 - Write clean, maintainable code with appropriate error handling.
 - Add comments for complex logic; keep code self-documenting where possible.
 
+**When adding new environment variables**:
+1. Update `.env.example` with the new variable and example value
+2. Update `docs/environment.md` variable matrix with:
+   - Variable name
+   - Required/Optional status
+   - Scope (Client/Server/Build-time)
+   - Where it's consumed
+   - How to obtain the value
+3. Document in notes.md that user needs to configure these variables
+
 ### Progress Tracking
 Use **TodoWrite tool** to track your implementation progress:
 - Break down requirements into subtasks
