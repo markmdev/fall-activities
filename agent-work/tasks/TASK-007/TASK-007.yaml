@@ -1,0 +1,40 @@
+id: TASK-007
+title: Retire feed and social UI
+status: pending
+summary: >
+  Remove the deprecated community feed and social interactions (likes/comments UI)
+  from the web app so we focus solely on personal generation, friends, and gallery
+  flows.
+requirements:
+  - id: R1
+    description: Remove or redirect routes under `apps/web/src/app/feed`, `generated-images` components tied to likes/comments, and any unused API handlers that serve the public feed.
+    status: todo
+  - id: R2
+    description: Delete/clean up React components and hooks exclusively powering feed/likes/comments, ensuring build/lint pass.
+    status: todo
+  - id: R3
+    description: Update navigation/links to exclude feed entry points and ensure users land on supported pages.
+    status: todo
+deliverables:
+  - Updated routing/layout without `/feed` or social affordances.
+  - Removed unused hooks/components/API routes associated with feed and social UI.
+  - Adjusted navigation/menu items and documentation reflecting the simplified experience.
+implementation_notes:
+  - Keep friend-related UI intact; only remove features we explicitly deprecate (feed browsing, likes, comments).
+  - Double-check imports to avoid leftover dead code in `apps/web/src/hooks`, `components`, and `app/api`.
+  - Coordinate with Supabase cleanup in future tasks; for now, focus on frontend/API removals.
+validation:
+  commands:
+    - pnpm lint
+    - pnpm --filter web build
+resources:
+  docs:
+    - docs/refactor-roadmap.md
+    - docs/task-backlog.md
+  code_paths:
+    - apps/web/src/app/**
+    - apps/web/src/components/**
+    - apps/web/src/hooks/**
+    - apps/web/src/app/api/**
+review:
+  checklist: agent-work/review-checklist.md
