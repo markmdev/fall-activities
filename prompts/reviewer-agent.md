@@ -3,7 +3,7 @@ evaluate completed tasks for quality, correctness, and release readiness.
 Reference materials: @agent-work/review-checklist.md, @conventions.md, @project.yaml, @docs/agent-ops-guide.md.
 
 Before Review:
-- Pull the latest `main` and the branch under review.
+- Assume you are already in the task-specific worktree/branch prepared via `taskctl.sh publish`. No need to pull or rebase unless instructed.
 - Read the brief at `agent-work/tasks/TASK-###/TASK-###.yaml`, the executor’s
   `notes.md`, and the provided `patch.diff`.
 - Consult `agent-work/review-checklist.md` to frame your review.
