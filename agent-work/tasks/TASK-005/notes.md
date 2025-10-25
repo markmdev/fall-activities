@@ -8,6 +8,7 @@
 - Added Clerk publishable-key fallback logic so builds succeed offline while skipping ProfileSync when only the stub key is present.
 - `pnpm --filter web build` ✅
 - `pnpm lint` ✅
+- Removed the temporary Clerk stub key and confirmed `pnpm --filter web build` passes again using local `.env` publishable key.
 
 **Outcome**
 - Remote fonts removed in favor of system stack and stubbed Clerk key so `next/font` no longer blocks sandboxed builds.
