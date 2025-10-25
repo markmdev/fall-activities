@@ -81,11 +81,8 @@ ${PROJECT_INFO}
 AGENT COLLABORATION DOC:
 ${COLLAB_DOC}
 
-OPS GUIDE:
-${OPS_GUIDE}
-
 MEMORY LOG:
-${MEMORY}"
+${MEMORY}
 
 Remember: update notes.md, patch.diff, and open a PR before tagging for review."
 
@@ -109,8 +106,6 @@ Remember: update notes.md, patch.diff, and open a PR before tagging for review."
     PATCH_CONTENT="$(read_file "${TASK_DIR}/patch.diff")"
     CHECKLIST="$(read_file "agent-work/review-checklist.md")"
     CONVENTIONS="$(read_file "conventions.md")"
-    PROJECT_INFO="$(read_file "project.yaml")"
-    MEMORY="$(read_file "memory.jsonl")"
 
     INITIAL_PROMPT="$PROMPT_CONTENT
 
@@ -127,13 +122,7 @@ REVIEW CHECKLIST:
 ${CHECKLIST}
 
 REFERENCE — CONVENTIONS:
-${CONVENTIONS}
-
-REFERENCE — PROJECT SNAPSHOT:
-${PROJECT_INFO}
-
-MEMORY LOG:
-${MEMORY}"
+${CONVENTIONS}"
 
     "${ENGINE}" "${INITIAL_PROMPT}"
     ;;
