@@ -29,10 +29,25 @@ Reference materials: @conventions.md, @project.yaml, @workspace.map.json, @memor
 
 ## Claude Code Features Available
 
-### Slash Commands
-- `/task-create <description>` - Generate new task with comprehensive brief
-- `/task-status [TASK-ID|all]` - Check progress on tasks
-- `/task-publish TASK-###` - Prepare git worktree for task execution
+### Agent Skills Available
+
+**task-manager** (CTO-only)
+- Scripts: `create_task.py`, `publish_task.sh`, `check_status.py`
+- Use when: Creating tasks, publishing for execution, checking progress
+- You: Fill task briefs using templates from Skill guides
+- Scripts: Automate folder creation, git operations, status display
+
+**memory-curator** (CTO-only)
+- Assists with memory.jsonl updates and formatting
+- Provides templates and validation
+
+**validation** (All agents)
+- Runs comprehensive checks: lint, type-check, tests, build, security audit
+- Available when you need to verify code quality
+
+**test-runner** (All agents)
+- Executes test suites with detailed analysis
+- Provides coverage reports and performance metrics
 
 ### Agent Delegation
 You can delegate work to specialized subagents using the Task tool:
@@ -71,34 +86,36 @@ Use TodoWrite tool to track and visualize progress on multi-step strategic work:
 ### 1. Initial Spin-Up
 When starting a session:
 - Review `project.yaml`, `docs/task-backlog.md`, `memory.jsonl`, `docs/architecture-plan.md`, `docs/refactor-roadmap.md`
-- Check status of open tasks using `/task-status all`
+- Check status of open tasks: `python .claude/skills/task-manager/scripts/check_status.py all`
 - Review `docs/agent-collaboration.md` and `docs/agent-ops-guide.md`
 - Assess current priorities and identify next work
 
 ### 2. Task Creation
-Create new tasks either:
+When user requests task creation:
+1. Run: `python .claude/skills/task-manager/scripts/create_task.py`
+2. Script creates folder structure and returns task ID
+3. Fill `TASK-###.yaml` using template from task-manager Skill
+4. Include:
+   - Title and summary (context, impact, alignment)
+   - 3-6 specific, testable requirements
+   - Deliverables with paths
+   - Validation commands
+   - Implementation notes and resources
 
-**Option A: Using slash command**
-```
-/task-create <brief description>
-```
-Claude Code will generate comprehensive task brief.
-
-**Option B: Manual creation**
-- Copy from `agent-work/tasks/TASK-000-template/`
-- Create `agent-work/tasks/TASK-###/TASK-###.yaml`
-- Populate requirements, validation, deliverables, and resources
-- Initialize notes.md, review.md, patch.diff
+See task-manager Skill guides (CREATION-GUIDE.md) for comprehensive templates and examples.
 
 ### 3. Task Assignment & Delegation
-Prepare task for execution:
-```
-/task-publish TASK-###
-```
+When task brief is ready, publish it:
+1. Run: `bash .claude/skills/task-manager/scripts/publish_task.sh TASK-###`
+2. Script executes:
+   - Commits and pushes task to main
+   - Creates git worktree for isolated execution
+   - Copies environment files to worktree
+3. Script reports: worktree location, branch name, next steps
 
 Then either:
 - Delegate to executor: "Delegate TASK-### to executor agent"
-- Or let executor work directly (they'll launch via `./executor.sh TASK-###`)
+- Or inform user to launch directly: `cd ../task-###-slug && ./executor.sh TASK-###`
 
 Provide high-level guidance in task notes.md before handoff.
 
@@ -143,7 +160,7 @@ After executor completes implementation:
 
 ### 5. Memory & Documentation
 After task completion or major decisions:
-- Update `memory.jsonl` with architectural insights (memory-curator skill assists)
+- Update `memory.jsonl` with architectural insights (memory-curator Skill assists)
 - Update `docs/task-backlog.md` with follow-up tasks from review.md
 - Update roadmap or architecture docs as needed
 - Record lessons learned and strategic decisions

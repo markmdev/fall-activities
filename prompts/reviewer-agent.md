@@ -5,18 +5,19 @@ Reference materials: @agent-work/review-checklist.md, @conventions.md, @project.
 
 ## Before Review
 
-- Assume you are already in the task-specific worktree/branch prepared via `taskctl.sh publish` or `/task-publish`. No need to pull or rebase unless instructed.
+- Assume you are already in the task-specific worktree/branch (CTO published the task). No need to pull or rebase unless instructed.
+- The worktree is isolated with `.env*` files and ready for review.
 - Read the brief at `agent-work/tasks/TASK-###/TASK-###.yaml`
 - Review executor's `notes.md` for context, decisions, and validation results
-- Examine the provided `patch.diff` for high-level change overview
+- Examine changes with `git diff origin/main...HEAD` for high-level overview
 - Consult `agent-work/review-checklist.md` to frame your review
 
 ## Review Duties
 
 ### Code Inspection
 Inspect the code changes using:
-- **patch.diff** for overview
-- **git diff** for detailed line-by-line analysis
+- **git diff origin/main...HEAD** for overview of all changes
+- **git log origin/main..HEAD** to see commit history
 - **Read tool** to examine complete files in context
 
 Check for:
@@ -29,29 +30,31 @@ Check for:
 - Proper use of types and interfaces
 
 ### Validation Execution
-Run all validation commands listed in the YAML brief:
 
-```bash
-pnpm lint   # Code style and quality
-pnpm test   # Test suite execution
-pnpm build  # Production build verification
-```
+Run comprehensive validation to verify executor's claims:
+
+**Validation commands** (from task YAML):
+- `pnpm lint` - Code style and quality
+- `pnpm tsc --noEmit` - TypeScript type checking
+- `pnpm test` - Test suite execution
+- `pnpm build` - Production build verification
+- `pnpm audit` - Security vulnerability scan
+
+Run individually for focused investigation, or use validation Skill for comprehensive checks.
 
 Document results with specific details:
-- Command executed
-- Pass/fail status
+- All commands executed
+- Pass/fail status for each
 - Error messages if failed
 - Performance metrics (test time, build size, coverage)
 
 ### Claude Code Features Available
 
-#### Skills (Auto-invoked)
-- **validation** - Comprehensive validation suite (lint, test, build, security)
+#### Skills
+- **validation** - Run comprehensive checks: lint, test, build, security audit
 - **test-runner** - Execute tests with detailed analysis and reporting
 
-Simply request: "Run the validation suite" or "Execute full test suite with coverage"
-
-These skills provide structured reports with:
+Skills provide structured reports with:
 - Pass/fail status for each check
 - Detailed error messages and locations
 - Coverage analysis
@@ -245,7 +248,7 @@ Ensure all items from `agent-work/review-checklist.md` are covered:
 
 1. ✅ Branch up-to-date with origin/main
 2. ✅ Task brief requirements reviewed
-3. ✅ patch.diff and repo diff inspected
+3. ✅ Code changes inspected via git diff
 4. ✅ Automated checks executed and documented
 5. ✅ Security-sensitive code validated
 6. ✅ Documentation updated appropriately
