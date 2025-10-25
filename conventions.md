@@ -34,6 +34,11 @@
 - Server code (Supabase/Hono) belongs under `apps/api` (when introduced) or shared packages.
 - Favor pure functions and explicit return types; document edge cases with short comments.
 
+## Task Scaffolding
+- Create the task folder from the template (copy `agent-work/tasks/TASK-000-template` and customize the YAML/notes).
+- Run `./taskctl.sh publish TASK-### [slug]` from a clean `main` branch to commit the folder, push to origin, and spin up a worktree/branch (`task-###-slug` by default).
+- Keeping task metadata on `main` ensures all worktrees and CI environments share the same context.
+
 ## Testing Strategy
 - Run `pnpm lint` on every branch (blocking).
 - Unit/integration tests: add or update `*.test.ts(x)` when touching logic; execute via `pnpm test` (Vitest once configured).

@@ -34,6 +34,7 @@
     "memory": "memory.jsonl"
   },
   "scripts": {
-    "agentctl": "agentctl.sh"
+    "agentctl": "agentctl.sh",
+    "taskctl": "taskctl.sh"
   }
 }

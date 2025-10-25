@@ -35,6 +35,9 @@ commands:
   lint: pnpm lint
   build: pnpm build
   test: pnpm test # TODO: configure Vitest
+tooling:
+  agent_launcher: ./agentctl.sh
+  task_scaffolder: ./taskctl.sh publish TASK-###
 code_style:
   languages:
     - typescript

@@ -10,6 +10,16 @@ This guide explains how to work with the multi-agent development framework as a 
 - `memory.jsonl`: CTO-curated decision log (read-only for everyone else).
 - `prompts/`: System prompts for CTO, executor, and reviewer agents.
 - `agentctl.sh`: Command-line helper for launching agents with the right context.
+- `taskctl.sh`: Utility to scaffold tasks, commit them to `main`, and spin up worktrees.
+
+## Creating Tasks & Worktrees
+1. Copy `agent-work/tasks/TASK-000-template` to the new task folder and customize the YAML/notes.
+2. From a clean `main`, run:
+   ```
+   ./taskctl.sh publish TASK-00X [slug]
+   ```
+   This commits the folder to `main`, pushes to origin, and creates a worktree at `../task-00x-task-title`.
+3. `cd` into the worktree before launching the executor so branches stay isolated.
 
 ## Running Agents
 All commands are executed from the repo root.
