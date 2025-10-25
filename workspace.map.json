@@ -1,0 +1,39 @@
+{
+  "apps": {
+    "web": {
+      "path": "apps/web",
+      "description": "Next.js 15 App Router frontend",
+      "entry": "apps/web/src/app/page.tsx",
+      "config": [
+        "apps/web/next.config.ts",
+        "apps/web/tsconfig.json",
+        "apps/web/postcss.config.mjs"
+      ]
+    }
+  },
+  "packages": {
+    "config": {
+      "path": "packages/config",
+      "description": "Shared ESLint/Tailwind/TypeScript configuration"
+    },
+    "ui": {
+      "path": "packages/ui",
+      "description": "Shared UI primitives (placeholder)"
+    }
+  },
+  "docs": [
+    "docs/architecture-plan.md",
+    "docs/refactor-roadmap.md",
+    "docs/data-model.md",
+    "docs/task-backlog.md",
+    "docs/agent-collaboration.md"
+  ],
+  "agentOps": {
+    "tasks": "agent-work/tasks",
+    "review_checklist": "agent-work/review-checklist.md",
+    "memory": "memory.jsonl"
+  },
+  "scripts": {
+    "agentctl": "agentctl.sh"
+  }
+}

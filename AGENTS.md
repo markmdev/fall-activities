@@ -15,5 +15,8 @@ There is no dedicated test runner yet, so rely on `pnpm lint`, `pnpm build`, and
 ## Commit & Pull Request Guidelines
 Commit history uses imperative, sentence-style summaries (e.g., `Add webcam fallback for creators`). Keep messages focused on one change-set, add details in the body when touching prompts or scripts, and avoid emojis. For pull requests, include: 1) a concise purpose statement, 2) screenshots or generated image samples when UI changes, 3) notes on any new environment variables or scripts, and 4) confirmation that `pnpm lint` and `pnpm build` pass. Link related issues and call out follow-up work if scope is split.
 
+## Multi-Agent Workflow
+Operational docs for agents live in `agent-work/`. Each task has its own folder (`agent-work/tasks/TASK-###/`) containing the YAML brief, executor notes, patch diff, and review log. Global guidance lives in `conventions.md`, while reviewer expectations are in `agent-work/review-checklist.md`. Use `agentctl.sh` to launch the appropriate agent prompt when working on or reviewing tasks.
+
 ## Content Workflow Tips
 Prompt copy edits should update both `apps/web/prompts/` and any surfaced strings in `apps/web/src/components/*`. Asset updates belong in `apps/web/public` with logical names. We no longer maintain reference scene catalogs—focus static content on brand assets while model inputs come from user selfies and avatars.

@@ -2,7 +2,7 @@
 
 ## Immediate (Sprint 1)
 - [x] Adopt pnpm workspace tooling (update docs and scripts).
-- [ ] Resolve legacy lint errors to unblock `pnpm lint` (see TASK-003).
+- [x] Resolve legacy lint errors to unblock `pnpm lint` (see TASK-003).
 - [x] Complete Supabase schema audit and transition plan (see TASK-002).
 - [x] Spin up Turborepo scaffolding and migrate current Next.js app into `apps/web`.
 - [ ] Create shared `packages/types` with Supabase-generated typings.

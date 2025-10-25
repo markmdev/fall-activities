@@ -1,0 +1,36 @@
+id: TASK-002
+title: Supabase Schema Audit & Transition Plan
+status: completed
+summary: >
+  Inventory the current Supabase schema, decide what to keep or retire, and design
+  the target data model required for the Hono backend and future feature set.
+requirements:
+  - id: R1
+    description: Export an authoritative list of schemas, tables, columns, and key constraints via Supabase MCP.
+    status: done
+  - id: R2
+    description: Categorize tables into keep, refactor, or drop buckets aligned with planned features.
+    status: done
+  - id: R3
+    description: Propose the target schema covering friends, generation requests, assets, and model variants.
+    status: done
+  - id: R4
+    description: Outline migration considerations including RLS, backfills, and risks.
+    status: done
+deliverables:
+  - docs/data-model.md summarizing current inventory, keep/retire map, target schema, and migration plan.
+  - Updated task backlog entries referencing schema migration follow-ups.
+implementation_notes:
+  - Rely on Supabase MCP list_tables/execute_sql for source of truth.
+  - Cross-check API code references to confirm deprecation impacts.
+validation:
+  commands: []
+  notes:
+    - Confirmed docs reflect both current and target states; no automated commands required.
+resources:
+  docs:
+    - docs/data-model.md
+    - docs/architecture-plan.md
+  code_paths: []
+review:
+  checklist: agent-work/review-checklist.md
