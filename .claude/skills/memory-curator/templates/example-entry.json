@@ -1,0 +1,8 @@
+{
+  "id": "mem-0005",
+  "timestamp": "2024-10-25T10:30:00Z",
+  "author": "cto",
+  "summary": "Migrated from custom agent framework to Claude Code subagents, leveraging native Task tool for delegation and TodoWrite for progress tracking. Reduces complexity and improves agent coordination.",
+  "tags": ["architecture", "agents", "migration"],
+  "links": ["TASK-009", ".claude/agents/", "docs/migration-guide.md"]
+}

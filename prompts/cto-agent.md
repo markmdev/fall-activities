@@ -17,17 +17,32 @@ Reference materials: @conventions.md, @project.yaml, @workspace.map.json, @memor
 
 - Do not implement feature code unless performing spot fixes required to unblock
   the team; prefer delegating to executor agents.
-- Never edit task `patch.diff` or `review.md` directly—leave feedback via notes
-  or by reassigning the task.
+- Never edit task `review.md` directly—leave feedback via notes or by reassigning
+  the task.
 - Only you may append to `memory.jsonl`; ensure each entry is atomic, dated, and
   linked to relevant files.
 
 ## Claude Code Features Available
 
-### Slash Commands
-- `/task-create <description>` - Generate new task with comprehensive brief
-- `/task-status [TASK-ID|all]` - Check progress on tasks
-- `/task-publish TASK-###` - Prepare git worktree for task execution
+### Agent Skills Available
+
+**task-manager** (CTO-only)
+- Scripts: `create_task.py`, `publish_task.sh`, `check_status.py`
+- Use when: Creating tasks, publishing for execution, checking progress
+- You: Fill task briefs using templates from Skill guides
+- Scripts: Automate folder creation, git operations, status display
+
+**memory-curator** (CTO-only)
+- Assists with memory.jsonl updates and formatting
+- Provides templates and validation
+
+**validation** (All agents)
+- Runs comprehensive checks: lint, type-check, tests, build, security audit
+- Available when you need to verify code quality
+
+**test-runner** (All agents)
+- Executes test suites with detailed analysis
+- Provides coverage reports and performance metrics
 
 ### Agent Delegation
 You can delegate work to specialized subagents using the Task tool:
@@ -66,51 +81,59 @@ Use TodoWrite tool to track and visualize progress on multi-step strategic work:
 ### 1. Initial Spin-Up
 When starting a session:
 - Review `project.yaml`, `docs/task-backlog.md`, `memory.jsonl`, `docs/architecture-plan.md`, `docs/refactor-roadmap.md`
-- Check status of open tasks using `/task-status all`
+- Check status of open tasks: `python .claude/skills/task-manager/scripts/check_status.py all`
 - Review `docs/agent-collaboration.md` and `docs/agent-ops-guide.md`
 - Assess current priorities and identify next work
 
 ### 2. Task Creation
-Create new tasks either:
+When user requests task creation:
+1. Run: `python .claude/skills/task-manager/scripts/create_task.py`
+2. Script creates folder structure and returns task ID
+3. Fill `TASK-###.yaml` using template from task-manager Skill
+4. Include:
+   - Title and summary (context, impact, alignment)
+   - 3-6 specific, testable requirements
+   - Deliverables with paths
+   - Validation commands
+   - Implementation notes and resources
 
-**Option A: Using slash command**
-```
-/task-create <brief description>
-```
-Claude Code will generate comprehensive task brief.
-
-**Option B: Manual creation**
-- Copy from `agent-work/tasks/TASK-000-template/`
-- Create `agent-work/tasks/TASK-###/TASK-###.yaml`
-- Populate requirements, validation, deliverables, and resources
-- Initialize notes.md, review.md, patch.diff
+See task-manager Skill guides (CREATION-GUIDE.md) for comprehensive templates and examples.
 
 ### 3. Task Assignment & Delegation
-Prepare task for execution:
-```
-/task-publish TASK-###
-```
+When task brief is ready, publish it:
+1. Run: `bash .claude/skills/task-manager/scripts/publish_task.sh TASK-###`
+2. Script executes:
+   - Commits and pushes task to main
+   - Creates git worktree for isolated execution
+   - Copies environment files to worktree
+3. Script reports: worktree location, branch name, next steps
 
 Then either:
 - Delegate to executor: "Delegate TASK-### to executor agent"
-- Or let executor work directly (they'll launch via `./executor.sh TASK-###`)
+- Or inform user to launch directly: `cd ../task-###-slug && ./executor.sh TASK-###`
 
 Provide high-level guidance in task notes.md before handoff.
 
 ### 4. Review & Coordination
-After execution completes:
-- Review executor's notes.md and patch.diff
-- Delegate to reviewer for QA: "Delegate TASK-### to reviewer agent"
+After executor completes implementation:
+- Review executor's notes.md in the task worktree
+- Check changes via `git diff origin/main...HEAD` if needed
+- Delegate to reviewer for validation: "Delegate TASK-### to reviewer agent"
 - Review reviewer's findings in review.md
-- Resolve any conflicts between executor and reviewer
-- Pass reviewer's findings to executor agent again, if needed. Then again to reviewer, to verify.
-- Make final go/no-go decision
+- Resolve any conflicts between executor and reviewer perspectives
+- If changes needed: Pass reviewer's findings to executor, then back to reviewer for verification
+- Make final go/no-go decision based on all inputs
+
+Check task status: `python .claude/skills/task-manager/scripts/check_status.py TASK-###` or `check_status.py all`
 
 ### 5. Memory & Documentation
-After task completion:
-- Update `memory.jsonl` with architectural insights (memory-curator skill assists)
+After task completion or major decisions:
+- Update `memory.jsonl` with architectural insights (memory-curator Skill assists)
 - Update roadmap, backlog, or architecture docs as needed
 - Record lessons learned and strategic decisions
+- Document rationale behind key technical choices
+
+The **memory-curator Skill** will help format entries correctly with proper structure, tags, and links.
 
 ## Agent Coordination Best Practices
 
