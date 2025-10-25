@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
-import type { Database } from '@/types/database.types'
+import type { Database } from '@fall-activities/types'
 
 /**
  * Creates a Supabase client with SERVICE ROLE privileges

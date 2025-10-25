@@ -1,6 +1,6 @@
 "use client";
 
-import type { Tables } from "@/types/database.types";
+import type { Tables } from "@fall-activities/types";
 
 interface ActivitySelectorProps {
   activities: Tables<"activities">[];

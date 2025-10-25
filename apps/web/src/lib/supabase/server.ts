@@ -1,7 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import type { CookieOptions } from '@supabase/ssr'
-import type { Database } from '@/types/database.types'
+import type { Database } from '@fall-activities/types'
 
 /**
  * Creates a Supabase client for server-side operations

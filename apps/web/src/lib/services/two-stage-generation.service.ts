@@ -12,7 +12,7 @@ import { createServiceClient } from '@/lib/supabase/service'
 import { generateScene } from './imagen.service'
 import { generateImageWithScene } from './nano-banana.service'
 import { urlToBase64 } from './storage.service'
-import type { Tables } from '@/types/database.types'
+import type { Tables } from '@fall-activities/types'
 
 /**
  * Options for two-stage image generation

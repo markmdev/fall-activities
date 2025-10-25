@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
 import { createClient } from '@/lib/supabase/server'
 import type { ErrorResponse } from '@/types/api.types'
-import type { Database } from '@/types/database.types'
+import type { Database } from '@fall-activities/types'
 
 /**
  * GET /api/friends?status=accepted

@@ -3,7 +3,7 @@ import { auth } from '@clerk/nextjs/server'
 import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import type { ErrorResponse } from '@/types/api.types'
-import type { Database } from '@/types/database.types'
+import type { Database } from '@fall-activities/types'
 
 /**
  * GET /api/profile?userId=xxx (optional)

@@ -1,4 +1,4 @@
-import type { Tables } from './database.types'
+import type { Tables } from '@fall-activities/types'
 
 /**
  * Request body for POST /api/generate-image
