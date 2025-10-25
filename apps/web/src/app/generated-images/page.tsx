@@ -4,7 +4,7 @@ import GeneratedImagesClient from './GeneratedImagesClient'
 
 export const metadata: Metadata = {
   title: 'Generated Images | Fall Activities',
-  description: 'Browse all generated fall activity images from the community',
+  description: 'Browse your fall activity gallery and revisit shared creations with friends',
 }
 
 interface GeneratedImagesPageProps {
@@ -13,7 +13,6 @@ interface GeneratedImagesPageProps {
     activity?: string
     type?: 'manual' | 'suggested'
     search?: string
-    sort?: 'created_at' | 'likes_count' | 'comments_count'
     order?: 'asc' | 'desc'
   }>
 }
@@ -117,7 +116,7 @@ export default async function GeneratedImagesPage({ searchParams }: GeneratedIma
               textShadow: '0 2px 10px rgba(0,0,0,0.3)'
             }}
           >
-            Discover amazing fall activity images created by our community
+            Review your gallery and tagged fall memories any time you need inspiration
           </p>
         </div>
 

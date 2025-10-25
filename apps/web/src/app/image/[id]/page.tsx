@@ -5,8 +5,6 @@ import AuthHeader from "@/components/AuthHeader";
 import { useImageDetails } from "@/hooks";
 import Image from "next/image";
 import Link from "next/link";
-import { LikeButton } from "@/components/image/LikeButton";
-import { CommentSection } from "@/components/image/CommentSection";
 
 export default function ImageDetailPage() {
   const params = useParams();
@@ -41,10 +39,10 @@ export default function ImageDetailPage() {
               <p className="text-lg font-semibold">Image not found</p>
               <p className="text-sm text-white/80 mt-2">{error || "This image does not exist"}</p>
               <Link
-                href="/feed"
+                href="/generated-images"
                 className="inline-block mt-4 px-6 py-2 bg-white/10 hover:bg-white/20 rounded-lg text-sm transition-colors"
               >
-                Back to Feed
+                Back to Gallery
               </Link>
             </div>
           </div>
@@ -52,6 +50,21 @@ export default function ImageDetailPage() {
       </div>
     );
   }
+
+  const creatorDisplayName =
+    image.creator.display_name ?? image.creator.username ?? "Fall friend";
+  const creatorUsername = image.creator.username
+    ? `@${image.creator.username}`
+    : null;
+
+  const formatDateTime = (dateString: string) =>
+    new Date(dateString).toLocaleString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    });
 
   return (
     <div className="min-h-screen relative overflow-hidden">
@@ -78,8 +91,8 @@ export default function ImageDetailPage() {
             <div className="space-y-4">
               <div className="relative aspect-square w-full rounded-2xl overflow-hidden border-2 border-white/20 shadow-2xl">
                 <Image
-                  src={image.imageUrl}
-                  alt={`${image.activity.name}`}
+                  src={image.image_url}
+                  alt={image.prompt || image.activity.name}
                   fill
                   className="object-cover"
                   priority
@@ -103,7 +116,7 @@ export default function ImageDetailPage() {
                       {image.creator.avatar_url ? (
                         <Image
                           src={image.creator.avatar_url}
-                          alt={image.creator.display_name}
+                          alt={creatorDisplayName}
                           width={64}
                           height={64}
                           className="w-full h-full object-cover"
@@ -116,9 +129,11 @@ export default function ImageDetailPage() {
                     </div>
                     <div>
                       <p className="text-white font-semibold group-hover:text-orange-300 transition-colors">
-                        {image.creator.display_name}
+                        {creatorDisplayName}
                       </p>
-                      <p className="text-white/70 text-sm">@{image.creator.username}</p>
+                      {creatorUsername && (
+                        <p className="text-white/70 text-sm">{creatorUsername}</p>
+                      )}
                     </div>
                   </div>
                 </Link>
@@ -139,7 +154,7 @@ export default function ImageDetailPage() {
                           {participant.avatar_url ? (
                             <Image
                               src={participant.avatar_url}
-                              alt={participant.display_name}
+                              alt={participant.display_name ?? participant.username ?? "Friend"}
                               width={32}
                               height={32}
                               className="w-full h-full object-cover"
@@ -151,7 +166,7 @@ export default function ImageDetailPage() {
                           )}
                         </div>
                         <span className="text-sm text-white group-hover:text-orange-300 transition-colors">
-                          {participant.display_name}
+                          {participant.display_name ?? participant.username ?? "Friend"}
                         </span>
                       </Link>
                     ))}
@@ -159,13 +174,29 @@ export default function ImageDetailPage() {
                 </div>
               )}
 
-              {/* Like button */}
-              <div className="relative rounded-2xl border border-white/20 bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl p-6">
-                <LikeButton imageId={imageId} />
+              <div className="relative rounded-2xl border border-white/20 bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl p-6 space-y-4">
+                <h3 className="text-white font-semibold">Image Details</h3>
+                <div className="space-y-3 text-sm text-white/80">
+                  <div>
+                    <p className="font-medium text-white">Prompt</p>
+                    <p className="mt-1 text-white/70">
+                      {image.prompt || "No prompt provided"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="font-medium text-white">Activity</p>
+                    <p className="mt-1 text-white/70">
+                      {image.activity.emoji} {image.activity.name}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="font-medium text-white">Created</p>
+                    <p className="mt-1 text-white/70">
+                      {formatDateTime(image.created_at)}
+                    </p>
+                  </div>
+                </div>
               </div>
-
-              {/* Comments */}
-              <CommentSection imageId={imageId} />
             </div>
           </div>
         </div>

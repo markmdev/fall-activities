@@ -8,7 +8,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { Sparkles, Newspaper, Users, Bell, User } from "lucide-react";
+import { Sparkles, Images, Users, Bell, User } from "lucide-react";
 
 export default function Dashboard() {
   const { isSignedIn, isLoaded } = useUser();
@@ -158,15 +158,15 @@ export default function Dashboard() {
               </Link>
 
               <Link
-                href="/feed"
+                href="/generated-images"
                 className="group relative rounded-lg border border-white/20 bg-gradient-to-br from-white/5 to-transparent backdrop-blur-sm p-4 hover:bg-white/10 transition-all"
               >
                 <div className="text-white/40 mb-2">
-                  <Newspaper className="w-6 h-6" />
+                  <Images className="w-6 h-6" />
                 </div>
-                <h3 className="text-base font-semibold text-white mb-1">View Feed</h3>
+                <h3 className="text-base font-semibold text-white mb-1">Browse Gallery</h3>
                 <p className="text-white/70 text-xs">
-                  See what everyone&apos;s sharing
+                  Review your creations and tagged memories in one place
                 </p>
               </Link>
 

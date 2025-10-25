@@ -3,24 +3,24 @@
 ## product vision
 - deliver a social ai photo app that feels like a candid fall travel diary shared by downtown twenty-somethings.
 - users take a quick selfie, instantly receive a curated fall adventure shot, and share it with friends without thinking about prompts or staging.
-- every surface, from onboarding to feed, keeps lowercase copy and a warm retro film vibe reminiscent of bereal and retro.app.
+- every surface, from onboarding to gallery, keeps lowercase copy and a warm retro film vibe reminiscent of bereal and retro.app.
 
 ## guiding principles
 - **no cognitive load**: selfie + tap generates an activity, destination, and scene picked by the system prompt; no prompt editing anywhere.
-- **fall-first aesthetic**: palettes, overlays, and typography lean into muted oranges, deep reds, and film grain. leverage existing animated gradients but introduce collage layouts for feeds and shares.
+- **fall-first aesthetic**: palettes, overlays, and typography lean into muted oranges, deep reds, and film grain. leverage existing animated gradients but introduce collage layouts for galleries and shares.
 - **togetherness built-in**: generating shots with friends should feel as simple as tagging them. surface friend status contextually (pending, accepted) while keeping ui minimal.
 - **privacy and trust**: clarify where selfies are stored and how ai uses them. align with current supabase storage + clerk auth setup.
 
 ## primary user journeys
 - **onboard + capture**: new user signs up with clerk, uploads or snaps an avatar (single photo flow from `useProfile().uploadAvatar`), then generates their first fall activity.
 - **co-create with friends**: user invites friends (via `useFriends` hooks), selects accepted friends as co-participants, and receives a multi-person ai image.
-- **share + engage**: user browses the feed (`useFeed`), likes via `useLikes`, adds comments with `useComments`, and manages notifications of new friend activity.
+- **share + engage**: user revisits the gallery, shares image links with friends, and manages notifications of new co-generated activity.
 
 ## system overview check
 - next.js app router (15.x) with tailwind 4, lucide icons, and custom animated landing page already scaffolded in `src/app/page.tsx` and `src/components`.
 - clerk provides auth + session context; profiles persist in supabase via `src/lib/supabase` clients and webhook flow described in `docs/webhook-setup.md`.
 - ai pipeline uses the gemini nano banana service (`src/lib/services/nano-banana.service.ts`) with fall activity templates stored in the database and accessed through `useActivities`.
-- social graph, feed, likes, and comments endpoints are implemented (see `docs/backend-complete-summary.md`, `docs/phase-2-complete.md`) with matching react hooks in `src/hooks`.
+- social graph, gallery browsing, and friend notification endpoints are implemented (see `docs/backend-complete-summary.md`, `docs/phase-2-complete.md`) with matching react hooks in `src/hooks`.
 
 ## system architecture
 ```text
@@ -77,17 +77,16 @@
 ### 3. social graph + collaborative shots
 - introduce a friends hub view that unifies requests (`useFriends('pending')`), accepted friends, and search (`useUserSearch`) with thoughtful empty states.
 - design the "generate together" flow: multi-select friends, display confirmation of which avatars will appear, and ensure backend receives `participantIds` including self.
-- update feed cards to badge multi-user images (e.g., "you + alex at koyo viewings") pulling participant display names from image payloads.
+- update gallery cards to badge multi-user images (e.g., "you + alex at koyo viewings") pulling participant display names from image payloads.
 - provide inline controls for sending/accepting requests directly from profile previews, minimizing navigation friction.
 
-### 4. feed, comments, and reactions polish
-- craft a two-column collage feed for desktop while maintaining stacked cards on mobile; leverage existing `BentoShowcase` visuals for inspiration.
-- ensure each card shows: generated photo, activity label, location pin, timestamp, like count, and comment preview (first 1-2 comments).
-- implement optimistic updates using `useLikes` and `useComments`, matching hooks' optimistic logic; add toast/snackbar feedback routed through a central notification provider.
-- enable deep linking to detail view via `/dashboard/images/[id]` (check existing route stubs in `src/app/dashboard`), loading `useImageDetails` for metadata + full comment thread.
+### 4. gallery polish & sharing
+- craft responsive gallery layouts (grid and list) that surface activity chips, participant avatars, and clear timestamps.
+- ensure each card highlights the prompt snippet and activity metadata pulled from Supabase without relying on reactions.
+- add quick actions for opening the detail view or copying a share link so friends can revisit the moment together.
+- extend the detail view powered by `useImageDetails` with prompt metadata, friend tags, and contextual tips for generating again.
 
-### 5. community + growth surfaces
-- build a lightweight "today's fall drop" module rotating featured destinations based on recent generation data; rely on `useFeed` or dedicated endpoint once available.
+- build a lightweight "today's fall drop" module rotating featured destinations based on recent generation data; rely on a gallery insights endpoint once available.
 - integrate share/export options (download to camera roll, copy link) ensuring file urls from supabase storage are time-bound and watermarked with brand overlay.
 - prepare for web push or email notifications (via clerk + supabase functions) for friend requests and new co-generated images.
 
@@ -101,9 +100,9 @@
 - **week 3: social graph & collaborative generation**
   - build friends hub, search, and inline request ux.
   - enable multi-participant generation end-to-end with success tracking.
-- **week 4: feed polish + engagement loops**
-  - redesign feed collage, add likes/comments ui, and detail view.
-  - implement optimistic updates and notifications for interactions.
+- **week 4: gallery polish + engagement loops**
+  - refine gallery layouts, extend the image detail view, and highlight share workflows.
+  - implement notifications for new co-generated images and friend activity.
 - **week 5: community surfaces + qa**
   - add featured fall drop module, sharing tools, and analytics instrumentation.
   - run accessibility audit (focus ring, contrast) and cross-device testing.
@@ -113,13 +112,13 @@
 
 ## dependencies & open questions
 - confirm rights and quotas for gemini nano banana model: usage caps, latency, multi-person support reliability.
-- validate supabase storage costs for high-res images; consider background jobs to create lower-res feed thumbnails.
+- validate supabase storage costs for high-res images; consider background jobs to create lower-res gallery thumbnails.
 - clarify whether push/email notifications require external providers beyond clerk and supabase.
 - align on analytics stack (posthog vs amplitude) and ensure event schemas respect privacy commitments.
 
 ## testing + quality gates
 - unit test hooks in `src/hooks` using mocked api responses; emphasize generation flow and social mutations.
-- integration test critical journeys with playwright (selfie upload, generation, friend co-create, feed interaction).
+- integration test critical journeys with playwright (selfie upload, generation, friend co-create, gallery interaction).
 - add smoke tests in ci (`npm run lint`, `npm run test` once harness added) before deploy.
 - instrument real-time monitoring for api latency (especially `/api/generate-image`) and supabase rate limits.
 
@@ -128,4 +127,3 @@
 - set up webhooks in production per `docs/webhook-setup.md` and confirm retries are idempotent.
 - pre-seed activities dataset in production with location metadata and translations where needed.
 - draft release comms, beta sign-up flow, and in-app onboarding tour using modal-driven steps.
-
