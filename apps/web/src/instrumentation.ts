@@ -25,19 +25,10 @@ export function register(): void {
     return;
   }
 
-  const options = {
+  Sentry.init({
     dsn,
     environment,
     tracesSampleRate,
     enabled: Boolean(dsn),
-  };
-
-  if (process.env.NEXT_RUNTIME === "edge") {
-    Sentry.init(options);
-    return;
-  }
-
-  if (process.env.NEXT_RUNTIME === "nodejs") {
-    Sentry.init(options);
-  }
+  });
 }

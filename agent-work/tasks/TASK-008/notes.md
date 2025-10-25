@@ -5,9 +5,12 @@
 - Decision: Documented Sentry DSN management in `docs/environment.md` and surfaced setup note in the project README.
 - Decision: Added `global-error.tsx` to capture render errors with Sentry and give users a retry affordance.
 - Note: `pnpm --filter web build` initially warned about deprecated server config; resolved by moving initialization into `instrumentation.ts` as recommended.
+- Note: Relocated instrumentation to `src/instrumentation.ts` (adjacent to `app/`) so Next.js registers it without experimental flags, and `register()` now always initializes when a DSN is provided.
 - Validation: `pnpm install` (pass).
 - Validation: `pnpm lint` (pass).
 - Validation: `pnpm --filter web build` (pass).
+- Validation (rerun): `pnpm lint` (pass).
+- Validation (rerun): `pnpm --filter web build` (pass).
 - _End with an **Outcome** summary and PR link when the task is ready for review._
 
 **Outcome**
