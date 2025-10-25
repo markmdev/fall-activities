@@ -23,7 +23,7 @@
 - Set up integration tests (Vitest + Supertest) and load test baselines.
 
 ## Phase 3 — Web App Refactor
-- Remove legacy feed/social components; purge routes and hooks using likes/comments.
+- ✅ Remove legacy feed/social components; purge routes and hooks using likes/comments. (TASK-007)
 - Rebuild generate flow using TanStack Query, React Hook Form/XState for step orchestration.
 - Implement friend management UI tied to new API; include optimistic updates and offline guards.
 - Update gallery (`generated-images`) to consume API pagination and signed URLs.

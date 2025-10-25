@@ -3,8 +3,7 @@
 import { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { Heart, MessageCircle, Users, Calendar, Sparkles } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Users, Calendar, Sparkles } from 'lucide-react'
 import type { GeneratedImageWithRelations } from '@/types/api.types'
 
 interface ImageCardProps {
@@ -14,15 +13,6 @@ interface ImageCardProps {
 
 export default function ImageCard({ image, viewMode }: ImageCardProps) {
   const [imageLoading, setImageLoading] = useState(true)
-  const [liked, setLiked] = useState(image.user_has_liked)
-
-  const handleLike = async (e: React.MouseEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
-    
-    // TODO: Implement like functionality
-    setLiked(!liked)
-  }
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('en-US', {
@@ -38,7 +28,7 @@ export default function ImageCard({ image, viewMode }: ImageCardProps) {
 
   if (viewMode === 'list') {
     return (
-      <Link href={`/images/${image.id}`} className="block">
+      <Link href={`/image/${image.id}`} className="block">
         <div className="rounded-lg p-3 border border-white/20 bg-gradient-to-br from-white/5 to-transparent backdrop-blur-sm hover:bg-white/10 transition-all duration-300 group">
           <div className="flex gap-3">
             {/* Image */}
@@ -89,28 +79,7 @@ export default function ImageCard({ image, viewMode }: ImageCardProps) {
                   )}
                 </div>
                 
-                <div className="flex items-center gap-2">
-                  <Button
-                    onClick={handleLike}
-                    variant="ghost"
-                    size="sm"
-                    className={`text-white/60 hover:text-white hover:bg-white/10 h-6 px-2 ${
-                      liked ? 'text-red-400 hover:text-red-300' : ''
-                    }`}
-                  >
-                    <Heart className={`w-3 h-3 ${liked ? 'fill-current' : ''}`} />
-                    <span className="ml-1 text-xs">{image.likes_count + (liked && !image.user_has_liked ? 1 : 0)}</span>
-                  </Button>
-                  
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="text-white/60 hover:text-white hover:bg-white/10 h-6 px-2"
-                  >
-                    <MessageCircle className="w-3 h-3" />
-                    <span className="ml-1 text-xs">{image.comments_count}</span>
-                  </Button>
-                </div>
+                <span className="text-xs text-white/70">View details →</span>
               </div>
             </div>
           </div>
@@ -120,7 +89,7 @@ export default function ImageCard({ image, viewMode }: ImageCardProps) {
   }
 
   return (
-    <Link href={`/images/${image.id}`} className="block">
+    <Link href={`/image/${image.id}`} className="block">
       <div className="rounded-lg p-3 border border-white/20 bg-gradient-to-br from-white/5 to-transparent backdrop-blur-sm hover:bg-white/10 transition-all duration-300 group">
         {/* Image */}
         <div className="relative aspect-square mb-3">
@@ -140,25 +109,9 @@ export default function ImageCard({ image, viewMode }: ImageCardProps) {
           
           {/* Overlay on hover */}
           <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-lg flex items-center justify-center">
-            <div className="flex gap-2">
-              <Button
-                onClick={handleLike}
-                variant="secondary"
-                size="sm"
-                className={`${
-                  liked ? 'bg-red-500 hover:bg-red-600 text-white' : 'bg-white/90 hover:bg-white text-black'
-                }`}
-              >
-                <Heart className={`w-4 h-4 ${liked ? 'fill-current' : ''}`} />
-              </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                className="bg-white/90 hover:bg-white text-black"
-              >
-                <MessageCircle className="w-4 h-4" />
-              </Button>
-            </div>
+            <span className="px-4 py-2 rounded-full bg-white/20 text-white text-sm font-medium">
+              View details
+            </span>
           </div>
         </div>
         
@@ -178,45 +131,23 @@ export default function ImageCard({ image, viewMode }: ImageCardProps) {
           </p>
           
           <div className="flex items-center justify-between text-xs text-white/60">
-            <div className="flex items-center gap-1">
-              <Calendar className="w-3 h-3" />
-              <span>{formatDate(image.created_at)}</span>
-            </div>
-            
-            {image.participants.length > 0 && (
+            <div className="flex items-center gap-3">
               <div className="flex items-center gap-1">
-                <Users className="w-3 h-3" />
-                <span>{image.participants.length}</span>
+                <Calendar className="w-3 h-3" />
+                <span>{formatDate(image.created_at)}</span>
               </div>
-            )}
-          </div>
-          
-          <div className="flex items-center justify-between pt-1 border-t border-white/20">
-            <div className="flex items-center gap-2">
-              <Button
-                onClick={handleLike}
-                variant="ghost"
-                size="sm"
-                className={`text-white/60 hover:text-white hover:bg-white/10 h-6 px-2 ${
-                  liked ? 'text-red-400 hover:text-red-300' : ''
-                }`}
-              >
-                <Heart className={`w-3 h-3 ${liked ? 'fill-current' : ''}`} />
-                <span className="ml-1 text-xs">{image.likes_count + (liked && !image.user_has_liked ? 1 : 0)}</span>
-              </Button>
               
-              <Button
-                variant="ghost"
-                size="sm"
-                className="text-white/60 hover:text-white hover:bg-white/10 h-6 px-2"
-              >
-                <MessageCircle className="w-3 h-3" />
-                <span className="ml-1 text-xs">{image.comments_count}</span>
-              </Button>
+              {image.participants.length > 0 && (
+                <div className="flex items-center gap-1">
+                  <Users className="w-3 h-3" />
+                  <span>{image.participants.length}</span>
+                </div>
+              )}
             </div>
-            
-            <div className="text-xs text-white/50 capitalize">
-              {image.generation_type}
+
+            <div className="flex items-center gap-1 text-white/60 capitalize">
+              {getGenerationTypeIcon(image.generation_type)}
+              <span>{image.generation_type}</span>
             </div>
           </div>
         </div>

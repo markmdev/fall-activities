@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import type { GeneratedImageWithRelations, GeneratedImagesFilters } from '@/types/api.types'
@@ -17,7 +17,6 @@ interface GeneratedImagesClientProps {
     activity?: string
     type?: 'manual' | 'suggested'
     search?: string
-    sort?: 'created_at' | 'likes_count' | 'comments_count'
     order?: 'asc' | 'desc'
   }
 }
@@ -25,7 +24,7 @@ interface GeneratedImagesClientProps {
 export default function GeneratedImagesClient({ searchParams }: GeneratedImagesClientProps) {
   const router = useRouter()
   const urlSearchParams = useSearchParams()
-  const supabase = createClient()
+  const supabase = useMemo(() => createClient(), [])
 
   const [images, setImages] = useState<GeneratedImageWithRelations[]>([])
   const [loading, setLoading] = useState(true)
@@ -48,8 +47,6 @@ export default function GeneratedImagesClient({ searchParams }: GeneratedImagesC
     'id' | 'name' | 'emoji'
   >
 
-  type CountRecord = { count: number | null }
-
   type ParticipantRecord = {
     profile: ProfilePreview | null
   }
@@ -65,8 +62,6 @@ export default function GeneratedImagesClient({ searchParams }: GeneratedImagesC
   > & {
     creator: ProfilePreview | null
     activity: ActivityPreview | null
-    likes_count: CountRecord[] | null
-    comments_count: CountRecord[] | null
     participants: ParticipantRecord[] | null
   }
 
@@ -78,7 +73,8 @@ export default function GeneratedImagesClient({ searchParams }: GeneratedImagesC
       // Build the query with filters
       let query = supabase
         .from('generated_images')
-        .select(`
+        .select(
+          `
           id,
           image_url,
           prompt,
@@ -96,8 +92,6 @@ export default function GeneratedImagesClient({ searchParams }: GeneratedImagesC
             name,
             emoji
           ),
-          likes_count:likes(count),
-          comments_count:comments(count),
           participants:image_participants(
             profile:profiles!image_participants_profile_id_fkey(
               id,
@@ -106,9 +100,11 @@ export default function GeneratedImagesClient({ searchParams }: GeneratedImagesC
               avatar_url
             )
           )
-        `)
+        `,
+          { count: 'estimated' }
+        )
         .eq('is_public', true)
-        .order(filters.sortBy || 'created_at', { ascending: filters.sortOrder === 'asc' })
+        .order('created_at', { ascending: filters.sortOrder === 'asc' })
 
       // Apply filters
       if (filters.activityId) {
@@ -160,10 +156,7 @@ export default function GeneratedImagesClient({ searchParams }: GeneratedImagesC
             created_at: image.created_at,
             creator: image.creator,
             activity: image.activity,
-            likes_count: image.likes_count?.[0]?.count ?? 0,
-            comments_count: image.comments_count?.[0]?.count ?? 0,
             participants: participantProfiles,
-            user_has_liked: false, // TODO: Implement user like status
           })
 
           return acc
@@ -191,8 +184,7 @@ export default function GeneratedImagesClient({ searchParams }: GeneratedImagesC
       activityId: searchParams.activity,
       generationType: searchParams.type,
       search: searchParams.search,
-      sortBy: searchParams.sort || 'created_at',
-      sortOrder: searchParams.order || 'desc'
+      sortOrder: searchParams.order === 'asc' ? 'asc' : undefined
     }
     await fetchImages(parseInt(searchParams.page || '1'), filters)
   }, [fetchImages, searchParams])
@@ -209,7 +201,6 @@ export default function GeneratedImagesClient({ searchParams }: GeneratedImagesC
     if (filters.activityId) params.set('activity', filters.activityId)
     if (filters.generationType) params.set('type', filters.generationType)
     if (filters.search) params.set('search', filters.search)
-    if (filters.sortBy) params.set('sort', filters.sortBy)
     if (filters.sortOrder) params.set('order', filters.sortOrder)
     
     // Reset to first page when filters change
@@ -224,8 +215,7 @@ export default function GeneratedImagesClient({ searchParams }: GeneratedImagesC
       activityId: searchParams.activity,
       generationType: searchParams.type,
       search: searchParams.search,
-      sortBy: searchParams.sort || 'created_at',
-      sortOrder: searchParams.order || 'desc'
+      sortOrder: searchParams.order === 'asc' ? 'asc' : undefined
     }
     
     fetchImages(parseInt(searchParams.page || '1'), filters)
@@ -333,8 +323,7 @@ export default function GeneratedImagesClient({ searchParams }: GeneratedImagesC
           activityId: searchParams.activity,
           generationType: searchParams.type,
           search: searchParams.search,
-          sortBy: searchParams.sort || 'created_at',
-          sortOrder: searchParams.order || 'desc'
+          sortOrder: searchParams.order === 'asc' ? 'asc' : undefined
         }}
       />
 

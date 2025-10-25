@@ -41,16 +41,16 @@ export function GeneratedImagePreview({
         <div className="flex flex-col sm:flex-row gap-3">
           <Link href={`/image/${imageId}`} className="flex-1">
             <Button className="w-full bg-gradient-to-r from-orange-500 to-yellow-500 hover:from-orange-600 hover:to-yellow-600 text-white">
-              View in Feed
+              View Image
             </Button>
           </Link>
 
-          <Link href="/feed" className="flex-1">
+          <Link href="/generated-images" className="flex-1">
             <Button
               variant="outline"
               className="w-full bg-white/10 border-white/20 text-white hover:bg-white/20"
             >
-              Browse Feed
+              Open Gallery
             </Button>
           </Link>
 
@@ -66,7 +66,7 @@ export function GeneratedImagePreview({
         {/* Share tip */}
         <div className="text-center">
           <p className="text-white/60 text-sm">
-            💡 Your image is now public and visible in the feed
+            💡 Your image now appears in the gallery for you and tagged friends
           </p>
         </div>
       </div>

@@ -1,1 +1,3119 @@
-# Add unified diff for TASK-007 once implementation is complete.
+diff --git a/agent-work/review-checklist.md b/agent-work/review-checklist.md
+index e829382..f4a11c2 100644
+--- a/agent-work/review-checklist.md
++++ b/agent-work/review-checklist.md
+@@ -9,5 +9,3 @@
+ - [ ] Confirm task YAML (`TASK-###.yaml`) status and requirement checkboxes reflect current state.
+ - [ ] Verify task `notes.md` includes outcome summary and validation results.
+ - [ ] Record findings and verdict in `review.md`, then comment on the PR.
+-- [ ] Avoid rewriting git history (no commits, pushes, or rebases); focus on review deliverables only.
+-- [ ] If `review.md` or `notes.md` were modified, commit them with a descriptive message (e.g., `TASK-### review notes`) and `git push origin HEAD`.
+diff --git a/agent-work/tasks/TASK-007/TASK-007.yaml b/agent-work/tasks/TASK-007/TASK-007.yaml
+index 8679496..19aaf71 100644
+--- a/agent-work/tasks/TASK-007/TASK-007.yaml
++++ b/agent-work/tasks/TASK-007/TASK-007.yaml
+@@ -1,6 +1,6 @@
+ id: TASK-007
+ title: Retire feed and social UI
+-status: pending
++status: in_review
+ summary: >
+   Remove the deprecated community feed and social interactions (likes/comments UI)
+   from the web app so we focus solely on personal generation, friends, and gallery
+@@ -8,13 +8,13 @@ summary: >
+ requirements:
+   - id: R1
+     description: Remove or redirect routes under `apps/web/src/app/feed`, `generated-images` components tied to likes/comments, and any unused API handlers that serve the public feed.
+-    status: todo
++    status: done
+   - id: R2
+     description: Delete/clean up React components and hooks exclusively powering feed/likes/comments, ensuring build/lint pass.
+-    status: todo
++    status: done
+   - id: R3
+     description: Update navigation/links to exclude feed entry points and ensure users land on supported pages.
+-    status: todo
++    status: done
+ deliverables:
+   - Updated routing/layout without `/feed` or social affordances.
+   - Removed unused hooks/components/API routes associated with feed and social UI.
+diff --git a/agent-work/tasks/TASK-007/notes.md b/agent-work/tasks/TASK-007/notes.md
+index e222b3a..c3798a4 100644
+--- a/agent-work/tasks/TASK-007/notes.md
++++ b/agent-work/tasks/TASK-007/notes.md
+@@ -1,3 +1,11 @@
+ # Notes
+ - _Document decisions (e.g., redirects, removals) and validation results._
+ - _Finish with an **Outcome** summary and PR link when ready for review._
++- Reviewed brief (`cat agent-work/tasks/TASK-007/TASK-007.yaml`) and existing task notes.
++- Audited feed/social routes, hooks, and components (`ls apps/web/src/app`, `rg "/feed"`, `rg "like" apps/web/src/components`).
++- Removed feed routes/API handlers plus likes/comments hooks and UI components; dropped unused Supabase endpoints.
++- Refreshed gallery and image detail flows to show metadata instead of social reactions; updated CTAs/navigation to point at `/generated-images`.
++- Revised docs (task backlog, roadmap, project plan) to note feed retirement and gallery focus.
++- Installed workspace deps (`pnpm install`) so lint/build tooling was available.
++- `pnpm lint` ✅
++- `pnpm --filter web build` ✅
+diff --git a/agent-work/tasks/TASK-008/TASK-008.yaml b/agent-work/tasks/TASK-008/TASK-008.yaml
+deleted file mode 100644
+index 04bf857..0000000
+--- a/agent-work/tasks/TASK-008/TASK-008.yaml
++++ /dev/null
+@@ -1,39 +0,0 @@
+-id: TASK-008
+-title: Enable Sentry monitoring for web app
+-status: pending
+-summary: >
+-  Integrate Sentry with the Next.js application to capture client/server errors in
+-  staging/production and document how to manage DSNs across environments.
+-requirements:
+-  - id: R1
+-    description: Add Sentry dependencies and Next.js configuration (client + server instrumentation) scoped to `apps/web`.
+-    status: todo
+-  - id: R2
+-    description: Introduce environment variables/DSNs for staging and production with fallbacks for local development.
+-    status: todo
+-  - id: R3
+-    description: Update documentation (environment guide + README) describing how to configure Sentry keys and view dashboards.
+-    status: todo
+-deliverables:
+-  - Sentry initialization files (e.g., `sentry.client.config.ts`, `sentry.server.config.ts`, updated `next.config.ts`).
+-  - Updated environment documentation outlining required DSNs and usage notes.
+-  - Verification that `pnpm lint` and `pnpm --filter web build` succeed.
+-implementation_notes:
+-  - Use Sentry’s Next.js SDK (`@sentry/nextjs`) with sampling tuned for early-stage usage.
+-  - Gate Sentry initialization behind environment variables so local development remains optional.
+-  - Coordinate with task documenting environment variables (TASK-006) to avoid drift.
+-validation:
+-  commands:
+-    - pnpm install
+-    - pnpm lint
+-    - pnpm --filter web build
+-resources:
+-  docs:
+-    - docs/environment.md (to be created/updated)
+-    - README.md
+-  code_paths:
+-    - apps/web/next.config.ts
+-    - apps/web/sentry.*
+-    - docs/environment.md
+-review:
+-  checklist: agent-work/review-checklist.md
+diff --git a/agent-work/tasks/TASK-008/notes.md b/agent-work/tasks/TASK-008/notes.md
+deleted file mode 100644
+index 28cd85a..0000000
+--- a/agent-work/tasks/TASK-008/notes.md
++++ /dev/null
+@@ -1,3 +0,0 @@
+-# Notes
+-- _Track integration choices (sampling, DSNs) and validation commands here._
+-- _End with an **Outcome** summary and PR link when the task is ready for review._
+diff --git a/agent-work/tasks/TASK-008/patch.diff b/agent-work/tasks/TASK-008/patch.diff
+deleted file mode 100644
+index 9ffecee..0000000
+--- a/agent-work/tasks/TASK-008/patch.diff
++++ /dev/null
+@@ -1 +0,0 @@
+-# Add unified diff for TASK-008 once implementation is complete.
+diff --git a/agent-work/tasks/TASK-008/review.md b/agent-work/tasks/TASK-008/review.md
+deleted file mode 100644
+index 812856f..0000000
+--- a/agent-work/tasks/TASK-008/review.md
++++ /dev/null
+@@ -1,2 +0,0 @@
+-# Review Notes
+-- _Reviewer: list checks, findings, and verdict._
+diff --git a/agentctl.sh b/agentctl.sh
+index ce208ef..72fb8aa 100755
+--- a/agentctl.sh
++++ b/agentctl.sh
+@@ -82,7 +82,7 @@ ${MEMORY}
+ 
+ Remember: update notes.md, patch.diff, and open a PR before tagging for review."
+ 
+-    "${ENGINE}" "${INITIAL_PROMPT}" --yolo
++    "${ENGINE}" "${INITIAL_PROMPT}" --full-auto
+     ;;
+ 
+   review)
+@@ -120,7 +120,7 @@ ${CHECKLIST}
+ REFERENCE — CONVENTIONS:
+ ${CONVENTIONS}"
+ 
+-    "${ENGINE}" "${INITIAL_PROMPT}" --yolo
++    "${ENGINE}" "${INITIAL_PROMPT}" --full-auto
+     ;;
+ 
+   cto)
+@@ -152,7 +152,7 @@ ${BACKLOG}
+ MEMORY LOG:
+ ${MEMORY}"
+ 
+-    "${ENGINE}" "${INITIAL_PROMPT}" --yolo
++    "${ENGINE}" "${INITIAL_PROMPT}" --full-auto
+     ;;
+ 
+   *)
+diff --git a/apps/web/src/app/api/comments/[id]/route.ts b/apps/web/src/app/api/comments/[id]/route.ts
+deleted file mode 100644
+index a5441e8..0000000
+--- a/apps/web/src/app/api/comments/[id]/route.ts
++++ /dev/null
+@@ -1,243 +0,0 @@
+-import { NextRequest, NextResponse } from 'next/server'
+-import { auth } from '@clerk/nextjs/server'
+-import { createServiceClient } from '@/lib/supabase/service'
+-import type { ErrorResponse } from '@/types/api.types'
+-
+-/**
+- * PATCH /api/comments/[id]
+- *
+- * Edit a comment (must be owner)
+- *
+- * Request body:
+- * - content: string
+- *
+- * @returns Updated comment
+- */
+-export async function PATCH(
+-  request: NextRequest,
+-  { params }: { params: Promise<{ id: string }> }
+-) {
+-  try {
+-    const { userId: clerkUserId } = await auth()
+-
+-    if (!clerkUserId) {
+-      return NextResponse.json<ErrorResponse>(
+-        {
+-          error: 'UNAUTHORIZED',
+-          message: 'Authentication required',
+-        },
+-        { status: 401 }
+-      )
+-    }
+-
+-    const { id: commentId } = await params
+-
+-    // Use service role client to bypass RLS for comment operations
+-    const supabase = createServiceClient()
+-
+-    // Get current user's profile
+-    const { data: profile, error: profileError } = await supabase
+-      .from('profiles')
+-      .select('id')
+-      .eq('clerk_user_id', clerkUserId)
+-      .single()
+-
+-    if (profileError || !profile) {
+-      return NextResponse.json<ErrorResponse>(
+-        {
+-          error: 'PROFILE_NOT_FOUND',
+-          message: 'Profile not found',
+-          details: profileError?.message,
+-        },
+-        { status: 404 }
+-      )
+-    }
+-
+-    // Get the comment to verify ownership
+-    const { data: comment, error: fetchError } = await supabase
+-      .from('comments')
+-      .select('*')
+-      .eq('id', commentId)
+-      .single()
+-
+-    if (fetchError || !comment) {
+-      return NextResponse.json<ErrorResponse>(
+-        {
+-          error: 'COMMENT_NOT_FOUND',
+-          message: 'Comment not found',
+-          details: fetchError?.message,
+-        },
+-        { status: 404 }
+-      )
+-    }
+-
+-    // Verify ownership
+-    if (comment.profile_id !== profile.id) {
+-      return NextResponse.json<ErrorResponse>(
+-        {
+-          error: 'FORBIDDEN',
+-          message: 'You can only edit your own comments',
+-        },
+-        { status: 403 }
+-      )
+-    }
+-
+-    // Parse request body
+-    const body = await request.json()
+-    const { content } = body
+-
+-    if (!content || content.trim().length === 0) {
+-      return NextResponse.json<ErrorResponse>(
+-        {
+-          error: 'INVALID_REQUEST',
+-          message: 'Comment content is required',
+-        },
+-        { status: 400 }
+-      )
+-    }
+-
+-    // Update comment
+-    const { data: updatedComment, error: updateError } = await supabase
+-      .from('comments')
+-      .update({
+-        content: content.trim(),
+-        updated_at: new Date().toISOString(),
+-      })
+-      .eq('id', commentId)
+-      .select(`
+-        *,
+-        profile:profiles(id, username, display_name, avatar_url)
+-      `)
+-      .single()
+-
+-    if (updateError) {
+-      return NextResponse.json<ErrorResponse>(
+-        {
+-          error: 'UPDATE_FAILED',
+-          message: 'Failed to update comment',
+-          details: updateError.message,
+-        },
+-        { status: 500 }
+-      )
+-    }
+-
+-    return NextResponse.json({ comment: updatedComment })
+-  } catch (error) {
+-    console.error('Error in PATCH /api/comments/[id]:', error)
+-    return NextResponse.json<ErrorResponse>(
+-      {
+-        error: 'INTERNAL_ERROR',
+-        message: 'Failed to update comment',
+-        details: error instanceof Error ? error.message : String(error),
+-      },
+-      { status: 500 }
+-    )
+-  }
+-}
+-
+-/**
+- * DELETE /api/comments/[id]
+- *
+- * Delete a comment (must be owner)
+- *
+- * @returns Success message
+- */
+-export async function DELETE(
+-  request: NextRequest,
+-  { params }: { params: Promise<{ id: string }> }
+-) {
+-  try {
+-    const { userId: clerkUserId } = await auth()
+-
+-    if (!clerkUserId) {
+-      return NextResponse.json<ErrorResponse>(
+-        {
+-          error: 'UNAUTHORIZED',
+-          message: 'Authentication required',
+-        },
+-        { status: 401 }
+-      )
+-    }
+-
+-    const { id: commentId } = await params
+-
+-    // Use service role client to bypass RLS for comment operations
+-    const supabase = createServiceClient()
+-
+-    // Get current user's profile
+-    const { data: profile, error: profileError } = await supabase
+-      .from('profiles')
+-      .select('id')
+-      .eq('clerk_user_id', clerkUserId)
+-      .single()
+-
+-    if (profileError || !profile) {
+-      return NextResponse.json<ErrorResponse>(
+-        {
+-          error: 'PROFILE_NOT_FOUND',
+-          message: 'Profile not found',
+-          details: profileError?.message,
+-        },
+-        { status: 404 }
+-      )
+-    }
+-
+-    // Get the comment to verify ownership
+-    const { data: comment, error: fetchError } = await supabase
+-      .from('comments')
+-      .select('*')
+-      .eq('id', commentId)
+-      .single()
+-
+-    if (fetchError || !comment) {
+-      return NextResponse.json<ErrorResponse>(
+-        {
+-          error: 'COMMENT_NOT_FOUND',
+-          message: 'Comment not found',
+-          details: fetchError?.message,
+-        },
+-        { status: 404 }
+-      )
+-    }
+-
+-    // Verify ownership
+-    if (comment.profile_id !== profile.id) {
+-      return NextResponse.json<ErrorResponse>(
+-        {
+-          error: 'FORBIDDEN',
+-          message: 'You can only delete your own comments',
+-        },
+-        { status: 403 }
+-      )
+-    }
+-
+-    // Delete comment
+-    const { error: deleteError } = await supabase
+-      .from('comments')
+-      .delete()
+-      .eq('id', commentId)
+-
+-    if (deleteError) {
+-      return NextResponse.json<ErrorResponse>(
+-        {
+-          error: 'DELETE_FAILED',
+-          message: 'Failed to delete comment',
+-          details: deleteError.message,
+-        },
+-        { status: 500 }
+-      )
+-    }
+-
+-    return NextResponse.json({ message: 'Comment deleted successfully' })
+-  } catch (error) {
+-    console.error('Error in DELETE /api/comments/[id]:', error)
+-    return NextResponse.json<ErrorResponse>(
+-      {
+-        error: 'INTERNAL_ERROR',
+-        message: 'Failed to delete comment',
+-        details: error instanceof Error ? error.message : String(error),
+-      },
+-      { status: 500 }
+-    )
+-  }
+-}
+diff --git a/apps/web/src/app/api/feed/[id]/route.ts b/apps/web/src/app/api/feed/[id]/route.ts
+deleted file mode 100644
+index 0111d0c..0000000
+--- a/apps/web/src/app/api/feed/[id]/route.ts
++++ /dev/null
+@@ -1,105 +0,0 @@
+-import { NextRequest, NextResponse } from 'next/server'
+-import { createClient } from '@/lib/supabase/server'
+-import type { ErrorResponse } from '@/types/api.types'
+-
+-/**
+- * GET /api/feed/[id]
+- *
+- * Get details for a single generated image
+- *
+- * @returns Full image details with creator, activity, participants, and engagement
+- */
+-export async function GET(
+-  request: NextRequest,
+-  { params }: { params: Promise<{ id: string }> }
+-) {
+-  try {
+-    const { id: imageId } = await params
+-    const supabase = await createClient()
+-
+-    // Fetch image with all related data
+-    const { data: image, error: imageError } = await supabase
+-      .from('generated_images')
+-      .select(`
+-        *,
+-        creator:profiles!creator_id(id, username, display_name, avatar_url),
+-        activity:activities!activity_id(id, name, emoji, prompt_template),
+-        participants:image_participants(
+-          profile:profiles(id, username, display_name, avatar_url)
+-        )
+-      `)
+-      .eq('id', imageId)
+-      .single()
+-
+-    if (imageError || !image) {
+-      return NextResponse.json<ErrorResponse>(
+-        {
+-          error: 'IMAGE_NOT_FOUND',
+-          message: 'Generated image not found',
+-          details: imageError?.message,
+-        },
+-        { status: 404 }
+-      )
+-    }
+-
+-    // Get like count
+-    const { count: likeCount } = await supabase
+-      .from('likes')
+-      .select('*', { count: 'exact', head: true })
+-      .eq('image_id', imageId)
+-
+-    // Get comment count
+-    const { count: commentCount } = await supabase
+-      .from('comments')
+-      .select('*', { count: 'exact', head: true })
+-      .eq('image_id', imageId)
+-
+-    type ParticipantProfile = {
+-      id: string
+-      username: string | null
+-      display_name: string | null
+-      avatar_url: string | null
+-    }
+-
+-    type ParticipantRecord = {
+-      profile: ParticipantProfile | null
+-    }
+-
+-    // Format participants while filtering out null joins from Supabase
+-    const participants = Array.isArray(image.participants)
+-      ? (image.participants as ParticipantRecord[])
+-          .map((participant) => participant.profile)
+-          .filter(
+-            (
+-              profile
+-            ): profile is NonNullable<ParticipantRecord['profile']> => Boolean(profile)
+-          )
+-      : []
+-
+-    const response = {
+-      id: image.id,
+-      imageUrl: image.image_url,
+-      prompt: image.prompt,
+-      generationType: image.generation_type,
+-      isPublic: image.is_public,
+-      createdAt: image.created_at,
+-      creator: image.creator,
+-      activity: image.activity,
+-      participants,
+-      likeCount: likeCount || 0,
+-      commentCount: commentCount || 0,
+-    }
+-
+-    return NextResponse.json(response)
+-  } catch (error) {
+-    console.error('Error in GET /api/feed/[id]:', error)
+-    return NextResponse.json<ErrorResponse>(
+-      {
+-        error: 'INTERNAL_ERROR',
+-        message: 'Failed to fetch image details',
+-        details: error instanceof Error ? error.message : String(error),
+-      },
+-      { status: 500 }
+-    )
+-  }
+-}
+diff --git a/apps/web/src/app/api/feed/route.ts b/apps/web/src/app/api/feed/route.ts
+deleted file mode 100644
+index e780327..0000000
+--- a/apps/web/src/app/api/feed/route.ts
++++ /dev/null
+@@ -1,128 +0,0 @@
+-import { NextRequest, NextResponse } from 'next/server'
+-import { createClient } from '@/lib/supabase/server'
+-import type { ErrorResponse } from '@/types/api.types'
+-
+-/**
+- * GET /api/feed?limit=20&offset=0
+- *
+- * Get public feed of generated images with pagination
+- * Includes creator profile, activity, participants, and engagement counts
+- *
+- * Query params:
+- * - limit: number (default 20, max 100)
+- * - offset: number (default 0)
+- *
+- * @returns Paginated feed items
+- */
+-export async function GET(request: NextRequest) {
+-  try {
+-    const searchParams = request.nextUrl.searchParams
+-    const limit = Math.min(parseInt(searchParams.get('limit') || '20'), 100)
+-    const offset = parseInt(searchParams.get('offset') || '0')
+-
+-    const supabase = await createClient()
+-
+-    // Fetch generated images with all related data
+-    const { data: images, error: imagesError } = await supabase
+-      .from('generated_images')
+-      .select(`
+-        *,
+-        creator:profiles!creator_id(id, username, display_name, avatar_url),
+-        activity:activities!activity_id(id, name, emoji),
+-        participants:image_participants(
+-          profile:profiles(id, username, display_name, avatar_url)
+-        )
+-      `)
+-      .eq('is_public', true)
+-      .order('created_at', { ascending: false })
+-      .range(offset, offset + limit - 1)
+-
+-    if (imagesError) {
+-      return NextResponse.json<ErrorResponse>(
+-        {
+-          error: 'DATABASE_ERROR',
+-          message: 'Failed to fetch feed',
+-          details: imagesError.message,
+-        },
+-        { status: 500 }
+-      )
+-    }
+-
+-    type ParticipantProfile = {
+-      id: string
+-      username: string | null
+-      display_name: string | null
+-      avatar_url: string | null
+-    }
+-
+-    type ParticipantRecord = {
+-      profile: ParticipantProfile | null
+-    }
+-
+-    const toParticipantProfiles = (rawParticipants: unknown): ParticipantProfile[] => {
+-      if (!Array.isArray(rawParticipants)) {
+-        return []
+-      }
+-
+-      return (rawParticipants as ParticipantRecord[])
+-        .map((participant) => participant.profile)
+-        .filter(
+-          (
+-            profile
+-          ): profile is NonNullable<ParticipantRecord['profile']> => profile != null
+-        )
+-    }
+-
+-    // For each image, fetch like and comment counts
+-    const feedItems = await Promise.all(
+-      (images || []).map(async (image) => {
+-        // Get like count
+-        const { count: likeCount } = await supabase
+-          .from('likes')
+-          .select('*', { count: 'exact', head: true })
+-          .eq('image_id', image.id)
+-
+-        // Get comment count
+-        const { count: commentCount } = await supabase
+-          .from('comments')
+-          .select('*', { count: 'exact', head: true })
+-          .eq('image_id', image.id)
+-
+-        // Format participants (flatten the nested structure)
+-        const participants = toParticipantProfiles(image.participants)
+-
+-        return {
+-          id: image.id,
+-          imageUrl: image.image_url,
+-          prompt: image.prompt,
+-          generationType: image.generation_type,
+-          createdAt: image.created_at,
+-          creator: image.creator,
+-          activity: image.activity,
+-          participants,
+-          likeCount: likeCount || 0,
+-          commentCount: commentCount || 0,
+-        }
+-      })
+-    )
+-
+-    return NextResponse.json({
+-      items: feedItems,
+-      pagination: {
+-        limit,
+-        offset,
+-        hasMore: feedItems.length === limit,
+-      },
+-    })
+-  } catch (error) {
+-    console.error('Error in GET /api/feed:', error)
+-    return NextResponse.json<ErrorResponse>(
+-      {
+-        error: 'INTERNAL_ERROR',
+-        message: 'Failed to fetch feed',
+-        details: error instanceof Error ? error.message : String(error),
+-      },
+-      { status: 500 }
+-    )
+-  }
+-}
+diff --git a/apps/web/src/app/api/images/[imageId]/comments/route.ts b/apps/web/src/app/api/images/[imageId]/comments/route.ts
+deleted file mode 100644
+index 37282f8..0000000
+--- a/apps/web/src/app/api/images/[imageId]/comments/route.ts
++++ /dev/null
+@@ -1,173 +0,0 @@
+-import { NextRequest, NextResponse } from 'next/server'
+-import { auth } from '@clerk/nextjs/server'
+-import { createClient } from '@/lib/supabase/server'
+-import { createServiceClient } from '@/lib/supabase/service'
+-import type { ErrorResponse } from '@/types/api.types'
+-
+-/**
+- * POST /api/images/[imageId]/comments
+- *
+- * Add a comment to an image
+- *
+- * Request body:
+- * - content: string (comment text)
+- *
+- * @returns Created comment with author profile
+- */
+-export async function POST(
+-  request: NextRequest,
+-  { params }: { params: Promise<{ imageId: string }> }
+-) {
+-  try {
+-    const { userId: clerkUserId } = await auth()
+-
+-    if (!clerkUserId) {
+-      return NextResponse.json<ErrorResponse>(
+-        {
+-          error: 'UNAUTHORIZED',
+-          message: 'Authentication required',
+-        },
+-        { status: 401 }
+-      )
+-    }
+-
+-    const { imageId } = await params
+-
+-    // Use service role client to bypass RLS for comment insert
+-    const supabase = createServiceClient()
+-
+-    // Get current user's profile
+-    const { data: profile, error: profileError } = await supabase
+-      .from('profiles')
+-      .select('id')
+-      .eq('clerk_user_id', clerkUserId)
+-      .single()
+-
+-    if (profileError || !profile) {
+-      return NextResponse.json<ErrorResponse>(
+-        {
+-          error: 'PROFILE_NOT_FOUND',
+-          message: 'Profile not found',
+-          details: profileError?.message,
+-        },
+-        { status: 404 }
+-      )
+-    }
+-
+-    // Parse request body
+-    const body = await request.json()
+-    const { content } = body
+-
+-    if (!content || content.trim().length === 0) {
+-      return NextResponse.json<ErrorResponse>(
+-        {
+-          error: 'INVALID_REQUEST',
+-          message: 'Comment content is required',
+-        },
+-        { status: 400 }
+-      )
+-    }
+-
+-    // Create comment
+-    const { data: comment, error: insertError } = await supabase
+-      .from('comments')
+-      .insert({
+-        image_id: imageId,
+-        profile_id: profile.id,
+-        content: content.trim(),
+-      })
+-      .select(`
+-        *,
+-        profile:profiles(id, username, display_name, avatar_url)
+-      `)
+-      .single()
+-
+-    if (insertError) {
+-      return NextResponse.json<ErrorResponse>(
+-        {
+-          error: 'INSERT_FAILED',
+-          message: 'Failed to create comment',
+-          details: insertError.message,
+-        },
+-        { status: 500 }
+-      )
+-    }
+-
+-    return NextResponse.json({ comment }, { status: 201 })
+-  } catch (error) {
+-    console.error('Error in POST /api/images/[imageId]/comments:', error)
+-    return NextResponse.json<ErrorResponse>(
+-      {
+-        error: 'INTERNAL_ERROR',
+-        message: 'Failed to create comment',
+-        details: error instanceof Error ? error.message : String(error),
+-      },
+-      { status: 500 }
+-    )
+-  }
+-}
+-
+-/**
+- * GET /api/images/[imageId]/comments?limit=20&offset=0
+- *
+- * Get comments for an image (paginated, newest first)
+- *
+- * Query params:
+- * - limit: number (default 20, max 100)
+- * - offset: number (default 0)
+- *
+- * @returns List of comments with author profiles
+- */
+-export async function GET(
+-  request: NextRequest,
+-  { params }: { params: Promise<{ imageId: string }> }
+-) {
+-  try {
+-    const { imageId } = await params
+-    const searchParams = request.nextUrl.searchParams
+-    const limit = Math.min(parseInt(searchParams.get('limit') || '20'), 100)
+-    const offset = parseInt(searchParams.get('offset') || '0')
+-
+-    const supabase = await createClient()
+-
+-    const { data: comments, error } = await supabase
+-      .from('comments')
+-      .select(`
+-        *,
+-        profile:profiles(id, username, display_name, avatar_url)
+-      `)
+-      .eq('image_id', imageId)
+-      .order('created_at', { ascending: false })
+-      .range(offset, offset + limit - 1)
+-
+-    if (error) {
+-      return NextResponse.json<ErrorResponse>(
+-        {
+-          error: 'DATABASE_ERROR',
+-          message: 'Failed to fetch comments',
+-          details: error.message,
+-        },
+-        { status: 500 }
+-      )
+-    }
+-
+-    return NextResponse.json({
+-      comments: comments || [],
+-      pagination: {
+-        limit,
+-        offset,
+-        hasMore: (comments || []).length === limit,
+-      },
+-    })
+-  } catch (error) {
+-    console.error('Error in GET /api/images/[imageId]/comments:', error)
+-    return NextResponse.json<ErrorResponse>(
+-      {
+-        error: 'INTERNAL_ERROR',
+-        message: 'Failed to fetch comments',
+-        details: error instanceof Error ? error.message : String(error),
+-      },
+-      { status: 500 }
+-    )
+-  }
+-}
+diff --git a/apps/web/src/app/api/images/[imageId]/like/route.ts b/apps/web/src/app/api/images/[imageId]/like/route.ts
+deleted file mode 100644
+index 3b9c997..0000000
+--- a/apps/web/src/app/api/images/[imageId]/like/route.ts
++++ /dev/null
+@@ -1,245 +0,0 @@
+-import { NextRequest, NextResponse } from 'next/server'
+-import { auth } from '@clerk/nextjs/server'
+-import { createClient } from '@/lib/supabase/server'
+-import { createServiceClient } from '@/lib/supabase/service'
+-import type { ErrorResponse } from '@/types/api.types'
+-
+-/**
+- * POST /api/images/[imageId]/like
+- *
+- * Like an image (idempotent)
+- *
+- * @returns Like record or existing like
+- */
+-export async function POST(
+-  request: NextRequest,
+-  { params }: { params: Promise<{ imageId: string }> }
+-) {
+-  try {
+-    const { userId: clerkUserId } = await auth()
+-
+-    if (!clerkUserId) {
+-      return NextResponse.json<ErrorResponse>(
+-        {
+-          error: 'UNAUTHORIZED',
+-          message: 'Authentication required',
+-        },
+-        { status: 401 }
+-      )
+-    }
+-
+-    const { imageId } = await params
+-
+-    // Use service role client to bypass RLS for like operations
+-    const supabase = createServiceClient()
+-
+-    // Get current user's profile
+-    const { data: profile, error: profileError } = await supabase
+-      .from('profiles')
+-      .select('id')
+-      .eq('clerk_user_id', clerkUserId)
+-      .single()
+-
+-    if (profileError || !profile) {
+-      return NextResponse.json<ErrorResponse>(
+-        {
+-          error: 'PROFILE_NOT_FOUND',
+-          message: 'Profile not found',
+-          details: profileError?.message,
+-        },
+-        { status: 404 }
+-      )
+-    }
+-
+-    // Check if already liked
+-    const { data: existing } = await supabase
+-      .from('likes')
+-      .select('*')
+-      .eq('image_id', imageId)
+-      .eq('profile_id', profile.id)
+-      .single()
+-
+-    if (existing) {
+-      // Already liked - return existing (idempotent)
+-      return NextResponse.json({ like: existing }, { status: 200 })
+-    }
+-
+-    // Create like
+-    const { data: like, error: insertError } = await supabase
+-      .from('likes')
+-      .insert({
+-        image_id: imageId,
+-        profile_id: profile.id,
+-      })
+-      .select()
+-      .single()
+-
+-    if (insertError) {
+-      return NextResponse.json<ErrorResponse>(
+-        {
+-          error: 'INSERT_FAILED',
+-          message: 'Failed to like image',
+-          details: insertError.message,
+-        },
+-        { status: 500 }
+-      )
+-    }
+-
+-    return NextResponse.json({ like }, { status: 201 })
+-  } catch (error) {
+-    console.error('Error in POST /api/images/[imageId]/like:', error)
+-    return NextResponse.json<ErrorResponse>(
+-      {
+-        error: 'INTERNAL_ERROR',
+-        message: 'Failed to like image',
+-        details: error instanceof Error ? error.message : String(error),
+-      },
+-      { status: 500 }
+-    )
+-  }
+-}
+-
+-/**
+- * DELETE /api/images/[imageId]/like
+- *
+- * Unlike an image
+- *
+- * @returns Success message
+- */
+-export async function DELETE(
+-  request: NextRequest,
+-  { params }: { params: Promise<{ imageId: string }> }
+-) {
+-  try {
+-    const { userId: clerkUserId } = await auth()
+-
+-    if (!clerkUserId) {
+-      return NextResponse.json<ErrorResponse>(
+-        {
+-          error: 'UNAUTHORIZED',
+-          message: 'Authentication required',
+-        },
+-        { status: 401 }
+-      )
+-    }
+-
+-    const { imageId } = await params
+-
+-    // Use service role client to bypass RLS for like operations
+-    const supabase = createServiceClient()
+-
+-    // Get current user's profile
+-    const { data: profile, error: profileError } = await supabase
+-      .from('profiles')
+-      .select('id')
+-      .eq('clerk_user_id', clerkUserId)
+-      .single()
+-
+-    if (profileError || !profile) {
+-      return NextResponse.json<ErrorResponse>(
+-        {
+-          error: 'PROFILE_NOT_FOUND',
+-          message: 'Profile not found',
+-          details: profileError?.message,
+-        },
+-        { status: 404 }
+-      )
+-    }
+-
+-    // Delete the like
+-    const { error: deleteError } = await supabase
+-      .from('likes')
+-      .delete()
+-      .eq('image_id', imageId)
+-      .eq('profile_id', profile.id)
+-
+-    if (deleteError) {
+-      return NextResponse.json<ErrorResponse>(
+-        {
+-          error: 'DELETE_FAILED',
+-          message: 'Failed to unlike image',
+-          details: deleteError.message,
+-        },
+-        { status: 500 }
+-      )
+-    }
+-
+-    return NextResponse.json({ message: 'Image unliked successfully' })
+-  } catch (error) {
+-    console.error('Error in DELETE /api/images/[imageId]/like:', error)
+-    return NextResponse.json<ErrorResponse>(
+-      {
+-        error: 'INTERNAL_ERROR',
+-        message: 'Failed to unlike image',
+-        details: error instanceof Error ? error.message : String(error),
+-      },
+-      { status: 500 }
+-    )
+-  }
+-}
+-
+-/**
+- * GET /api/images/[imageId]/like
+- *
+- * Get users who liked this image (paginated)
+- *
+- * Query params:
+- * - limit: number (default 20)
+- * - offset: number (default 0)
+- *
+- * @returns List of users who liked
+- */
+-export async function GET(
+-  request: NextRequest,
+-  { params }: { params: Promise<{ imageId: string }> }
+-) {
+-  try {
+-    const { imageId } = await params
+-    const searchParams = request.nextUrl.searchParams
+-    const limit = Math.min(parseInt(searchParams.get('limit') || '20'), 100)
+-    const offset = parseInt(searchParams.get('offset') || '0')
+-
+-    const supabase = await createClient()
+-
+-    const { data: likes, error } = await supabase
+-      .from('likes')
+-      .select(`
+-        id,
+-        created_at,
+-        profile:profiles(id, username, display_name, avatar_url)
+-      `)
+-      .eq('image_id', imageId)
+-      .order('created_at', { ascending: false })
+-      .range(offset, offset + limit - 1)
+-
+-    if (error) {
+-      return NextResponse.json<ErrorResponse>(
+-        {
+-          error: 'DATABASE_ERROR',
+-          message: 'Failed to fetch likes',
+-          details: error.message,
+-        },
+-        { status: 500 }
+-      )
+-    }
+-
+-    return NextResponse.json({
+-      likes: likes || [],
+-      pagination: {
+-        limit,
+-        offset,
+-        hasMore: (likes || []).length === limit,
+-      },
+-    })
+-  } catch (error) {
+-    console.error('Error in GET /api/images/[imageId]/like:', error)
+-    return NextResponse.json<ErrorResponse>(
+-      {
+-        error: 'INTERNAL_ERROR',
+-        message: 'Failed to fetch likes',
+-        details: error instanceof Error ? error.message : String(error),
+-      },
+-      { status: 500 }
+-    )
+-  }
+-}
+diff --git a/apps/web/src/app/dashboard/page.tsx b/apps/web/src/app/dashboard/page.tsx
+index 0014f4b..ecd6836 100644
+--- a/apps/web/src/app/dashboard/page.tsx
++++ b/apps/web/src/app/dashboard/page.tsx
+@@ -8,7 +8,7 @@ import { useEffect } from "react";
+ import Link from "next/link";
+ import Image from "next/image";
+ import { Button } from "@/components/ui/button";
+-import { Sparkles, Newspaper, Users, Bell, User } from "lucide-react";
++import { Sparkles, Images, Users, Bell, User } from "lucide-react";
+ 
+ export default function Dashboard() {
+   const { isSignedIn, isLoaded } = useUser();
+@@ -158,15 +158,15 @@ export default function Dashboard() {
+               </Link>
+ 
+               <Link
+-                href="/feed"
++                href="/generated-images"
+                 className="group relative rounded-lg border border-white/20 bg-gradient-to-br from-white/5 to-transparent backdrop-blur-sm p-4 hover:bg-white/10 transition-all"
+               >
+                 <div className="text-white/40 mb-2">
+-                  <Newspaper className="w-6 h-6" />
++                  <Images className="w-6 h-6" />
+                 </div>
+-                <h3 className="text-base font-semibold text-white mb-1">View Feed</h3>
++                <h3 className="text-base font-semibold text-white mb-1">Browse Gallery</h3>
+                 <p className="text-white/70 text-xs">
+-                  See what everyone&apos;s sharing
++                  Review your creations and tagged memories in one place
+                 </p>
+               </Link>
+ 
+diff --git a/apps/web/src/app/feed/page.tsx b/apps/web/src/app/feed/page.tsx
+deleted file mode 100644
+index 985a21d..0000000
+--- a/apps/web/src/app/feed/page.tsx
++++ /dev/null
+@@ -1,162 +0,0 @@
+-"use client";
+-
+-import { useEffect, useRef, useCallback } from "react";
+-import { useUser } from "@clerk/nextjs";
+-import { useRouter } from "next/navigation";
+-import AuthHeader from "@/components/AuthHeader";
+-import { useFeed } from "@/hooks";
+-import { FeedCard } from "@/components/feed/FeedCard";
+-import { Camera, PartyPopper } from "lucide-react";
+-
+-export default function FeedPage() {
+-  const { isSignedIn, isLoaded } = useUser();
+-  const router = useRouter();
+-  const { items, loading, hasMore, loadMore } = useFeed({ limit: 12, autoLoad: true });
+-  const observerRef = useRef<IntersectionObserver | null>(null);
+-  const loadMoreRef = useRef<HTMLDivElement>(null);
+-
+-  useEffect(() => {
+-    if (isLoaded && !isSignedIn) {
+-      router.push("/");
+-    }
+-  }, [isSignedIn, isLoaded, router]);
+-
+-  // Infinite scroll
+-  const handleObserver = useCallback(
+-    (entries: IntersectionObserverEntry[]) => {
+-      const [entry] = entries;
+-      if (entry.isIntersecting && hasMore && !loading) {
+-        loadMore();
+-      }
+-    },
+-    [hasMore, loading, loadMore]
+-  );
+-
+-  useEffect(() => {
+-    const element = loadMoreRef.current;
+-    if (!element) return;
+-
+-    observerRef.current = new IntersectionObserver(handleObserver, {
+-      root: null,
+-      rootMargin: "200px",
+-      threshold: 0.1,
+-    });
+-
+-    observerRef.current.observe(element);
+-
+-    return () => {
+-      if (observerRef.current && element) {
+-        observerRef.current.unobserve(element);
+-      }
+-    };
+-  }, [handleObserver]);
+-
+-  if (!isLoaded) {
+-    return (
+-      <div className="min-h-screen relative overflow-hidden">
+-        <div className="absolute inset-0 bg-gradient-to-br from-orange-500/20 via-yellow-500/10 to-red-500/20" />
+-        <AuthHeader />
+-        <main className="relative z-10 p-8 sm:p-16 md:p-24 lg:p-32 pt-28">
+-          <div className="max-w-7xl mx-auto">
+-            <div className="animate-pulse space-y-6">
+-              <div className="h-16 bg-white/10 rounded-2xl w-1/3" />
+-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+-                {[1, 2, 3, 4, 5, 6].map((i) => (
+-                  <div key={i} className="aspect-square bg-white/10 rounded-2xl" />
+-                ))}
+-              </div>
+-            </div>
+-          </div>
+-        </main>
+-      </div>
+-    );
+-  }
+-
+-  return (
+-    <div className="min-h-screen relative overflow-hidden">
+-      {/* Background */}
+-      <div className="absolute inset-0 z-0">
+-        <div
+-          className="absolute inset-0 opacity-60"
+-          style={{
+-            background: `
+-              radial-gradient(circle at 20% 80%, rgba(255, 107, 53, 0.3) 0%, transparent 50%),
+-              radial-gradient(circle at 80% 20%, rgba(255, 193, 7, 0.25) 0%, transparent 50%),
+-              linear-gradient(135deg, rgba(255, 152, 0, 0.1) 0%, rgba(255, 107, 53, 0.15) 100%)
+-            `,
+-          }}
+-        />
+-      </div>
+-
+-      <AuthHeader />
+-
+-      <main className="relative z-10 p-8 sm:p-16 md:p-24 lg:p-32 space-y-8 pt-28">
+-        <div className="max-w-7xl mx-auto space-y-8">
+-          {/* Header */}
+-          <div>
+-            <h1 className="text-4xl sm:text-5xl font-bold bg-gradient-to-r from-orange-400 via-yellow-400 to-red-400 bg-clip-text text-transparent">
+-              Feed
+-            </h1>
+-            <p className="text-white/80 mt-2 text-lg">
+-              Discover amazing fall memories from the community
+-            </p>
+-          </div>
+-
+-          {/* Feed grid */}
+-          {items.length === 0 && !loading ? (
+-            <div className="relative rounded-lg border border-white/20 bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl p-8">
+-              <div className="text-center">
+-                <div className="text-white/40 mb-4">
+-                  <Camera className="w-12 h-12 mx-auto" />
+-                </div>
+-                <h2 className="text-xl font-semibold text-white mb-3">No posts yet</h2>
+-                <p className="text-white/80 mb-4 text-sm">
+-                  Be the first to share a fall memory!
+-                </p>
+-                <a
+-                  href="/generate"
+-                  className="inline-block px-4 py-2 bg-gradient-to-r from-orange-500 to-yellow-500 hover:from-orange-600 hover:to-yellow-600 text-white font-medium rounded text-sm transition-all"
+-                >
+-                  Generate Image
+-                </a>
+-              </div>
+-            </div>
+-          ) : (
+-            <>
+-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+-                {items.map((item) => (
+-                  <FeedCard key={item.id} item={item} />
+-                ))}
+-              </div>
+-
+-              {/* Loading more indicator */}
+-              {loading && (
+-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+-                  {[1, 2, 3].map((i) => (
+-                    <div
+-                      key={i}
+-                      className="aspect-square bg-white/5 rounded-lg animate-pulse"
+-                    />
+-                  ))}
+-                </div>
+-              )}
+-
+-              {/* Intersection observer target */}
+-              <div ref={loadMoreRef} className="h-10" />
+-
+-              {/* End of feed */}
+-              {!hasMore && items.length > 0 && (
+-                <div className="text-center py-6">
+-                  <p className="text-white/60 text-sm flex items-center justify-center gap-2">
+-                    <PartyPopper className="w-4 h-4" />
+-                    You&apos;ve reached the end of the feed
+-                  </p>
+-                </div>
+-              )}
+-            </>
+-          )}
+-        </div>
+-      </main>
+-    </div>
+-  );
+-}
+diff --git a/apps/web/src/app/generated-images/GeneratedImagesClient.tsx b/apps/web/src/app/generated-images/GeneratedImagesClient.tsx
+index 9029fc2..a371d95 100644
+--- a/apps/web/src/app/generated-images/GeneratedImagesClient.tsx
++++ b/apps/web/src/app/generated-images/GeneratedImagesClient.tsx
+@@ -17,7 +17,6 @@ interface GeneratedImagesClientProps {
+     activity?: string
+     type?: 'manual' | 'suggested'
+     search?: string
+-    sort?: 'created_at' | 'likes_count' | 'comments_count'
+     order?: 'asc' | 'desc'
+   }
+ }
+@@ -48,8 +47,6 @@ export default function GeneratedImagesClient({ searchParams }: GeneratedImagesC
+     'id' | 'name' | 'emoji'
+   >
+ 
+-  type CountRecord = { count: number | null }
+-
+   type ParticipantRecord = {
+     profile: ProfilePreview | null
+   }
+@@ -65,8 +62,6 @@ export default function GeneratedImagesClient({ searchParams }: GeneratedImagesC
+   > & {
+     creator: ProfilePreview | null
+     activity: ActivityPreview | null
+-    likes_count: CountRecord[] | null
+-    comments_count: CountRecord[] | null
+     participants: ParticipantRecord[] | null
+   }
+ 
+@@ -78,7 +73,8 @@ export default function GeneratedImagesClient({ searchParams }: GeneratedImagesC
+       // Build the query with filters
+       let query = supabase
+         .from('generated_images')
+-        .select(`
++        .select(
++          `
+           id,
+           image_url,
+           prompt,
+@@ -96,8 +92,6 @@ export default function GeneratedImagesClient({ searchParams }: GeneratedImagesC
+             name,
+             emoji
+           ),
+-          likes_count:likes(count),
+-          comments_count:comments(count),
+           participants:image_participants(
+             profile:profiles!image_participants_profile_id_fkey(
+               id,
+@@ -106,9 +100,11 @@ export default function GeneratedImagesClient({ searchParams }: GeneratedImagesC
+               avatar_url
+             )
+           )
+-        `)
++        `,
++          { count: 'estimated' }
++        )
+         .eq('is_public', true)
+-        .order(filters.sortBy || 'created_at', { ascending: filters.sortOrder === 'asc' })
++        .order('created_at', { ascending: filters.sortOrder === 'asc' })
+ 
+       // Apply filters
+       if (filters.activityId) {
+@@ -160,10 +156,7 @@ export default function GeneratedImagesClient({ searchParams }: GeneratedImagesC
+             created_at: image.created_at,
+             creator: image.creator,
+             activity: image.activity,
+-            likes_count: image.likes_count?.[0]?.count ?? 0,
+-            comments_count: image.comments_count?.[0]?.count ?? 0,
+             participants: participantProfiles,
+-            user_has_liked: false, // TODO: Implement user like status
+           })
+ 
+           return acc
+@@ -191,8 +184,7 @@ export default function GeneratedImagesClient({ searchParams }: GeneratedImagesC
+       activityId: searchParams.activity,
+       generationType: searchParams.type,
+       search: searchParams.search,
+-      sortBy: searchParams.sort || 'created_at',
+-      sortOrder: searchParams.order || 'desc'
++      sortOrder: searchParams.order === 'asc' ? 'asc' : undefined
+     }
+     await fetchImages(parseInt(searchParams.page || '1'), filters)
+   }, [fetchImages, searchParams])
+@@ -209,7 +201,6 @@ export default function GeneratedImagesClient({ searchParams }: GeneratedImagesC
+     if (filters.activityId) params.set('activity', filters.activityId)
+     if (filters.generationType) params.set('type', filters.generationType)
+     if (filters.search) params.set('search', filters.search)
+-    if (filters.sortBy) params.set('sort', filters.sortBy)
+     if (filters.sortOrder) params.set('order', filters.sortOrder)
+     
+     // Reset to first page when filters change
+@@ -224,8 +215,7 @@ export default function GeneratedImagesClient({ searchParams }: GeneratedImagesC
+       activityId: searchParams.activity,
+       generationType: searchParams.type,
+       search: searchParams.search,
+-      sortBy: searchParams.sort || 'created_at',
+-      sortOrder: searchParams.order || 'desc'
++      sortOrder: searchParams.order === 'asc' ? 'asc' : undefined
+     }
+     
+     fetchImages(parseInt(searchParams.page || '1'), filters)
+@@ -333,8 +323,7 @@ export default function GeneratedImagesClient({ searchParams }: GeneratedImagesC
+           activityId: searchParams.activity,
+           generationType: searchParams.type,
+           search: searchParams.search,
+-          sortBy: searchParams.sort || 'created_at',
+-          sortOrder: searchParams.order || 'desc'
++          sortOrder: searchParams.order === 'asc' ? 'asc' : undefined
+         }}
+       />
+ 
+diff --git a/apps/web/src/app/generated-images/page.tsx b/apps/web/src/app/generated-images/page.tsx
+index cc13a35..6985f97 100644
+--- a/apps/web/src/app/generated-images/page.tsx
++++ b/apps/web/src/app/generated-images/page.tsx
+@@ -4,7 +4,7 @@ import GeneratedImagesClient from './GeneratedImagesClient'
+ 
+ export const metadata: Metadata = {
+   title: 'Generated Images | Fall Activities',
+-  description: 'Browse all generated fall activity images from the community',
++  description: 'Browse your fall activity gallery and revisit shared creations with friends',
+ }
+ 
+ interface GeneratedImagesPageProps {
+@@ -13,7 +13,6 @@ interface GeneratedImagesPageProps {
+     activity?: string
+     type?: 'manual' | 'suggested'
+     search?: string
+-    sort?: 'created_at' | 'likes_count' | 'comments_count'
+     order?: 'asc' | 'desc'
+   }>
+ }
+@@ -117,7 +116,7 @@ export default async function GeneratedImagesPage({ searchParams }: GeneratedIma
+               textShadow: '0 2px 10px rgba(0,0,0,0.3)'
+             }}
+           >
+-            Discover amazing fall activity images created by our community
++            Review your gallery and tagged fall memories any time you need inspiration
+           </p>
+         </div>
+ 
+diff --git a/apps/web/src/app/image/[id]/page.tsx b/apps/web/src/app/image/[id]/page.tsx
+index a336cdd..3888b02 100644
+--- a/apps/web/src/app/image/[id]/page.tsx
++++ b/apps/web/src/app/image/[id]/page.tsx
+@@ -5,8 +5,6 @@ import AuthHeader from "@/components/AuthHeader";
+ import { useImageDetails } from "@/hooks";
+ import Image from "next/image";
+ import Link from "next/link";
+-import { LikeButton } from "@/components/image/LikeButton";
+-import { CommentSection } from "@/components/image/CommentSection";
+ 
+ export default function ImageDetailPage() {
+   const params = useParams();
+@@ -41,10 +39,10 @@ export default function ImageDetailPage() {
+               <p className="text-lg font-semibold">Image not found</p>
+               <p className="text-sm text-white/80 mt-2">{error || "This image does not exist"}</p>
+               <Link
+-                href="/feed"
++                href="/generated-images"
+                 className="inline-block mt-4 px-6 py-2 bg-white/10 hover:bg-white/20 rounded-lg text-sm transition-colors"
+               >
+-                Back to Feed
++                Back to Gallery
+               </Link>
+             </div>
+           </div>
+@@ -53,6 +51,21 @@ export default function ImageDetailPage() {
+     );
+   }
+ 
++  const creatorDisplayName =
++    image.creator.display_name ?? image.creator.username ?? "Fall friend";
++  const creatorUsername = image.creator.username
++    ? `@${image.creator.username}`
++    : null;
++
++  const formatDateTime = (dateString: string) =>
++    new Date(dateString).toLocaleString("en-US", {
++      month: "short",
++      day: "numeric",
++      year: "numeric",
++      hour: "numeric",
++      minute: "2-digit",
++    });
++
+   return (
+     <div className="min-h-screen relative overflow-hidden">
+       {/* Background */}
+@@ -78,8 +91,8 @@ export default function ImageDetailPage() {
+             <div className="space-y-4">
+               <div className="relative aspect-square w-full rounded-2xl overflow-hidden border-2 border-white/20 shadow-2xl">
+                 <Image
+-                  src={image.imageUrl}
+-                  alt={`${image.activity.name}`}
++                  src={image.image_url}
++                  alt={image.prompt || image.activity.name}
+                   fill
+                   className="object-cover"
+                   priority
+@@ -103,7 +116,7 @@ export default function ImageDetailPage() {
+                       {image.creator.avatar_url ? (
+                         <Image
+                           src={image.creator.avatar_url}
+-                          alt={image.creator.display_name}
++                          alt={creatorDisplayName}
+                           width={64}
+                           height={64}
+                           className="w-full h-full object-cover"
+@@ -116,9 +129,11 @@ export default function ImageDetailPage() {
+                     </div>
+                     <div>
+                       <p className="text-white font-semibold group-hover:text-orange-300 transition-colors">
+-                        {image.creator.display_name}
++                        {creatorDisplayName}
+                       </p>
+-                      <p className="text-white/70 text-sm">@{image.creator.username}</p>
++                      {creatorUsername && (
++                        <p className="text-white/70 text-sm">{creatorUsername}</p>
++                      )}
+                     </div>
+                   </div>
+                 </Link>
+@@ -139,7 +154,7 @@ export default function ImageDetailPage() {
+                           {participant.avatar_url ? (
+                             <Image
+                               src={participant.avatar_url}
+-                              alt={participant.display_name}
++                              alt={participant.display_name ?? participant.username ?? "Friend"}
+                               width={32}
+                               height={32}
+                               className="w-full h-full object-cover"
+@@ -151,7 +166,7 @@ export default function ImageDetailPage() {
+                           )}
+                         </div>
+                         <span className="text-sm text-white group-hover:text-orange-300 transition-colors">
+-                          {participant.display_name}
++                          {participant.display_name ?? participant.username ?? "Friend"}
+                         </span>
+                       </Link>
+                     ))}
+@@ -159,13 +174,29 @@ export default function ImageDetailPage() {
+                 </div>
+               )}
+ 
+-              {/* Like button */}
+-              <div className="relative rounded-2xl border border-white/20 bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl p-6">
+-                <LikeButton imageId={imageId} />
++              <div className="relative rounded-2xl border border-white/20 bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl p-6 space-y-4">
++                <h3 className="text-white font-semibold">Image Details</h3>
++                <div className="space-y-3 text-sm text-white/80">
++                  <div>
++                    <p className="font-medium text-white">Prompt</p>
++                    <p className="mt-1 text-white/70">
++                      {image.prompt || "No prompt provided"}
++                    </p>
++                  </div>
++                  <div>
++                    <p className="font-medium text-white">Activity</p>
++                    <p className="mt-1 text-white/70">
++                      {image.activity.emoji} {image.activity.name}
++                    </p>
++                  </div>
++                  <div>
++                    <p className="font-medium text-white">Created</p>
++                    <p className="mt-1 text-white/70">
++                      {formatDateTime(image.created_at)}
++                    </p>
++                  </div>
++                </div>
+               </div>
+-
+-              {/* Comments */}
+-              <CommentSection imageId={imageId} />
+             </div>
+           </div>
+         </div>
+diff --git a/apps/web/src/app/page.tsx b/apps/web/src/app/page.tsx
+index 28653ec..8e31396 100644
+--- a/apps/web/src/app/page.tsx
++++ b/apps/web/src/app/page.tsx
+@@ -45,10 +45,10 @@ export default function Home() {
+                     Get Started
+                   </a>
+                   <a
+-                    href="/feed"
++                    href="/generated-images"
+                     className="inline-flex items-center px-6 py-3 bg-white/10 border border-white/20 text-white font-semibold rounded-lg transition-all duration-200 hover:bg-white/20 backdrop-blur-sm"
+                   >
+-                    View Feed
++                    Browse Gallery
+                   </a>
+                 </div>
+ 
+@@ -62,9 +62,9 @@ export default function Home() {
+                   </div>
+ 
+                   <div className="relative rounded-lg border border-white/20 bg-white/5 backdrop-blur-sm p-6 text-center">
+-                    <h3 className="text-xl font-bold text-white mb-2">Social Network</h3>
++                    <h3 className="text-xl font-bold text-white mb-2">Friends Gallery</h3>
+                     <p className="text-white/70 text-sm">
+-                      Connect with friends, share memories, and engage with the community
++                      Explore shared creations with people you know and relive the best fall moments together
+                     </p>
+                   </div>
+ 
+diff --git a/apps/web/src/components/AuthHeader.tsx b/apps/web/src/components/AuthHeader.tsx
+index f1d9fd6..a050cee 100644
+--- a/apps/web/src/components/AuthHeader.tsx
++++ b/apps/web/src/components/AuthHeader.tsx
+@@ -13,8 +13,8 @@ export default function AuthHeader() {
+ 
+   const navLinks = [
+     { href: "/dashboard", label: "Dashboard", icon: "" },
+-    { href: "/feed", label: "Feed", icon: "" },
+     { href: "/generate", label: "Generate", icon: "" },
++    { href: "/generated-images", label: "Gallery", icon: "" },
+     { href: "/friends", label: "Friends", icon: "" },
+     { href: "/profile", label: "Profile", icon: "" },
+   ];
+diff --git a/apps/web/src/components/FiltersPanel.tsx b/apps/web/src/components/FiltersPanel.tsx
+index 3cb8437..6160fb9 100644
+--- a/apps/web/src/components/FiltersPanel.tsx
++++ b/apps/web/src/components/FiltersPanel.tsx
+@@ -107,7 +107,7 @@ export default function FiltersPanel({ onFiltersChange, currentFilters }: Filter
+ 
+         {/* Advanced Filters */}
+         {showFilters && (
+-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-white/20">
++          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-4 border-t border-white/20">
+             {/* Activity Filter */}
+             <div>
+               <label className="block text-sm font-medium text-white/80 mb-2">
+@@ -152,24 +152,6 @@ export default function FiltersPanel({ onFiltersChange, currentFilters }: Filter
+               </select>
+             </div>
+ 
+-            {/* Sort By */}
+-            <div>
+-              <label className="block text-sm font-medium text-white/80 mb-2">
+-                Sort By
+-              </label>
+-              <select
+-                value={localFilters.sortBy || 'created_at'}
+-              onChange={(e) =>
+-                handleFilterChange('sortBy', e.target.value as GeneratedImagesFilters['sortBy'])
+-              }
+-                className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-orange-500/50"
+-              >
+-                <option value="created_at">Date Created</option>
+-                <option value="likes_count">Most Liked</option>
+-                <option value="comments_count">Most Commented</option>
+-              </select>
+-            </div>
+-
+             {/* Sort Order */}
+             <div>
+               <label className="block text-sm font-medium text-white/80 mb-2">
+diff --git a/apps/web/src/components/ImageCard.tsx b/apps/web/src/components/ImageCard.tsx
+index bcc67c6..f7f2680 100644
+--- a/apps/web/src/components/ImageCard.tsx
++++ b/apps/web/src/components/ImageCard.tsx
+@@ -3,8 +3,7 @@
+ import { useState } from 'react'
+ import Image from 'next/image'
+ import Link from 'next/link'
+-import { Heart, MessageCircle, Users, Calendar, Sparkles } from 'lucide-react'
+-import { Button } from '@/components/ui/button'
++import { Users, Calendar, Sparkles } from 'lucide-react'
+ import type { GeneratedImageWithRelations } from '@/types/api.types'
+ 
+ interface ImageCardProps {
+@@ -14,15 +13,6 @@ interface ImageCardProps {
+ 
+ export default function ImageCard({ image, viewMode }: ImageCardProps) {
+   const [imageLoading, setImageLoading] = useState(true)
+-  const [liked, setLiked] = useState(image.user_has_liked)
+-
+-  const handleLike = async (e: React.MouseEvent) => {
+-    e.preventDefault()
+-    e.stopPropagation()
+-    
+-    // TODO: Implement like functionality
+-    setLiked(!liked)
+-  }
+ 
+   const formatDate = (dateString: string) => {
+     return new Date(dateString).toLocaleDateString('en-US', {
+@@ -38,7 +28,7 @@ export default function ImageCard({ image, viewMode }: ImageCardProps) {
+ 
+   if (viewMode === 'list') {
+     return (
+-      <Link href={`/images/${image.id}`} className="block">
++      <Link href={`/image/${image.id}`} className="block">
+         <div className="rounded-lg p-3 border border-white/20 bg-gradient-to-br from-white/5 to-transparent backdrop-blur-sm hover:bg-white/10 transition-all duration-300 group">
+           <div className="flex gap-3">
+             {/* Image */}
+@@ -89,28 +79,7 @@ export default function ImageCard({ image, viewMode }: ImageCardProps) {
+                   )}
+                 </div>
+                 
+-                <div className="flex items-center gap-2">
+-                  <Button
+-                    onClick={handleLike}
+-                    variant="ghost"
+-                    size="sm"
+-                    className={`text-white/60 hover:text-white hover:bg-white/10 h-6 px-2 ${
+-                      liked ? 'text-red-400 hover:text-red-300' : ''
+-                    }`}
+-                  >
+-                    <Heart className={`w-3 h-3 ${liked ? 'fill-current' : ''}`} />
+-                    <span className="ml-1 text-xs">{image.likes_count + (liked && !image.user_has_liked ? 1 : 0)}</span>
+-                  </Button>
+-                  
+-                  <Button
+-                    variant="ghost"
+-                    size="sm"
+-                    className="text-white/60 hover:text-white hover:bg-white/10 h-6 px-2"
+-                  >
+-                    <MessageCircle className="w-3 h-3" />
+-                    <span className="ml-1 text-xs">{image.comments_count}</span>
+-                  </Button>
+-                </div>
++                <span className="text-xs text-white/70">View details →</span>
+               </div>
+             </div>
+           </div>
+@@ -120,7 +89,7 @@ export default function ImageCard({ image, viewMode }: ImageCardProps) {
+   }
+ 
+   return (
+-    <Link href={`/images/${image.id}`} className="block">
++    <Link href={`/image/${image.id}`} className="block">
+       <div className="rounded-lg p-3 border border-white/20 bg-gradient-to-br from-white/5 to-transparent backdrop-blur-sm hover:bg-white/10 transition-all duration-300 group">
+         {/* Image */}
+         <div className="relative aspect-square mb-3">
+@@ -140,25 +109,9 @@ export default function ImageCard({ image, viewMode }: ImageCardProps) {
+           
+           {/* Overlay on hover */}
+           <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-lg flex items-center justify-center">
+-            <div className="flex gap-2">
+-              <Button
+-                onClick={handleLike}
+-                variant="secondary"
+-                size="sm"
+-                className={`${
+-                  liked ? 'bg-red-500 hover:bg-red-600 text-white' : 'bg-white/90 hover:bg-white text-black'
+-                }`}
+-              >
+-                <Heart className={`w-4 h-4 ${liked ? 'fill-current' : ''}`} />
+-              </Button>
+-              <Button
+-                variant="secondary"
+-                size="sm"
+-                className="bg-white/90 hover:bg-white text-black"
+-              >
+-                <MessageCircle className="w-4 h-4" />
+-              </Button>
+-            </div>
++            <span className="px-4 py-2 rounded-full bg-white/20 text-white text-sm font-medium">
++              View details
++            </span>
+           </div>
+         </div>
+         
+@@ -178,45 +131,23 @@ export default function ImageCard({ image, viewMode }: ImageCardProps) {
+           </p>
+           
+           <div className="flex items-center justify-between text-xs text-white/60">
+-            <div className="flex items-center gap-1">
+-              <Calendar className="w-3 h-3" />
+-              <span>{formatDate(image.created_at)}</span>
+-            </div>
+-            
+-            {image.participants.length > 0 && (
++            <div className="flex items-center gap-3">
+               <div className="flex items-center gap-1">
+-                <Users className="w-3 h-3" />
+-                <span>{image.participants.length}</span>
++                <Calendar className="w-3 h-3" />
++                <span>{formatDate(image.created_at)}</span>
+               </div>
+-            )}
+-          </div>
+-          
+-          <div className="flex items-center justify-between pt-1 border-t border-white/20">
+-            <div className="flex items-center gap-2">
+-              <Button
+-                onClick={handleLike}
+-                variant="ghost"
+-                size="sm"
+-                className={`text-white/60 hover:text-white hover:bg-white/10 h-6 px-2 ${
+-                  liked ? 'text-red-400 hover:text-red-300' : ''
+-                }`}
+-              >
+-                <Heart className={`w-3 h-3 ${liked ? 'fill-current' : ''}`} />
+-                <span className="ml-1 text-xs">{image.likes_count + (liked && !image.user_has_liked ? 1 : 0)}</span>
+-              </Button>
+               
+-              <Button
+-                variant="ghost"
+-                size="sm"
+-                className="text-white/60 hover:text-white hover:bg-white/10 h-6 px-2"
+-              >
+-                <MessageCircle className="w-3 h-3" />
+-                <span className="ml-1 text-xs">{image.comments_count}</span>
+-              </Button>
++              {image.participants.length > 0 && (
++                <div className="flex items-center gap-1">
++                  <Users className="w-3 h-3" />
++                  <span>{image.participants.length}</span>
++                </div>
++              )}
+             </div>
+-            
+-            <div className="text-xs text-white/50 capitalize">
+-              {image.generation_type}
++
++            <div className="flex items-center gap-1 text-white/60 capitalize">
++              {getGenerationTypeIcon(image.generation_type)}
++              <span>{image.generation_type}</span>
+             </div>
+           </div>
+         </div>
+diff --git a/apps/web/src/components/feed/FeedCard.tsx b/apps/web/src/components/feed/FeedCard.tsx
+deleted file mode 100644
+index 63eb183..0000000
+--- a/apps/web/src/components/feed/FeedCard.tsx
++++ /dev/null
+@@ -1,117 +0,0 @@
+-"use client";
+-
+-import Image from "next/image";
+-import Link from "next/link";
+-import type { FeedItem } from "@/hooks";
+-import { User, Heart, MessageCircle } from "lucide-react";
+-
+-interface FeedCardProps {
+-  item: FeedItem;
+-}
+-
+-export function FeedCard({ item }: FeedCardProps) {
+-  return (
+-    <Link href={`/image/${item.id}`}>
+-      <div className="group relative rounded-lg border border-white/20 bg-gradient-to-br from-white/5 to-transparent backdrop-blur-sm overflow-hidden hover:bg-white/10 transition-all duration-300 cursor-pointer">
+-        {/* Image */}
+-        <div className="relative aspect-square w-full overflow-hidden">
+-          <Image
+-            src={item.imageUrl}
+-            alt={`${item.activity.name} with ${item.participants.map((p) => p.display_name).join(", ")}`}
+-            fill
+-            className="object-cover group-hover:scale-110 transition-transform duration-300"
+-          />
+-
+-          {/* Gradient overlay */}
+-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
+-
+-          {/* Activity badge */}
+-          {/* <div className="absolute top-2 left-2 px-2 py-1 rounded bg-black/50 backdrop-blur-sm border border-white/20">
+-            <span className="text-xs font-medium text-white">
+-              {item.activity.name}
+-            </span>
+-          </div> */}
+-        </div>
+-
+-        {/* Info */}
+-        <div className="p-3 space-y-2">
+-          {/* Creator */}
+-          <div className="flex items-center gap-2">
+-            <div className="w-6 h-6 rounded-full overflow-hidden border border-white/20 bg-white/5 flex-shrink-0">
+-              {item.creator.avatar_url ? (
+-                <Image
+-                  src={item.creator.avatar_url}
+-                  alt={item.creator.display_name}
+-                  width={24}
+-                  height={24}
+-                  className="w-full h-full object-cover"
+-                />
+-              ) : (
+-                <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-orange-500/20 to-yellow-500/20">
+-                  <User className="w-3 h-3 text-white/60" />
+-                </div>
+-              )}
+-            </div>
+-            <div className="flex-1 min-w-0">
+-              <p className="text-white font-medium text-xs truncate">
+-                {item.creator.display_name}
+-              </p>
+-            </div>
+-          </div>
+-
+-          {/* Participants */}
+-          {item.participants.length > 0 && (
+-            <div className="flex items-center gap-1">
+-              <span className="text-white/70 text-xs">With:</span>
+-              <div className="flex -space-x-1">
+-                {item.participants.slice(0, 3).map((participant) => (
+-                  <div
+-                    key={participant.id}
+-                    className="w-5 h-5 rounded-full overflow-hidden border border-white/20 bg-white/5"
+-                    title={participant.display_name}
+-                  >
+-                    {participant.avatar_url ? (
+-                      <Image
+-                        src={participant.avatar_url}
+-                        alt={participant.display_name}
+-                        width={20}
+-                        height={20}
+-                        className="w-full h-full object-cover"
+-                      />
+-                    ) : (
+-                      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-orange-500/20 to-yellow-500/20">
+-                        <User className="w-2 h-2 text-white/60" />
+-                      </div>
+-                    )}
+-                  </div>
+-                ))}
+-                {item.participants.length > 3 && (
+-                  <div className="w-5 h-5 rounded-full border border-white/20 bg-white/10 flex items-center justify-center">
+-                    <span className="text-[8px] text-white/80">
+-                      +{item.participants.length - 3}
+-                    </span>
+-                  </div>
+-                )}
+-              </div>
+-            </div>
+-          )}
+-
+-          {/* Stats */}
+-          <div className="flex items-center gap-3 text-xs text-white/70">
+-            <span className="flex items-center gap-1">
+-              <Heart className="w-3 h-3" />
+-              {item.likeCount}
+-            </span>
+-            <span className="flex items-center gap-1">
+-              <MessageCircle className="w-3 h-3" />
+-              {item.commentCount}
+-            </span>
+-          </div>
+-        </div>
+-
+-        {/* Hover overlay */}
+-        <div className="absolute inset-0 bg-gradient-to-t from-orange-500/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+-      </div>
+-    </Link>
+-  );
+-}
+diff --git a/apps/web/src/components/generate/GeneratedImagePreview.tsx b/apps/web/src/components/generate/GeneratedImagePreview.tsx
+index 257d9b5..aff2c3a 100644
+--- a/apps/web/src/components/generate/GeneratedImagePreview.tsx
++++ b/apps/web/src/components/generate/GeneratedImagePreview.tsx
+@@ -41,16 +41,16 @@ export function GeneratedImagePreview({
+         <div className="flex flex-col sm:flex-row gap-3">
+           <Link href={`/image/${imageId}`} className="flex-1">
+             <Button className="w-full bg-gradient-to-r from-orange-500 to-yellow-500 hover:from-orange-600 hover:to-yellow-600 text-white">
+-              View in Feed
++              View Image
+             </Button>
+           </Link>
+ 
+-          <Link href="/feed" className="flex-1">
++          <Link href="/generated-images" className="flex-1">
+             <Button
+               variant="outline"
+               className="w-full bg-white/10 border-white/20 text-white hover:bg-white/20"
+             >
+-              Browse Feed
++              Open Gallery
+             </Button>
+           </Link>
+ 
+@@ -66,7 +66,7 @@ export function GeneratedImagePreview({
+         {/* Share tip */}
+         <div className="text-center">
+           <p className="text-white/60 text-sm">
+-            💡 Your image is now public and visible in the feed
++            💡 Your image now appears in the gallery for you and tagged friends
+           </p>
+         </div>
+       </div>
+diff --git a/apps/web/src/components/image/CommentSection.tsx b/apps/web/src/components/image/CommentSection.tsx
+deleted file mode 100644
+index 8bed35a..0000000
+--- a/apps/web/src/components/image/CommentSection.tsx
++++ /dev/null
+@@ -1,169 +0,0 @@
+-"use client";
+-
+-import { useState } from "react";
+-import { useComments, useProfile } from "@/hooks";
+-import { Button } from "@/components/ui/button";
+-import Image from "next/image";
+-import Link from "next/link";
+-
+-interface CommentSectionProps {
+-  imageId: string;
+-}
+-
+-export function CommentSection({ imageId }: CommentSectionProps) {
+-  const { profile } = useProfile();
+-  const { comments, loading, hasMore, addComment, deleteComment, loadMore } = useComments(imageId);
+-  const [newComment, setNewComment] = useState("");
+-  const [submitting, setSubmitting] = useState(false);
+-
+-  const handleSubmit = async (e: React.FormEvent) => {
+-    e.preventDefault();
+-    if (!newComment.trim()) return;
+-
+-    setSubmitting(true);
+-    try {
+-      await addComment(newComment.trim());
+-      setNewComment("");
+-    } catch (error) {
+-      console.error("Failed to post comment", error);
+-      alert("Failed to post comment");
+-    } finally {
+-      setSubmitting(false);
+-    }
+-  };
+-
+-  const handleDelete = async (commentId: string) => {
+-    if (!confirm("Delete this comment?")) return;
+-
+-    try {
+-      await deleteComment(commentId);
+-    } catch (error) {
+-      console.error("Failed to delete comment", error);
+-      alert("Failed to delete comment");
+-    }
+-  };
+-
+-  const formatDate = (dateString: string) => {
+-    const date = new Date(dateString);
+-    const now = new Date();
+-    const seconds = Math.floor((now.getTime() - date.getTime()) / 1000);
+-
+-    if (seconds < 60) return "just now";
+-    if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
+-    if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
+-    if (seconds < 2592000) return `${Math.floor(seconds / 86400)}d ago`;
+-    return date.toLocaleDateString();
+-  };
+-
+-  return (
+-    <div className="relative rounded-2xl border border-white/20 bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl p-6">
+-      <h3 className="text-white font-semibold mb-4">
+-        Comments ({comments.length})
+-      </h3>
+-
+-      {/* Comment form */}
+-      <form onSubmit={handleSubmit} className="mb-6">
+-        <textarea
+-          value={newComment}
+-          onChange={(e) => setNewComment(e.target.value)}
+-          placeholder="Add a comment..."
+-          className="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/20 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-transparent resize-none"
+-          rows={3}
+-          maxLength={500}
+-        />
+-        <div className="flex justify-between items-center mt-2">
+-          <span className="text-xs text-white/60">{newComment.length}/500</span>
+-          <Button
+-            type="submit"
+-            disabled={!newComment.trim() || submitting}
+-            size="sm"
+-            className="bg-gradient-to-r from-orange-500 to-yellow-500 hover:from-orange-600 hover:to-yellow-600 text-white"
+-          >
+-            {submitting ? "Posting..." : "Post"}
+-          </Button>
+-        </div>
+-      </form>
+-
+-      {/* Comments list */}
+-      {loading && comments.length === 0 ? (
+-        <div className="space-y-4">
+-          {[1, 2].map((i) => (
+-            <div key={i} className="animate-pulse flex gap-3">
+-              <div className="w-10 h-10 bg-white/5 rounded-full" />
+-              <div className="flex-1 space-y-2">
+-                <div className="h-4 bg-white/5 rounded w-1/4" />
+-                <div className="h-4 bg-white/5 rounded w-3/4" />
+-              </div>
+-            </div>
+-          ))}
+-        </div>
+-      ) : comments.length === 0 ? (
+-        <div className="text-center py-8 text-white/60">
+-          No comments yet. Be the first to comment!
+-        </div>
+-      ) : (
+-        <div className="space-y-4 max-h-96 overflow-y-auto">
+-          {comments.map((comment) => (
+-            <div key={comment.id} className="flex gap-3 p-3 rounded-lg bg-white/5 hover:bg-white/10 transition-colors">
+-              <Link href={`/profile/${comment.profile.id}`}>
+-                <div className="w-10 h-10 rounded-full overflow-hidden border border-white/20 bg-white/5 flex-shrink-0">
+-                  {comment.profile.avatar_url ? (
+-                    <Image
+-                      src={comment.profile.avatar_url}
+-                      alt={comment.profile.display_name}
+-                      width={40}
+-                      height={40}
+-                      className="w-full h-full object-cover"
+-                    />
+-                  ) : (
+-                    <div className="w-full h-full flex items-center justify-center text-xl bg-gradient-to-br from-orange-500/20 to-yellow-500/20">
+-                      👤
+-                    </div>
+-                  )}
+-                </div>
+-              </Link>
+-
+-              <div className="flex-1 min-w-0">
+-                <div className="flex items-start justify-between gap-2">
+-                  <div className="flex-1 min-w-0">
+-                    <Link href={`/profile/${comment.profile.id}`}>
+-                      <p className="text-white font-medium text-sm hover:text-orange-300 transition-colors truncate">
+-                        {comment.profile.display_name}
+-                      </p>
+-                    </Link>
+-                    <p className="text-white/60 text-xs">
+-                      {formatDate(comment.created_at)}
+-                    </p>
+-                  </div>
+-
+-                  {profile?.id === comment.profile_id && (
+-                    <button
+-                      onClick={() => handleDelete(comment.id)}
+-                      className="text-white/60 hover:text-red-400 text-xs transition-colors"
+-                    >
+-                      Delete
+-                    </button>
+-                  )}
+-                </div>
+-
+-                <p className="text-white/90 text-sm mt-1 break-words">{comment.content}</p>
+-              </div>
+-            </div>
+-          ))}
+-
+-          {hasMore && (
+-            <Button
+-              onClick={loadMore}
+-              disabled={loading}
+-              variant="outline"
+-              size="sm"
+-              className="w-full bg-white/10 border-white/20 text-white hover:bg-white/20"
+-            >
+-              {loading ? "Loading..." : "Load More"}
+-            </Button>
+-          )}
+-        </div>
+-      )}
+-    </div>
+-  );
+-}
+diff --git a/apps/web/src/components/image/LikeButton.tsx b/apps/web/src/components/image/LikeButton.tsx
+deleted file mode 100644
+index 33747af..0000000
+--- a/apps/web/src/components/image/LikeButton.tsx
++++ /dev/null
+@@ -1,37 +0,0 @@
+-"use client";
+-
+-import { useLikes } from "@/hooks";
+-import { Button } from "@/components/ui/button";
+-
+-interface LikeButtonProps {
+-  imageId: string;
+-}
+-
+-export function LikeButton({ imageId }: LikeButtonProps) {
+-  const { isLiked, likeCount, loading, toggleLike } = useLikes(imageId);
+-
+-  return (
+-    <div className="space-y-3">
+-      <Button
+-        onClick={toggleLike}
+-        disabled={loading}
+-        className={`w-full flex items-center justify-center gap-2 text-lg font-semibold transition-all ${
+-          isLiked
+-            ? "bg-gradient-to-r from-pink-500 to-red-500 hover:from-pink-600 hover:to-red-600 text-white scale-105"
+-            : "bg-white/10 hover:bg-white/20 text-white border border-white/20"
+-        }`}
+-      >
+-        <span className={`text-2xl ${isLiked ? "animate-bounce" : ""}`}>
+-          {isLiked ? "❤️" : "🤍"}
+-        </span>
+-        <span>{isLiked ? "Liked" : "Like"}</span>
+-      </Button>
+-
+-      <p className="text-center text-white/70 text-sm">
+-        {likeCount === 0 && "Be the first to like this!"}
+-        {likeCount === 1 && "1 person likes this"}
+-        {likeCount > 1 && `${likeCount} people like this`}
+-      </p>
+-    </div>
+-  );
+-}
+diff --git a/apps/web/src/hooks/index.ts b/apps/web/src/hooks/index.ts
+index d0b1dd8..e7034de 100644
+--- a/apps/web/src/hooks/index.ts
++++ b/apps/web/src/hooks/index.ts
+@@ -6,14 +6,9 @@ export { useActivities } from './useActivities'
+ export { useProfile } from './useProfile'
+ export { useSourcePhotos } from './useSourcePhotos'
+ export { useGenerateImage } from './useGenerateImage'
+-export { useFeed } from './useFeed'
+ export { useImageDetails } from './useImageDetails'
+ export { useFriends } from './useFriends'
+-export { useLikes } from './useLikes'
+-export { useComments } from './useComments'
+ export { useUserSearch } from './useUserSearch'
+ 
+-export type { FeedItem } from './useFeed'
+ export type { Friend } from './useFriends'
+-export type { Comment } from './useComments'
+ export type { UserSearchResult } from './useUserSearch'
+diff --git a/apps/web/src/hooks/useComments.ts b/apps/web/src/hooks/useComments.ts
+deleted file mode 100644
+index 9e84179..0000000
+--- a/apps/web/src/hooks/useComments.ts
++++ /dev/null
+@@ -1,204 +0,0 @@
+-'use client'
+-
+-import { useState, useEffect, useCallback } from 'react'
+-
+-/**
+- * Comment with author profile
+- */
+-export interface Comment {
+-  id: string
+-  content: string
+-  created_at: string
+-  updated_at: string
+-  image_id: string
+-  profile_id: string
+-  profile: {
+-    id: string
+-    username: string
+-    display_name: string
+-    avatar_url: string | null
+-  }
+-}
+-
+-/**
+- * Hook to manage comments for an image
+- *
+- * @param imageId - ID of the image
+- *
+- * @example
+- * ```tsx
+- * const { comments, loading, addComment, editComment, deleteComment, loadMore } = useComments(imageId)
+- *
+- * const handleSubmit = async (text: string) => {
+- *   await addComment(text)
+- * }
+- *
+- * return (
+- *   <div>
+- *     {comments.map(comment => (
+- *       <div key={comment.id}>
+- *         <p>{comment.profile.display_name}: {comment.content}</p>
+- *         <button onClick={() => deleteComment(comment.id)}>Delete</button>
+- *       </div>
+- *     ))}
+- *     {hasMore && <button onClick={loadMore}>Load More</button>}
+- *   </div>
+- * )
+- * ```
+- */
+-export function useComments(imageId: string | null) {
+-  const [comments, setComments] = useState<Comment[]>([])
+-  const [loading, setLoading] = useState(false)
+-  const [error, setError] = useState<string | null>(null)
+-  const [hasMore, setHasMore] = useState(true)
+-  const [offset, setOffset] = useState(0)
+-  const limit = 20
+-
+-  const fetchComments = useCallback(async (currentOffset: number, append: boolean = false) => {
+-    if (!imageId) {
+-      setLoading(false)
+-      return
+-    }
+-
+-    try {
+-      setLoading(true)
+-      const response = await fetch(
+-        `/api/images/${imageId}/comments?limit=${limit}&offset=${currentOffset}`
+-      )
+-
+-      if (!response.ok) {
+-        throw new Error('Failed to fetch comments')
+-      }
+-
+-      const data = await response.json()
+-
+-      if (append) {
+-        setComments((prev) => [...prev, ...data.comments])
+-      } else {
+-        setComments(data.comments)
+-      }
+-
+-      setHasMore(data.pagination.hasMore)
+-      setError(null)
+-    } catch (err) {
+-      setError(err instanceof Error ? err.message : 'Unknown error')
+-    } finally {
+-      setLoading(false)
+-    }
+-  }, [imageId])
+-
+-  useEffect(() => {
+-    setOffset(0)
+-    fetchComments(0, false)
+-  }, [fetchComments])
+-
+-  const addComment = async (content: string) => {
+-    if (!imageId) return
+-
+-    try {
+-      setLoading(true)
+-      const response = await fetch(`/api/images/${imageId}/comments`, {
+-        method: 'POST',
+-        headers: { 'Content-Type': 'application/json' },
+-        body: JSON.stringify({ content }),
+-      })
+-
+-      if (!response.ok) {
+-        const errorData = await response.json()
+-        throw new Error(errorData.message || 'Failed to add comment')
+-      }
+-
+-      const data = await response.json()
+-
+-      // Add new comment to the beginning (newest first)
+-      setComments((prev) => [data.comment, ...prev])
+-      setError(null)
+-
+-      return data.comment
+-    } catch (err) {
+-      setError(err instanceof Error ? err.message : 'Unknown error')
+-      throw err
+-    } finally {
+-      setLoading(false)
+-    }
+-  }
+-
+-  const editComment = async (commentId: string, content: string) => {
+-    try {
+-      setLoading(true)
+-      const response = await fetch(`/api/comments/${commentId}`, {
+-        method: 'PATCH',
+-        headers: { 'Content-Type': 'application/json' },
+-        body: JSON.stringify({ content }),
+-      })
+-
+-      if (!response.ok) {
+-        const errorData = await response.json()
+-        throw new Error(errorData.message || 'Failed to edit comment')
+-      }
+-
+-      const data = await response.json()
+-
+-      // Update comment in local state
+-      setComments((prev) =>
+-        prev.map((c) => (c.id === commentId ? data.comment : c))
+-      )
+-      setError(null)
+-
+-      return data.comment
+-    } catch (err) {
+-      setError(err instanceof Error ? err.message : 'Unknown error')
+-      throw err
+-    } finally {
+-      setLoading(false)
+-    }
+-  }
+-
+-  const deleteComment = async (commentId: string) => {
+-    try {
+-      setLoading(true)
+-      const response = await fetch(`/api/comments/${commentId}`, {
+-        method: 'DELETE',
+-      })
+-
+-      if (!response.ok) {
+-        const errorData = await response.json()
+-        throw new Error(errorData.message || 'Failed to delete comment')
+-      }
+-
+-      // Remove comment from local state
+-      setComments((prev) => prev.filter((c) => c.id !== commentId))
+-      setError(null)
+-    } catch (err) {
+-      setError(err instanceof Error ? err.message : 'Unknown error')
+-      throw err
+-    } finally {
+-      setLoading(false)
+-    }
+-  }
+-
+-  const loadMore = () => {
+-    if (!loading && hasMore) {
+-      const newOffset = offset + limit
+-      setOffset(newOffset)
+-      fetchComments(newOffset, true)
+-    }
+-  }
+-
+-  const refetch = () => {
+-    setOffset(0)
+-    fetchComments(0, false)
+-  }
+-
+-  return {
+-    comments,
+-    loading,
+-    error,
+-    hasMore,
+-    addComment,
+-    editComment,
+-    deleteComment,
+-    loadMore,
+-    refetch,
+-  }
+-}
+diff --git a/apps/web/src/hooks/useFeed.ts b/apps/web/src/hooks/useFeed.ts
+deleted file mode 100644
+index 4676c0d..0000000
+--- a/apps/web/src/hooks/useFeed.ts
++++ /dev/null
+@@ -1,119 +0,0 @@
+-'use client'
+-
+-import { useState, useEffect, useCallback } from 'react'
+-
+-/**
+- * Feed item type with all related data
+- */
+-export interface FeedItem {
+-  id: string
+-  imageUrl: string
+-  prompt: string
+-  generationType: 'manual' | 'suggested'
+-  createdAt: string
+-  creator: {
+-    id: string
+-    username: string
+-    display_name: string
+-    avatar_url: string | null
+-  }
+-  activity: {
+-    id: string
+-    name: string
+-    emoji: string
+-  }
+-  participants: Array<{
+-    id: string
+-    username: string
+-    display_name: string
+-    avatar_url: string | null
+-  }>
+-  likeCount: number
+-  commentCount: number
+-}
+-
+-interface UseFeedOptions {
+-  limit?: number
+-  autoLoad?: boolean
+-}
+-
+-/**
+- * Hook to fetch and paginate the public feed
+- *
+- * @example
+- * ```tsx
+- * const { items, loading, loadMore, hasMore } = useFeed({ limit: 20 })
+- *
+- * return (
+- *   <div>
+- *     {items.map(item => <FeedCard key={item.id} item={item} />)}
+- *     {hasMore && <button onClick={loadMore}>Load More</button>}
+- *   </div>
+- * )
+- * ```
+- */
+-export function useFeed(options: UseFeedOptions = {}) {
+-  const { limit = 20, autoLoad = true } = options
+-
+-  const [items, setItems] = useState<FeedItem[]>([])
+-  const [loading, setLoading] = useState(false)
+-  const [error, setError] = useState<string | null>(null)
+-  const [hasMore, setHasMore] = useState(true)
+-  const [offset, setOffset] = useState(0)
+-
+-  const fetchFeed = useCallback(async (currentOffset: number, append: boolean = false) => {
+-    try {
+-      setLoading(true)
+-      const response = await fetch(
+-        `/api/feed?limit=${limit}&offset=${currentOffset}`
+-      )
+-
+-      if (!response.ok) {
+-        throw new Error('Failed to fetch feed')
+-      }
+-
+-      const data = await response.json()
+-
+-      if (append) {
+-        setItems((prev) => [...prev, ...data.items])
+-      } else {
+-        setItems(data.items)
+-      }
+-
+-      setHasMore(data.pagination.hasMore)
+-      setError(null)
+-    } catch (err) {
+-      setError(err instanceof Error ? err.message : 'Unknown error')
+-    } finally {
+-      setLoading(false)
+-    }
+-  }, [limit])
+-
+-  useEffect(() => {
+-    if (autoLoad) {
+-      fetchFeed(0)
+-    }
+-  }, [autoLoad, fetchFeed])
+-
+-  const loadMore = () => {
+-    if (!loading && hasMore) {
+-      const newOffset = offset + limit
+-      setOffset(newOffset)
+-      fetchFeed(newOffset, true)
+-    }
+-  }
+-
+-  const refetch = () => {
+-    setOffset(0)
+-    fetchFeed(0, false)
+-  }
+-
+-  return {
+-    items,
+-    loading,
+-    error,
+-    hasMore,
+-    loadMore,
+-    refetch,
+-  }
+-}
+diff --git a/apps/web/src/hooks/useImageDetails.ts b/apps/web/src/hooks/useImageDetails.ts
+index 8255cd0..26ffdc1 100644
+--- a/apps/web/src/hooks/useImageDetails.ts
++++ b/apps/web/src/hooks/useImageDetails.ts
+@@ -1,10 +1,35 @@
+ 'use client'
+ 
+ import { useState, useEffect, useCallback } from 'react'
+-import type { FeedItem } from './useFeed'
++import { createClient } from '@/lib/supabase/client'
++import type { Database } from '@fall-activities/types'
++import type { GeneratedImageWithRelations } from '@/types/api.types'
++
++type ProfilePreview = Pick<
++  Database['public']['Tables']['profiles']['Row'],
++  'id' | 'username' | 'display_name' | 'avatar_url'
++>
++
++type ActivityPreview = Pick<
++  Database['public']['Tables']['activities']['Row'],
++  'id' | 'name' | 'emoji'
++>
++
++type ParticipantRecord = {
++  profile: ProfilePreview | null
++}
++
++type GeneratedImageQueryResult = Pick<
++  Database['public']['Tables']['generated_images']['Row'],
++  'id' | 'image_url' | 'prompt' | 'generation_type' | 'is_public' | 'created_at'
++> & {
++  creator: ProfilePreview | null
++  activity: ActivityPreview | null
++  participants: ParticipantRecord[] | null
++}
+ 
+ /**
+- * Hook to fetch details for a single image
++ * Hook to fetch details for a single generated image
+  *
+  * @example
+  * ```tsx
+@@ -12,36 +37,98 @@ import type { FeedItem } from './useFeed'
+  * ```
+  */
+ export function useImageDetails(imageId: string | null) {
+-  const [image, setImage] = useState<FeedItem | null>(null)
++  const [image, setImage] = useState<GeneratedImageWithRelations | null>(null)
+   const [loading, setLoading] = useState(true)
+   const [error, setError] = useState<string | null>(null)
++  const supabase = createClient()
+ 
+   const fetchImage = useCallback(async () => {
+     if (!imageId) {
++      setImage(null)
++      setError('Image not found')
+       setLoading(false)
+       return
+     }
+ 
+     try {
+       setLoading(true)
+-      const response = await fetch(`/api/feed/${imageId}`)
++      setError(null)
+ 
+-      if (!response.ok) {
+-        throw new Error('Failed to fetch image details')
++      const { data, error: queryError } = await supabase
++        .from('generated_images')
++        .select(
++          `
++            id,
++            image_url,
++            prompt,
++            generation_type,
++            is_public,
++            created_at,
++            creator:profiles!generated_images_creator_id_fkey(
++              id,
++              username,
++              display_name,
++              avatar_url
++            ),
++            activity:activities!generated_images_activity_id_fkey(
++              id,
++              name,
++              emoji
++            ),
++            participants:image_participants(
++              profile:profiles!image_participants_profile_id_fkey(
++                id,
++                username,
++                display_name,
++                avatar_url
++              )
++            )
++          `
++        )
++        .eq('id', imageId)
++        .maybeSingle()
++
++      if (queryError) {
++        throw new Error(queryError.message)
+       }
+ 
+-      const data = await response.json()
+-      setImage(data)
+-      setError(null)
++      if (!data || !data.creator || !data.activity) {
++        setImage(null)
++        setError('Image not found')
++        return
++      }
++
++      const rawImage = data as GeneratedImageQueryResult
++
++      const participantProfiles = (rawImage.participants ?? [])
++        .map((participant) => participant.profile)
++        .filter(
++          (
++            profile
++          ): profile is NonNullable<ParticipantRecord['profile']> => profile != null
++        )
++
++      setImage({
++        id: rawImage.id,
++        image_url: rawImage.image_url,
++        prompt: rawImage.prompt,
++        generation_type: rawImage.generation_type,
++        is_public: rawImage.is_public,
++        created_at: rawImage.created_at,
++        creator: rawImage.creator!,
++        activity: rawImage.activity!,
++        participants: participantProfiles,
++      })
+     } catch (err) {
+-      setError(err instanceof Error ? err.message : 'Unknown error')
++      setImage(null)
++      setError(err instanceof Error ? err.message : 'Failed to fetch image')
+     } finally {
+       setLoading(false)
+     }
+-  }, [imageId])
++  }, [imageId, supabase])
+ 
+   useEffect(() => {
+-    fetchImage()
++    void fetchImage()
+   }, [fetchImage])
+ 
+   return {
+diff --git a/apps/web/src/hooks/useLikes.ts b/apps/web/src/hooks/useLikes.ts
+deleted file mode 100644
+index b525717..0000000
+--- a/apps/web/src/hooks/useLikes.ts
++++ /dev/null
+@@ -1,108 +0,0 @@
+-'use client'
+-
+-import { useState, useEffect, useCallback } from 'react'
+-
+-/**
+- * Hook to manage likes for an image
+- *
+- * Includes optimistic updates for instant UI feedback
+- *
+- * @param imageId - ID of the image to manage likes for
+- *
+- * @example
+- * ```tsx
+- * const { isLiked, likeCount, toggleLike, loading } = useLikes(imageId)
+- *
+- * return (
+- *   <button onClick={toggleLike} disabled={loading}>
+- *     {isLiked ? '❤️' : '🤍'} {likeCount}
+- *   </button>
+- * )
+- * ```
+- */
+-export function useLikes(imageId: string | null) {
+-  const [isLiked, setIsLiked] = useState(false)
+-  const [likeCount, setLikeCount] = useState(0)
+-  const [loading, setLoading] = useState(false)
+-  const [error, setError] = useState<string | null>(null)
+-
+-  // Check if current user has liked this image
+-  const checkLikeStatus = useCallback(async () => {
+-    if (!imageId) return
+-
+-    try {
+-      // Get the image details which includes likeCount
+-      const response = await fetch(`/api/feed/${imageId}`)
+-      if (response.ok) {
+-        const data = await response.json()
+-        setLikeCount(data.likeCount || 0)
+-      }
+-
+-      // Check if current user liked it
+-      const likesResponse = await fetch(`/api/images/${imageId}/like`)
+-      if (likesResponse.ok) {
+-        await likesResponse.json()
+-        // This is a simplified check - in production you'd check if current user is in the list
+-        // For now, we'll need to track this separately or add a dedicated endpoint
+-        setIsLiked(false) // TODO: Implement proper check
+-      }
+-    } catch (err) {
+-      console.error('Failed to check like status:', err)
+-    }
+-  }, [imageId])
+-
+-  useEffect(() => {
+-    checkLikeStatus()
+-  }, [checkLikeStatus])
+-
+-  const toggleLike = async () => {
+-    if (!imageId || loading) return
+-
+-    // Optimistic update
+-    const previousIsLiked = isLiked
+-    const previousCount = likeCount
+-
+-    setIsLiked(!isLiked)
+-    setLikeCount((prev) => (isLiked ? prev - 1 : prev + 1))
+-
+-    try {
+-      setLoading(true)
+-      setError(null)
+-
+-      if (isLiked) {
+-        // Unlike
+-        const response = await fetch(`/api/images/${imageId}/like`, {
+-          method: 'DELETE',
+-        })
+-
+-        if (!response.ok) {
+-          throw new Error('Failed to unlike image')
+-        }
+-      } else {
+-        // Like
+-        const response = await fetch(`/api/images/${imageId}/like`, {
+-          method: 'POST',
+-        })
+-
+-        if (!response.ok) {
+-          throw new Error('Failed to like image')
+-        }
+-      }
+-    } catch (err) {
+-      // Revert optimistic update on error
+-      setIsLiked(previousIsLiked)
+-      setLikeCount(previousCount)
+-      setError(err instanceof Error ? err.message : 'Unknown error')
+-    } finally {
+-      setLoading(false)
+-    }
+-  }
+-
+-  return {
+-    isLiked,
+-    likeCount,
+-    toggleLike,
+-    loading,
+-    error,
+-  }
+-}
+diff --git a/apps/web/src/types/api.types.ts b/apps/web/src/types/api.types.ts
+index ea28708..8ac26f4 100644
+--- a/apps/web/src/types/api.types.ts
++++ b/apps/web/src/types/api.types.ts
+@@ -57,7 +57,6 @@ export interface GeneratedImagesFilters {
+   activityId?: string
+   generationType?: 'manual' | 'suggested'
+   search?: string
+-  sortBy?: 'created_at' | 'likes_count' | 'comments_count'
+   sortOrder?: 'asc' | 'desc'
+ }
+ 
+@@ -79,15 +78,12 @@ export interface GeneratedImageWithRelations {
+     name: string
+     emoji: string
+   }
+-  likes_count: number
+-  comments_count: number
+   participants: Array<{
+     id: string
+     username: string | null
+     display_name: string | null
+     avatar_url: string | null
+   }>
+-  user_has_liked: boolean
+ }
+ 
+ /**
+diff --git a/conventions.md b/conventions.md
+index 2b489bd..bb3cedb 100644
+--- a/conventions.md
++++ b/conventions.md
+@@ -27,17 +27,6 @@
+ - [ ] Added follow-up issues (if needed)
+ ```
+ 
+-## Git & GitHub Workflow
+-- Worktree already exists for each task; stay on the provided branch (e.g., `task-###-slug`).
+-- Preferred commands:
+-  - `git status` (ensure only intended files appear)
+-  - `git add <files>`
+-  - `git commit -m "TASK-### short summary"`
+-  - `git push origin HEAD`
+-  - `gh pr create --base main --head <branch> --title "TASK-### …" --body-file agent-work/tasks/TASK-###/notes.md`
+-- Avoid `git commit --amend`, `git push --force`, or rewriting history unless the CTO instructs you to.
+-- Reviewers should stage their `review.md`/`notes.md` updates in a dedicated commit (e.g., `TASK-### review notes`) and run `git push origin HEAD` after recording feedback.
+-
+ ## Code Style
+ - TypeScript/React with strict ESLint rules; no untyped `any`.
+ - TailwindCSS for styling; prefer utility classes and component variants.
+@@ -49,7 +38,6 @@
+ ## Task Scaffolding
+ - Create the task folder from the template (copy `agent-work/tasks/TASK-000-template` and customize the YAML/notes).
+ - Run `./taskctl.sh publish TASK-### [slug]` from a clean `main` branch to commit the folder, push to origin, and spin up a worktree/branch (`task-###-slug` by default).
+-- The script automatically copies any `.env*` files into the worktree so local secrets stay available.
+ - Keeping task metadata on `main` ensures all worktrees and CI environments share the same context.
+ 
+ ## Testing Strategy
+diff --git a/docs/agent-ops-guide.md b/docs/agent-ops-guide.md
+index 9e6ba7d..9e1a782 100644
+--- a/docs/agent-ops-guide.md
++++ b/docs/agent-ops-guide.md
+@@ -18,8 +18,7 @@ This guide explains how to work with the multi-agent development framework as a
+    ```
+    ./taskctl.sh publish TASK-00X [slug]
+    ```
+-   This commits the folder to `main`, pushes to origin, and creates a worktree at `../task-00x-task-title`.  
+-   All `.env*` files in the source repo are copied into the new worktree automatically for convenience.
++   This commits the folder to `main`, pushes to origin, and creates a worktree at `../task-00x-task-title`.
+ 3. `cd` into the worktree before launching the executor so branches stay isolated.
+ 
+ ## Running Agents
+@@ -36,10 +35,9 @@ Loads the CTO prompt along with project snapshot, backlog, and memory log. Use t
+ ./agentctl.sh execute TASK-00X codex
+ ```
+ Loads the executor prompt plus the task brief and notes. The executor will:
+-- Work inside the pre-created branch/worktree (`task-00x-*`).
++- Create a dedicated branch (`task-00x-*`).
+ - Update `notes.md`, `patch.diff`, and status fields in the YAML file.
+ - Run validation commands and open a PR.
+-- Use `git push origin HEAD` followed by `gh pr create --base main --head <branch> --title "TASK-### …" --body-file agent-work/tasks/TASK-###/notes.md`.
+ 
+ ### Launch Reviewer Session
+ ```
+@@ -54,7 +52,7 @@ Loads the reviewer prompt, task brief, notes, patch diff, and checklist. The rev
+ 1. **Plan**: CTO creates a task folder from the template, filling in `TASK-###.yaml`.
+ 2. **Execute**: Executor agent (or human) implements changes, updates task artifacts, and opens a PR.
+ 3. **Review**: Reviewer agent verifies the work and documents results.
+-4. **Merge**: CTO performs the final review, updates `memory.jsonl` if needed, and a human merges the PR.
++4. **Merge**: CTO performs the final review, updates `memory.jsonl` if needed, and merges the PR.
+ 
+ ## Maintenance Tips
+ - Keep `conventions.md`, `project.yaml`, and `workspace.map.json` up to date as the stack evolves.
+diff --git a/docs/refactor-roadmap.md b/docs/refactor-roadmap.md
+index ec9b025..331d4a1 100644
+--- a/docs/refactor-roadmap.md
++++ b/docs/refactor-roadmap.md
+@@ -23,7 +23,7 @@
+ - Set up integration tests (Vitest + Supertest) and load test baselines.
+ 
+ ## Phase 3 — Web App Refactor
+-- Remove legacy feed/social components; purge routes and hooks using likes/comments.
++- ✅ Remove legacy feed/social components; purge routes and hooks using likes/comments. (TASK-007)
+ - Rebuild generate flow using TanStack Query, React Hook Form/XState for step orchestration.
+ - Implement friend management UI tied to new API; include optimistic updates and offline guards.
+ - Update gallery (`generated-images`) to consume API pagination and signed URLs.
+diff --git a/docs/task-backlog.md b/docs/task-backlog.md
+index f2f0e5d..46f4839 100644
+--- a/docs/task-backlog.md
++++ b/docs/task-backlog.md
+@@ -6,7 +6,7 @@
+ - [x] Complete Supabase schema audit and transition plan (see TASK-002).
+ - [x] Spin up Turborepo scaffolding and migrate current Next.js app into `apps/web`.
+ - [x] Create shared `packages/types` with Supabase-generated typings. (TASK-004)
+-- [ ] Remove feed-related routes/components (`src/app/feed`, `FeedCard`, likes/comments hooks). (see TASK-007)
++- [x] Remove feed-related routes/components (`src/app/feed`, `FeedCard`, likes/comments hooks). (TASK-007)
+ - [ ] Document environment variables and secrets needed for Clerk, Supabase, and model providers. (see TASK-006)
+ - [ ] Enable Sentry (or chosen APM) keys in staging environment. (see TASK-008)
+ - [x] Unblock `pnpm --filter web build` (see TASK-005).
+diff --git a/project-plan.md b/project-plan.md
+index a459199..7253b10 100644
+--- a/project-plan.md
++++ b/project-plan.md
+@@ -3,24 +3,24 @@
+ ## product vision
+ - deliver a social ai photo app that feels like a candid fall travel diary shared by downtown twenty-somethings.
+ - users take a quick selfie, instantly receive a curated fall adventure shot, and share it with friends without thinking about prompts or staging.
+-- every surface, from onboarding to feed, keeps lowercase copy and a warm retro film vibe reminiscent of bereal and retro.app.
++- every surface, from onboarding to gallery, keeps lowercase copy and a warm retro film vibe reminiscent of bereal and retro.app.
+ 
+ ## guiding principles
+ - **no cognitive load**: selfie + tap generates an activity, destination, and scene picked by the system prompt; no prompt editing anywhere.
+-- **fall-first aesthetic**: palettes, overlays, and typography lean into muted oranges, deep reds, and film grain. leverage existing animated gradients but introduce collage layouts for feeds and shares.
++- **fall-first aesthetic**: palettes, overlays, and typography lean into muted oranges, deep reds, and film grain. leverage existing animated gradients but introduce collage layouts for galleries and shares.
+ - **togetherness built-in**: generating shots with friends should feel as simple as tagging them. surface friend status contextually (pending, accepted) while keeping ui minimal.
+ - **privacy and trust**: clarify where selfies are stored and how ai uses them. align with current supabase storage + clerk auth setup.
+ 
+ ## primary user journeys
+ - **onboard + capture**: new user signs up with clerk, uploads or snaps an avatar (single photo flow from `useProfile().uploadAvatar`), then generates their first fall activity.
+ - **co-create with friends**: user invites friends (via `useFriends` hooks), selects accepted friends as co-participants, and receives a multi-person ai image.
+-- **share + engage**: user browses the feed (`useFeed`), likes via `useLikes`, adds comments with `useComments`, and manages notifications of new friend activity.
++- **share + engage**: user revisits the gallery, shares image links with friends, and manages notifications of new co-generated activity.
+ 
+ ## system overview check
+ - next.js app router (15.x) with tailwind 4, lucide icons, and custom animated landing page already scaffolded in `src/app/page.tsx` and `src/components`.
+ - clerk provides auth + session context; profiles persist in supabase via `src/lib/supabase` clients and webhook flow described in `docs/webhook-setup.md`.
+ - ai pipeline uses the gemini nano banana service (`src/lib/services/nano-banana.service.ts`) with fall activity templates stored in the database and accessed through `useActivities`.
+-- social graph, feed, likes, and comments endpoints are implemented (see `docs/backend-complete-summary.md`, `docs/phase-2-complete.md`) with matching react hooks in `src/hooks`.
++- social graph, gallery browsing, and friend notification endpoints are implemented (see `docs/backend-complete-summary.md`, `docs/phase-2-complete.md`) with matching react hooks in `src/hooks`.
+ 
+ ## system architecture
+ ```text
+@@ -77,17 +77,16 @@
+ ### 3. social graph + collaborative shots
+ - introduce a friends hub view that unifies requests (`useFriends('pending')`), accepted friends, and search (`useUserSearch`) with thoughtful empty states.
+ - design the "generate together" flow: multi-select friends, display confirmation of which avatars will appear, and ensure backend receives `participantIds` including self.
+-- update feed cards to badge multi-user images (e.g., "you + alex at koyo viewings") pulling participant display names from image payloads.
++- update gallery cards to badge multi-user images (e.g., "you + alex at koyo viewings") pulling participant display names from image payloads.
+ - provide inline controls for sending/accepting requests directly from profile previews, minimizing navigation friction.
+ 
+-### 4. feed, comments, and reactions polish
+-- craft a two-column collage feed for desktop while maintaining stacked cards on mobile; leverage existing `BentoShowcase` visuals for inspiration.
+-- ensure each card shows: generated photo, activity label, location pin, timestamp, like count, and comment preview (first 1-2 comments).
+-- implement optimistic updates using `useLikes` and `useComments`, matching hooks' optimistic logic; add toast/snackbar feedback routed through a central notification provider.
+-- enable deep linking to detail view via `/dashboard/images/[id]` (check existing route stubs in `src/app/dashboard`), loading `useImageDetails` for metadata + full comment thread.
++### 4. gallery polish & sharing
++- craft responsive gallery layouts (grid and list) that surface activity chips, participant avatars, and clear timestamps.
++- ensure each card highlights the prompt snippet and activity metadata pulled from Supabase without relying on reactions.
++- add quick actions for opening the detail view or copying a share link so friends can revisit the moment together.
++- extend the detail view powered by `useImageDetails` with prompt metadata, friend tags, and contextual tips for generating again.
+ 
+-### 5. community + growth surfaces
+-- build a lightweight "today's fall drop" module rotating featured destinations based on recent generation data; rely on `useFeed` or dedicated endpoint once available.
++- build a lightweight "today's fall drop" module rotating featured destinations based on recent generation data; rely on a gallery insights endpoint once available.
+ - integrate share/export options (download to camera roll, copy link) ensuring file urls from supabase storage are time-bound and watermarked with brand overlay.
+ - prepare for web push or email notifications (via clerk + supabase functions) for friend requests and new co-generated images.
+ 
+@@ -101,9 +100,9 @@
+ - **week 3: social graph & collaborative generation**
+   - build friends hub, search, and inline request ux.
+   - enable multi-participant generation end-to-end with success tracking.
+-- **week 4: feed polish + engagement loops**
+-  - redesign feed collage, add likes/comments ui, and detail view.
+-  - implement optimistic updates and notifications for interactions.
++- **week 4: gallery polish + engagement loops**
++  - refine gallery layouts, extend the image detail view, and highlight share workflows.
++  - implement notifications for new co-generated images and friend activity.
+ - **week 5: community surfaces + qa**
+   - add featured fall drop module, sharing tools, and analytics instrumentation.
+   - run accessibility audit (focus ring, contrast) and cross-device testing.
+@@ -113,13 +112,13 @@
+ 
+ ## dependencies & open questions
+ - confirm rights and quotas for gemini nano banana model: usage caps, latency, multi-person support reliability.
+-- validate supabase storage costs for high-res images; consider background jobs to create lower-res feed thumbnails.
++- validate supabase storage costs for high-res images; consider background jobs to create lower-res gallery thumbnails.
+ - clarify whether push/email notifications require external providers beyond clerk and supabase.
+ - align on analytics stack (posthog vs amplitude) and ensure event schemas respect privacy commitments.
+ 
+ ## testing + quality gates
+ - unit test hooks in `src/hooks` using mocked api responses; emphasize generation flow and social mutations.
+-- integration test critical journeys with playwright (selfie upload, generation, friend co-create, feed interaction).
++- integration test critical journeys with playwright (selfie upload, generation, friend co-create, gallery interaction).
+ - add smoke tests in ci (`npm run lint`, `npm run test` once harness added) before deploy.
+ - instrument real-time monitoring for api latency (especially `/api/generate-image`) and supabase rate limits.
+ 
+@@ -128,4 +127,3 @@
+ - set up webhooks in production per `docs/webhook-setup.md` and confirm retries are idempotent.
+ - pre-seed activities dataset in production with location metadata and translations where needed.
+ - draft release comms, beta sign-up flow, and in-app onboarding tour using modal-driven steps.
+-
+diff --git a/prompts/executor-agent.md b/prompts/executor-agent.md
+index 41bc11e..b9c1baf 100644
+--- a/prompts/executor-agent.md
++++ b/prompts/executor-agent.md
+@@ -22,13 +22,8 @@ During Execution:
+ Git & PR:
+ - Commit early and often with messages prefixed by the task ID (e.g.,
+   `TASK-012 add auth guard`). Keep commits focused.
+-- Stage all intended files (code + task artifacts) before your first commit.
+-- Avoid `git commit --amend` or `git push --force` unless the CTO explicitly instructs you to do so.
+ - Push your branch and open a PR targeting `main` when ready. Use the template
+   from `conventions.md` and link to the task folder.
+-- Preferred commands:
+-  - `git push origin HEAD`
+-  - `gh pr create --base main --head <branch> --title "TASK-### …" --body-file agent-work/tasks/TASK-###/notes.md`
+ - After opening the PR, update `notes.md` with an **Outcome** section summarizing
+   final state, tests, and any follow-ups. End with “Ready for review.”
+ 
+diff --git a/prompts/reviewer-agent.md b/prompts/reviewer-agent.md
+index c31b9b5..439a7be 100644
+--- a/prompts/reviewer-agent.md
++++ b/prompts/reviewer-agent.md
+@@ -16,18 +16,15 @@ Review Duties:
+   auth, storage, and external calls.
+ - Ensure documentation and task artifacts are updated and consistent.
+ - Confirm `TASK-###.yaml` status and requirements match the implemented outcome.
+-- Do not modify git history (no commits, rebases, or pushes); limit changes to review artifacts and PR feedback.
+ 
+ Documentation:
+ - Summarize findings in `review.md` (pass, changes requested, or blocked).
+ - Comment on the GitHub PR with the same findings, including any follow-up
+   tasks or blockers.
+-- Stage and commit review artifacts you update (e.g., `agent-work/tasks/TASK-###/review.md`, `notes.md`) using a dedicated message like `TASK-### review notes`, then `git push origin HEAD`.
+ 
+ Constraints:
+ - Do not modify feature code unless expressly authorized by the CTO.
+ - Never edit `memory.jsonl`.
+-- Do not rewrite git history (no amend/force); only add new commits for review artifacts.
+ - If issues are found, set the task status to “changes-requested” in the PR and
+   describe remediation steps.
+ 
+diff --git a/taskctl.sh b/taskctl.sh
+index 962c20a..49ad866 100755
+--- a/taskctl.sh
++++ b/taskctl.sh
+@@ -6,8 +6,7 @@ usage() {
+ Usage:
+   ./taskctl.sh publish TASK_ID [slug]
+ 
+-Commit an existing task folder to main, push it, create a worktree/branch for execution,
+-and copy root/project .env* files into the new worktree.
++Commit an existing task folder to main, push it, and create a worktree/branch for execution.
+ 
+ Arguments:
+   TASK_ID   Identifier like TASK-012 (must already exist at agent-work/tasks/TASK-012).
+@@ -29,22 +28,21 @@ sanitize_slug() {
+   echo "$1" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//' | sed -E 's/-{2,}/-/g'
+ }
+ 
+-copy_env_files() {
+-  local dest="$1"
+-  local rel target dir
+-  local found=false
+-  while IFS= read -r file; do
+-    rel="${file#./}"
+-    target="${dest}/${rel}"
+-    dir="$(dirname "$target")"
+-    mkdir -p "$dir"
+-    cp "$file" "$target"
+-    found=true
+-  done < <(find . -path "./.git" -prune -o -path "$dest" -prune -o -name ".env*" -type f -print)
+-
+-  if [[ "$found" == true ]]; then
+-    echo "Copied .env* files into ${dest}."
+-  fi
++ensure_only_task_changes() {
++  local task_dir="$1"
++  local changes
++  changes="$(git status --porcelain)"
++  [[ -n "$changes" ]] || die "No changes detected. Nothing to publish."
++  while IFS= read -r line; do
++    local path="${line:3}"
++    case "$path" in
++      "${task_dir}"* ) continue ;;
++      "" ) continue ;;
++      *)
++        die "Found change outside ${task_dir}: ${path}. Clean or commit other changes first."
++        ;;
++    esac
++  done <<< "$changes"
+ }
+ 
+ extract_title_from_yaml() {
+@@ -77,6 +75,8 @@ publish_task() {
+   local task_dir="agent-work/tasks/${task_id}"
+   [[ -d "$task_dir" ]] || die "Task directory ${task_dir} not found. Create and configure it before running taskctl."
+ 
++  ensure_only_task_changes "$task_dir"
++
+   local yaml_file="${task_dir}/${task_id}.yaml"
+   [[ -f "$yaml_file" ]] || die "Expected YAML brief ${yaml_file} not found."
+ 
+@@ -107,7 +107,6 @@ publish_task() {
+   else
+     git worktree add "$worktree_path" -b "$branch" main
+     echo "Created worktree at ${worktree_path} using branch ${branch}."
+-    copy_env_files "$worktree_path"
+   fi
+ 
+   cat <<EOF

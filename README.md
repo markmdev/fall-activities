@@ -26,3 +26,4 @@ perfect for when you want to look like you're everywhere at once this fall, with
 - lint and build through Turborepo: `pnpm lint` / `pnpm build`
 - target a single app with `pnpm dev:web`, `pnpm lint:web`, or `pnpm build:web`
 - enable Sentry monitoring by setting the DSN env vars described in `docs/environment.md` (optional for local dev)
+- copy `.env.example` to `.env.local` and follow `docs/environment.md` for provider keys and rotation steps
