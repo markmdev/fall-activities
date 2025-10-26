@@ -182,6 +182,60 @@ scene_snapshot: params.sceneSnapshot ? JSON.parse(JSON.stringify(params.sceneSna
 **Rationale**: This task is scoped to packages/core only; web app updates require separate task
 **Follow-up**: Create task to update web app activities endpoint or remove feature
 
+## Critical Bug Fix - Database Consistency (2025-10-25)
+
+### Issue Identified
+CTO identified critical error-handling bug during final review:
+- `generateSingle()` and `generateComposite()` create `generation_requests` row early in flow
+- If ANY step after that throws (asset insert, participant linking, upload failures)
+- Catch block only updates in-memory job state
+- Database record remains in 'queued' status with no failure reason
+- **Result**: Orphaned database records - downstream workers see jobs that never finish
+
+### Root Cause
+- Supabase client and generation request variable scoped inside try block
+- Catch block couldn't access these to update database state
+- Database state diverged from reality on failures
+
+### Solution Applied
+Fixed BOTH `generateSingle()` and `generateComposite()` methods:
+
+1. **Hoisted supabase client** to outer scope (accessible in catch)
+2. **Tracked generation request** with `let generationRequest: Tables<'generation_requests'> | null = null`
+3. **Added database update in catch block**:
+   ```typescript
+   // Update database record if it was created
+   if (generationRequest?.id) {
+     await updateGenerationRequestStatus(
+       supabase,
+       generationRequest.id,
+       'failed',
+       errorMessage
+     )
+   }
+   ```
+4. **Added Tables import**: `import type { Tables } from '@fall-activities/types'`
+
+### Files Modified
+- `/Users/mark/fall-activities-root/fall-activities/packages/core/src/providers/NanoBananaProvider.ts`
+  - Lines 1-2: Added Tables import
+  - Lines 55-56: Hoisted supabase client and generationRequest variable (generateSingle)
+  - Line 178: Changed `const generationRequest` to `generationRequest =`
+  - Lines 243-250: Added database update in catch block (generateSingle)
+  - Lines 268-269: Hoisted supabase client and generationRequest variable (generateComposite)
+  - Line 339: Changed `const generationRequest` to `generationRequest =`
+  - Lines 405-412: Added database update in catch block (generateComposite)
+
+### Validation After Fix
+- **pnpm --filter @fall-activities/core lint**: ✅ PASSED
+- **pnpm --filter @fall-activities/core build**: ✅ PASSED (TypeScript clean)
+
+### Impact
+- **Database consistency**: Failed generations now properly marked as 'failed' with error message
+- **No orphaned records**: All generation requests have definitive terminal state
+- **Better debugging**: Failure reasons captured in database for investigation
+- **Worker reliability**: Background workers won't get stuck on incomplete jobs
+
 ## Outcome
 
 ### Implementation Status
