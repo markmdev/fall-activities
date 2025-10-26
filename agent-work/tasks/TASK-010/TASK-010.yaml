@@ -19,19 +19,19 @@ summary: |
 requirements:
   - id: R1
     description: Complete Clerk session verification in auth middleware - validate JWT tokens, extract user claims, attach user context to request
-    status: todo
+    status: done
   - id: R2
     description: Implement Supabase RLS policies for profiles, source_photos, friendships, and generated_images tables
-    status: todo
+    status: done
   - id: R3
     description: Create a protected test endpoint (e.g., GET /v1/me) that requires authentication and returns current user profile
-    status: todo
+    status: done
   - id: R4
     description: Add integration tests covering auth success, failure (invalid token), and RLS enforcement
-    status: todo
+    status: done
   - id: R5
     description: Document authentication flow, environment variables, and RLS policy rationale in API README or docs/
-    status: todo
+    status: done
 
 deliverables:
   - apps/api/src/middleware/auth.ts - Complete Clerk JWT verification with error handling

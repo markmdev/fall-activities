@@ -33,14 +33,19 @@ This API provides server-side operations for:
 Create a `.env` file in the repository root (or use `.env.local`):
 
 ```bash
-# Clerk Authentication
+# Clerk Authentication (required)
 CLERK_SECRET_KEY=sk_test_...
+# Get from: Clerk Dashboard → API Keys → Secret key
 
-# Supabase Database
+# Supabase Database (required)
 SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_SERVICE_ROLE_KEY=eyJhbGc...
+# Get from: Supabase Dashboard → Project Settings → API → Project URL
 
-# Server Configuration
+SUPABASE_SERVICE_ROLE_KEY=eyJhbGc...
+# Get from: Supabase Dashboard → Project Settings → API → service_role key
+# WARNING: This key bypasses RLS. Never expose to client-side code.
+
+# Server Configuration (optional)
 PORT=3001
 NODE_ENV=development
 
@@ -48,7 +53,12 @@ NODE_ENV=development
 WEB_URL=https://fall-activities.com
 ```
 
-See `docs/environment.md` for complete environment variable documentation.
+**Required Variables:**
+- `CLERK_SECRET_KEY` - Verifies JWT tokens from Clerk authentication
+- `SUPABASE_URL` - Your Supabase project URL
+- `SUPABASE_SERVICE_ROLE_KEY` - Backend access key (bypasses RLS)
+
+See `docs/environment.md` and `.env.example` for complete documentation.
 
 ### Installation
 
@@ -132,7 +142,37 @@ All routes under `/api/v1` require authentication via Clerk JWT.
 Authorization: Bearer <clerk_session_token>
 ```
 
-Future endpoints:
+##### GET /api/v1/me
+
+Returns the authenticated user's profile from Supabase.
+
+**Example Request:**
+```bash
+curl -H "Authorization: Bearer <your_clerk_token>" \
+  http://localhost:3001/api/v1/me
+```
+
+**Success Response (200):**
+```json
+{
+  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "clerk_user_id": "user_2abc123",
+  "username": "johndoe",
+  "display_name": "John Doe",
+  "avatar_url": "https://img.clerk.com/...",
+  "bio": "Creating memories with friends!",
+  "created_at": "2024-01-01T00:00:00.000Z",
+  "updated_at": "2024-01-01T00:00:00.000Z"
+}
+```
+
+**Error Responses:**
+- `401` - Missing or invalid authentication token
+- `404` - Profile not found for authenticated user
+- `500` - Internal server error
+
+##### Future Endpoints
+
 - `GET /api/v1/friends` - List friends
 - `POST /api/v1/generations` - Create generation
 - `GET /api/v1/assets` - List assets
@@ -190,28 +230,101 @@ All errors return JSON with consistent structure:
 
 ### Authentication Flow
 
-1. Client obtains Clerk session token from frontend
-2. Client includes token in `Authorization: Bearer <token>` header
-3. API verifies JWT signature with Clerk's public key
-4. API extracts user context (userId, sessionId, orgId)
-5. User context available via `c.get('auth')` in route handlers
+The API uses Clerk for authentication with Supabase for data storage:
 
-### Database Access
+1. **Client Authentication**
+   - Client obtains Clerk session token from frontend (via ClerkProvider)
+   - Token is a signed JWT containing user claims (userId, sessionId, etc.)
 
-The API uses Supabase's service role key for backend operations:
+2. **Request Authentication**
+   - Client includes token in `Authorization: Bearer <token>` header
+   - API middleware (`clerkAuth()`) intercepts all `/api/v1/*` requests
 
-- Bypasses Row Level Security (RLS)
-- Full read/write access to all tables
-- Use with caution and validate all inputs
-- Import types from `@fall-activities/types` package
+3. **Token Verification**
+   - Middleware uses `@clerk/backend/jwt` to verify JWT signature
+   - Verification uses `CLERK_SECRET_KEY` from environment
+   - Invalid/expired tokens return 401 Unauthorized
+
+4. **User Context**
+   - Middleware extracts user claims from verified JWT
+   - Auth context attached to request: `c.set('auth', { userId, sessionId, orgId })`
+   - Route handlers access via `c.get('auth')`
+
+5. **Profile Lookup**
+   - Clerk `userId` is mapped to Supabase profile via `clerk_user_id` column
+   - Each profile has unique `clerk_user_id` index for fast lookups
+
+**Authentication Code Example:**
+```typescript
+import { clerkAuth } from "./middleware/auth.js"
+
+// Apply to specific routes
+app.use("/api/v1/*", clerkAuth())
+
+// Access in route handler
+app.get("/api/v1/me", async (c) => {
+  const auth = c.get("auth")
+  console.log(auth.userId) // Clerk user ID from JWT
+})
+```
+
+### Database Access & Row Level Security
+
+The API uses Supabase with Row Level Security (RLS) enabled on all user-facing tables.
+
+#### Service Role Access
+
+The API uses the service role key for backend operations:
 
 ```typescript
 import { createSupabaseClient } from "./lib/supabase.js"
 import type { Database } from "@fall-activities/types"
 
 const supabase = createSupabaseClient()
-const { data, error } = await supabase.from("friends").select("*")
+const { data, error } = await supabase.from("profiles").select("*")
 ```
+
+The service role client bypasses RLS by default, giving full read/write access. This is intentional for backend operations but requires careful input validation.
+
+#### RLS Policies
+
+RLS policies enforce data access controls at the database level. All policies use the `public.current_user_id()` function which reads from PostgreSQL's `current_setting('app.current_user_id')`.
+
+**Enabled Tables:**
+- `profiles` - User identity and metadata
+- `source_photos` - User selfie uploads
+- `friendships` - Friend relationships
+- `generated_images` - AI-generated images
+- `image_participants` - Multi-user image associations
+
+**Policy Rules:**
+
+1. **Profiles**
+   - Users can read their own profile (`id = current_user_id()`)
+   - Users can update their own profile fields (username, display_name, avatar_url, bio)
+
+2. **Source Photos**
+   - Users can manage (CRUD) only their own photos (`profile_id = current_user_id()`)
+
+3. **Friendships**
+   - Users can view friendships where they are requester or recipient
+   - Users can create friendship requests as requester
+   - Users can update/delete friendships they're involved in
+
+4. **Generated Images**
+   - Creators can manage their own images (`creator_id = current_user_id()`)
+   - Participants can view public images they're tagged in
+   - Private images only visible to creator
+
+5. **Image Participants**
+   - Creators can add/remove participants from their images
+   - Users can view participant lists for accessible images
+
+**Important Notes:**
+- The service role key bypasses RLS. API code must implement authorization logic when using this client.
+- For user-specific queries, the API can set the user context: `SELECT set_config('app.current_user_id', '<profile_id>', true)`
+- RLS policies provide defense-in-depth but are not the primary authorization mechanism when using service role
+- Future endpoints that proxy user queries directly should use RLS by setting the user context
 
 ## Testing Strategy
 
