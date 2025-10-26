@@ -1,6 +1,6 @@
 id: TASK-013
 title: Create packages/core with Model Provider Interface
-status: pending
+status: completed
 summary: |
   Create the packages/core package to house shared domain logic, model orchestration
   interfaces, and business rules that will be reused across API, web, and future React
@@ -23,25 +23,25 @@ summary: |
 requirements:
   - id: R1
     description: Create packages/core package structure with package.json, tsconfig.json, and basic exports
-    status: todo
+    status: done
   - id: R2
     description: Implement ImageGenerationProvider interface with methods - generateSingle, generateComposite, getStatus
-    status: todo
+    status: done
   - id: R3
     description: Create NanoBananaProvider adapter implementing ImageGenerationProvider for existing Gemini Nano Banana integration
-    status: todo
+    status: done
   - id: R4
     description: Add Supabase client wrapper utilities for common operations (getProfile, createGenerationRequest, etc.)
-    status: todo
+    status: done
   - id: R5
     description: Define background job contracts and types for queue worker integration
-    status: todo
+    status: done
   - id: R6
     description: Add unit tests for ImageGenerationProvider interface and utilities with Vitest
-    status: todo
+    status: done
   - id: R7
     description: Document package usage in packages/core/README.md with examples
-    status: todo
+    status: done
 
 deliverables:
   - packages/core/package.json - Package configuration with dependencies

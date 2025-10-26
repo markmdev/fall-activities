@@ -1,0 +1,2130 @@
+diff --git a/packages/core/README.md b/packages/core/README.md
+new file mode 100644
+index 0000000..04e5879
+--- /dev/null
++++ b/packages/core/README.md
+@@ -0,0 +1,248 @@
++# @fall-activities/core
++
++Core domain logic, model orchestration interfaces, and business rules for the Fall Activities platform. This package houses shared code reused across API, web, and future React Native applications.
++
++## Installation
++
++```bash
++pnpm install @fall-activities/core
++```
++
++## Features
++
++- **Image Generation Provider Interface**: Abstract interface for swappable model backends
++- **NanoBananaProvider**: Implementation using Google's Gemini Nano Banana (gemini-2.5-flash-image)
++- **Supabase Client Wrappers**: Typed client utilities for database operations
++- **Background Job Types**: Zod-validated contracts for queue worker integration
++- **Type Safety**: Full TypeScript support with runtime validation
++
++## Usage
++
++### Image Generation
++
++#### Using NanoBananaProvider
++
++```typescript
++import { NanoBananaProvider } from '@fall-activities/core'
++
++// Initialize provider
++const provider = new NanoBananaProvider(process.env.GOOGLE_GENAI_API_KEY)
++
++// Single-stage generation
++const job = await provider.generateSingle({
++  activityId: 'activity-uuid',
++  participantIds: ['user-1-uuid', 'user-2-uuid'],
++  creatorId: 'creator-uuid',
++  generationType: 'manual',
++})
++
++console.log('Job ID:', job.jobId)
++console.log('Status:', job.status)
++console.log('Image URL:', job.imageUrl)
++
++// Check job status
++const status = await provider.getStatus(job.jobId)
++console.log('Current status:', status.status)
++```
++
++#### Two-stage (Composite) Generation
++
++```typescript
++import { NanoBananaProvider } from '@fall-activities/core'
++
++const provider = new NanoBananaProvider()
++
++// Generate composite image from scene + avatars
++const job = await provider.generateComposite({
++  sceneImageBase64: '...base64-encoded-scene...',
++  participantAvatarBase64: ['...avatar1...', '...avatar2...'],
++  activityName: 'Pumpkin Carving',
++  participantCount: 2,
++  activityId: 'activity-uuid',
++  creatorId: 'creator-uuid',
++  participantIds: ['user-1-uuid', 'user-2-uuid'],
++})
++
++console.log('Composite job:', job)
++```
++
++### Custom Provider Implementation
++
++```typescript
++import type { ImageGenerationProvider } from '@fall-activities/core'
++
++class FluxProvider implements ImageGenerationProvider {
++  readonly name = 'flux'
++
++  async generateSingle(params) {
++    // Your implementation
++  }
++
++  async generateComposite(params) {
++    // Your implementation
++  }
++
++  async getStatus(jobId) {
++    // Your implementation
++  }
++}
++```
++
++### Supabase Client Utilities
++
++```typescript
++import {
++  createServiceClient,
++  createAnonClient,
++  getProfile,
++  getProfiles,
++  getActivity,
++  getPrimarySourcePhoto,
++  createGenerationRequest,
++  updateGeneratedImage,
++  linkImageParticipants,
++} from '@fall-activities/core/supabase'
++
++// Create service client (bypasses RLS, backend only)
++const serviceClient = createServiceClient()
++
++// Create anon client (respects RLS, client-side)
++const anonClient = createAnonClient()
++
++// Fetch user profile
++const profile = await getProfile(serviceClient, 'user-uuid')
++
++// Fetch multiple profiles
++const profiles = await getProfiles(serviceClient, ['uuid-1', 'uuid-2'])
++
++// Fetch activity
++const activity = await getActivity(serviceClient, 'activity-uuid')
++
++// Get primary source photo
++const photoUrl = await getPrimarySourcePhoto(serviceClient, 'user-uuid')
++
++// Create generation request
++const generatedImage = await createGenerationRequest(serviceClient, {
++  creatorId: 'creator-uuid',
++  activityId: 'activity-uuid',
++  status: 'pending',
++  jobId: 'job-123',
++})
++
++// Update generated image
++await updateGeneratedImage(serviceClient, 'image-uuid', {
++  imageUrl: 'https://...',
++  prompt: 'Generated prompt',
++})
++
++// Link participants to image
++await linkImageParticipants(serviceClient, 'image-uuid', ['user-1', 'user-2'])
++```
++
++### Background Job Types
++
++```typescript
++import {
++  JobStatus,
++  SingleGenerationParamsSchema,
++  CompositeGenerationParamsSchema,
++  JobPayloadSchema,
++  QueueJobSchema,
++} from '@fall-activities/core/jobs'
++
++// Validate job payload
++const payload = JobPayloadSchema.parse({
++  type: 'single',
++  params: {
++    activityId: 'activity-uuid',
++    participantIds: ['user-uuid'],
++    creatorId: 'creator-uuid',
++    generationType: 'manual',
++  },
++})
++
++// Validate queue job
++const queueJob = QueueJobSchema.parse({
++  id: 'queue-job-123',
++  payload,
++  status: JobStatus.PENDING,
++  attempts: 0,
++  maxAttempts: 3,
++  createdAt: new Date().toISOString(),
++  updatedAt: new Date().toISOString(),
++})
++```
++
++## Package Exports
++
++### Main Export
++
++```typescript
++import { NanoBananaProvider, createServiceClient, JobStatus } from '@fall-activities/core'
++```
++
++### Subpath Exports
++
++```typescript
++// Provider interfaces and implementations
++import { ImageGenerationProvider, NanoBananaProvider } from '@fall-activities/core/providers'
++
++// Supabase utilities
++import { createServiceClient, getProfile } from '@fall-activities/core/supabase'
++
++// Job types and schemas
++import { JobStatus, JobPayloadSchema } from '@fall-activities/core/jobs'
++```
++
++## Environment Variables
++
++```bash
++# Supabase
++SUPABASE_URL=https://your-project.supabase.co
++SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
++SUPABASE_ANON_KEY=your-anon-key
++
++# Google GenAI (for NanoBananaProvider)
++GOOGLE_GENAI_API_KEY=your-google-genai-api-key
++```
++
++## Development
++
++```bash
++# Install dependencies
++pnpm install
++
++# Run tests
++pnpm test
++
++# Run tests in watch mode
++pnpm test:watch
++
++# Run tests with coverage
++pnpm test:coverage
++
++# Type checking
++pnpm typecheck
++
++# Lint
++pnpm lint
++```
++
++## Architecture
++
++This package enables:
++
++- **Provider Abstraction**: Swap model backends without changing application code
++- **Feature Flags**: A/B test different providers with weighted routing
++- **Fallback Strategies**: Gracefully handle provider failures
++- **Shared Logic**: Reuse domain logic across web, API, and mobile apps
++- **Type Safety**: Runtime validation with Zod + compile-time types with TypeScript
++
++## Related Packages
++
++- `@fall-activities/types` - Database types and schemas
++- `@fall-activities/config` - Shared configuration and environment parsing
++
++## License
++
++Private - Fall Activities Platform
+diff --git a/packages/core/package.json b/packages/core/package.json
+new file mode 100644
+index 0000000..6b489ab
+--- /dev/null
++++ b/packages/core/package.json
+@@ -0,0 +1,45 @@
++{
++  "name": "@fall-activities/core",
++  "version": "0.0.0",
++  "private": true,
++  "type": "module",
++  "main": "./src/index.ts",
++  "types": "./src/index.ts",
++  "exports": {
++    ".": {
++      "import": "./src/index.ts",
++      "require": "./src/index.ts"
++    },
++    "./providers": {
++      "import": "./src/providers/index.ts",
++      "require": "./src/providers/index.ts"
++    },
++    "./supabase": {
++      "import": "./src/supabase/index.ts",
++      "require": "./src/supabase/index.ts"
++    },
++    "./jobs": {
++      "import": "./src/jobs/index.ts",
++      "require": "./src/jobs/index.ts"
++    }
++  },
++  "scripts": {
++    "lint": "eslint .",
++    "test": "vitest run",
++    "test:watch": "vitest",
++    "test:coverage": "vitest run --coverage",
++    "build": "tsc --noEmit",
++    "typecheck": "tsc --noEmit"
++  },
++  "dependencies": {
++    "@fall-activities/types": "workspace:*",
++    "@google/genai": "^1.27.0",
++    "@supabase/supabase-js": "^2.48.1",
++    "zod": "^3.24.1"
++  },
++  "devDependencies": {
++    "@types/node": "^22.10.2",
++    "typescript": "^5.7.2",
++    "vitest": "^2.1.8"
++  }
++}
+diff --git a/packages/core/src/index.ts b/packages/core/src/index.ts
+new file mode 100644
+index 0000000..c4a1b24
+--- /dev/null
++++ b/packages/core/src/index.ts
+@@ -0,0 +1,4 @@
++// Core domain logic and interfaces for Fall Activities platform
++export * from './providers'
++export * from './supabase'
++export * from './jobs'
+diff --git a/packages/core/src/jobs/index.ts b/packages/core/src/jobs/index.ts
+new file mode 100644
+index 0000000..c9f6f04
+--- /dev/null
++++ b/packages/core/src/jobs/index.ts
+@@ -0,0 +1 @@
++export * from './types'
+diff --git a/packages/core/src/jobs/types.ts b/packages/core/src/jobs/types.ts
+new file mode 100644
+index 0000000..4c567b6
+--- /dev/null
++++ b/packages/core/src/jobs/types.ts
+@@ -0,0 +1,114 @@
++import { z } from 'zod'
++
++/**
++ * Job status enumeration
++ */
++export const JobStatus = {
++  PENDING: 'pending',
++  PROCESSING: 'processing',
++  COMPLETED: 'completed',
++  FAILED: 'failed',
++} as const
++
++export type JobStatusType = typeof JobStatus[keyof typeof JobStatus]
++
++/**
++ * Zod schema for job status
++ */
++export const JobStatusSchema = z.enum([
++  JobStatus.PENDING,
++  JobStatus.PROCESSING,
++  JobStatus.COMPLETED,
++  JobStatus.FAILED,
++])
++
++/**
++ * Single image generation parameters
++ */
++export const SingleGenerationParamsSchema = z.object({
++  activityId: z.string().uuid(),
++  participantIds: z.array(z.string().uuid()).min(1),
++  creatorId: z.string().uuid(),
++  generationType: z.enum(['manual', 'suggested']),
++})
++
++export type SingleGenerationParams = z.infer<typeof SingleGenerationParamsSchema>
++
++/**
++ * Composite (two-stage) image generation parameters
++ */
++export const CompositeGenerationParamsSchema = z.object({
++  sceneImageBase64: z.string(),
++  participantAvatarBase64: z.array(z.string()).min(1),
++  activityName: z.string(),
++  participantCount: z.number().int().positive(),
++  activityId: z.string().uuid(),
++  creatorId: z.string().uuid(),
++  participantIds: z.array(z.string().uuid()).min(1),
++})
++
++export type CompositeGenerationParams = z.infer<typeof CompositeGenerationParamsSchema>
++
++/**
++ * Generation job result
++ */
++export const GenerationJobSchema = z.object({
++  jobId: z.string(),
++  status: JobStatusSchema,
++  imageUrl: z.string().url().optional(),
++  error: z.string().optional(),
++  metadata: z.object({
++    prompt: z.string().optional(),
++    modelId: z.string().optional(),
++    generatedAt: z.string().datetime().optional(),
++  }).optional(),
++})
++
++export type GenerationJob = z.infer<typeof GenerationJobSchema>
++
++/**
++ * Generation status response
++ */
++export const GenerationStatusSchema = z.object({
++  jobId: z.string(),
++  status: JobStatusSchema,
++  progress: z.number().min(0).max(100).optional(),
++  imageUrl: z.string().url().optional(),
++  error: z.string().optional(),
++  createdAt: z.string().datetime(),
++  updatedAt: z.string().datetime(),
++})
++
++export type GenerationStatus = z.infer<typeof GenerationStatusSchema>
++
++/**
++ * Job payload for queue worker
++ */
++export const JobPayloadSchema = z.discriminatedUnion('type', [
++  z.object({
++    type: z.literal('single'),
++    params: SingleGenerationParamsSchema,
++  }),
++  z.object({
++    type: z.literal('composite'),
++    params: CompositeGenerationParamsSchema,
++  }),
++])
++
++export type JobPayload = z.infer<typeof JobPayloadSchema>
++
++/**
++ * Queue job wrapper
++ */
++export const QueueJobSchema = z.object({
++  id: z.string(),
++  payload: JobPayloadSchema,
++  status: JobStatusSchema,
++  attempts: z.number().int().min(0),
++  maxAttempts: z.number().int().positive(),
++  createdAt: z.string().datetime(),
++  updatedAt: z.string().datetime(),
++  processedAt: z.string().datetime().optional(),
++})
++
++export type QueueJob = z.infer<typeof QueueJobSchema>
+diff --git a/packages/core/src/providers/ImageGenerationProvider.ts b/packages/core/src/providers/ImageGenerationProvider.ts
+new file mode 100644
+index 0000000..5fe8770
+--- /dev/null
++++ b/packages/core/src/providers/ImageGenerationProvider.ts
+@@ -0,0 +1,57 @@
++import type {
++  SingleGenerationParams,
++  CompositeGenerationParams,
++  GenerationJob,
++  GenerationStatus,
++} from '../jobs/types'
++
++/**
++ * ImageGenerationProvider interface
++ *
++ * Abstract interface for image generation providers. Implementations can use
++ * different model backends (Gemini Nano Banana, Flux, DALL-E, etc.) while
++ * maintaining a consistent API for the application layer.
++ *
++ * This enables:
++ * - Provider abstraction and swapping
++ * - Feature flags for A/B testing different models
++ * - Weighted routing across multiple providers
++ * - Fallback strategies when primary provider fails
++ */
++export interface ImageGenerationProvider {
++  /**
++   * Provider identifier (e.g., 'nano-banana', 'flux', 'dalle-3')
++   */
++  readonly name: string
++
++  /**
++   * Generate a single image with participants doing an activity
++   *
++   * This is the legacy single-stage workflow where the provider
++   * composites user photos directly into a generated scene.
++   *
++   * @param params - Generation parameters
++   * @returns Promise resolving to generation job status
++   */
++  generateSingle(params: SingleGenerationParams): Promise<GenerationJob>
++
++  /**
++   * Generate composite image from pre-generated scene and user avatars
++   *
++   * This is the two-stage workflow:
++   * 1. Scene generation (handled separately, e.g., via Imagen)
++   * 2. User compositing (handled by this method)
++   *
++   * @param params - Composite generation parameters including scene and avatars
++   * @returns Promise resolving to generation job status
++   */
++  generateComposite(params: CompositeGenerationParams): Promise<GenerationJob>
++
++  /**
++   * Get the current status of a generation job
++   *
++   * @param jobId - Job identifier
++   * @returns Promise resolving to current job status
++   */
++  getStatus(jobId: string): Promise<GenerationStatus>
++}
+diff --git a/packages/core/src/providers/NanoBananaProvider.ts b/packages/core/src/providers/NanoBananaProvider.ts
+new file mode 100644
+index 0000000..8b46c17
+--- /dev/null
++++ b/packages/core/src/providers/NanoBananaProvider.ts
+@@ -0,0 +1,400 @@
++import { GoogleGenAI } from '@google/genai'
++import type { ImageGenerationProvider } from './ImageGenerationProvider'
++import type {
++  SingleGenerationParams,
++  CompositeGenerationParams,
++  GenerationJob,
++  GenerationStatus,
++  JobStatusType,
++} from '../jobs/types'
++import { JobStatus } from '../jobs/types'
++import {
++  createServiceClient,
++  getActivity,
++  getProfiles,
++  getPrimarySourcePhoto,
++  createGenerationRequest,
++  updateGeneratedImage,
++  linkImageParticipants,
++  urlToBase64,
++  uploadGeneratedImage,
++} from '../supabase'
++
++/**
++ * NanoBananaProvider implements ImageGenerationProvider using Google's Gemini
++ * Nano Banana (gemini-2.5-flash-image) model for image generation.
++ *
++ * This provider supports both:
++ * - Single-stage generation: Direct compositing of user photos into generated scenes
++ * - Two-stage generation: Compositing users into pre-generated scene images
++ */
++export class NanoBananaProvider implements ImageGenerationProvider {
++  readonly name = 'nano-banana'
++
++  private client: GoogleGenAI
++  private jobStore: Map<string, GenerationStatus> = new Map()
++
++  constructor(apiKey?: string) {
++    const key = apiKey || process.env.GOOGLE_GENAI_API_KEY
++
++    if (!key) {
++      throw new Error(
++        'Missing Google GenAI API key. Set GOOGLE_GENAI_API_KEY environment variable.'
++      )
++    }
++
++    this.client = new GoogleGenAI({ apiKey: key })
++  }
++
++  /**
++   * Generate a single image with participants doing an activity
++   */
++  async generateSingle(params: SingleGenerationParams): Promise<GenerationJob> {
++    const jobId = this.generateJobId()
++    const startTime = Date.now()
++
++    console.log(`[${this.name}] Starting single-stage generation:`, {
++      jobId,
++      activityId: params.activityId,
++      participantCount: params.participantIds.length,
++    })
++
++    // Initialize job status
++    this.updateJobStatus(jobId, JobStatus.PROCESSING)
++
++    try {
++      const supabase = createServiceClient()
++
++      // Fetch activity details
++      const activity = await getActivity(supabase, params.activityId)
++      if (!activity) {
++        throw new Error(`Activity not found: ${params.activityId}`)
++      }
++
++      // Fetch participant profiles
++      const participants = await getProfiles(supabase, params.participantIds)
++      if (participants.length === 0) {
++        throw new Error('No participants found')
++      }
++
++      // Fetch creator's primary source photo (fresh webcam selfie)
++      const creatorSourcePhoto = await getPrimarySourcePhoto(
++        supabase,
++        params.creatorId
++      )
++      if (!creatorSourcePhoto) {
++        throw new Error(
++          'No source photo found. Please capture a photo using your camera.'
++        )
++      }
++
++      // Build photo URLs: creator uses fresh selfie, friends use avatars
++      const chosenSourceUrls: string[] = []
++      for (const p of participants) {
++        if (p.id === params.creatorId) {
++          chosenSourceUrls.push(creatorSourcePhoto)
++        } else if (p.avatar_url) {
++          chosenSourceUrls.push(p.avatar_url)
++        }
++      }
++
++      if (chosenSourceUrls.length === 0) {
++        throw new Error('No photos available for generation')
++      }
++
++      // Convert URLs to base64
++      const base64Photos = await Promise.all(
++        chosenSourceUrls.map((url) => urlToBase64(url))
++      )
++
++      // Build prompt
++      const participantNames = participants.map((p) => p.display_name).join(', ')
++      const peopleCount = participants.length
++      const peopleWord = peopleCount === 1 ? 'person' : `${peopleCount} friends`
++
++      const prompt = `Create a photorealistic image of ${peopleWord} ${activity.prompt_template}. ${
++        peopleCount > 1 ? 'Ensure all faces are clearly visible and recognizable. ' : ''
++      }The scene should have a cozy fall atmosphere with warm lighting. Make it look natural and authentic. Square composition (1:1 aspect ratio).`
++
++      // Prepare content parts for Gemini
++      const contentParts = [
++        ...base64Photos.map((base64) => ({
++          inlineData: {
++            mimeType: 'image/png' as const,
++            data: base64,
++          },
++        })),
++        { text: prompt },
++      ]
++
++      // Generate image with Gemini
++      const response = await this.client.models.generateContent({
++        model: 'gemini-2.5-flash-image',
++        contents: contentParts,
++        config: {
++          imageConfig: {
++            aspectRatio: '4:3',
++          },
++        },
++      })
++
++      // Extract generated image
++      let generatedImageBase64: string | null = null
++
++      if (
++        response.candidates?.[0]?.content?.parts
++      ) {
++        for (const part of response.candidates[0].content.parts) {
++          if (part.inlineData?.data) {
++            generatedImageBase64 = part.inlineData.data
++            break
++          }
++        }
++      }
++
++      if (!generatedImageBase64) {
++        throw new Error('No image generated by Gemini API')
++      }
++
++      // Upload to storage
++      const fileName = `${activity.name.toLowerCase().replace(/\s+/g, '-')}-${participantNames
++        .toLowerCase()
++        .replace(/\s+/g, '-')}`
++      const imageUrl = await uploadGeneratedImage(
++        supabase,
++        generatedImageBase64,
++        fileName
++      )
++
++      // Create database record
++      const generatedImage = await createGenerationRequest(supabase, {
++        creatorId: params.creatorId,
++        activityId: params.activityId,
++        status: 'completed',
++        jobId,
++      })
++
++      if (!generatedImage) {
++        throw new Error('Failed to create generation request record')
++      }
++
++      // Update with image URL and prompt
++      await updateGeneratedImage(supabase, generatedImage.id, {
++        imageUrl,
++        prompt,
++      })
++
++      // Link participants
++      await linkImageParticipants(supabase, generatedImage.id, params.participantIds)
++
++      const elapsedTime = ((Date.now() - startTime) / 1000).toFixed(2)
++      console.log(`[${this.name}] Single-stage generation completed in ${elapsedTime}s`)
++
++      this.updateJobStatus(jobId, JobStatus.COMPLETED, imageUrl)
++
++      return {
++        jobId,
++        status: JobStatus.COMPLETED,
++        imageUrl,
++        metadata: {
++          prompt,
++          modelId: 'gemini-2.5-flash-image',
++          generatedAt: new Date().toISOString(),
++        },
++      }
++    } catch (error) {
++      const errorMessage =
++        error instanceof Error ? error.message : String(error)
++
++      console.error(`[${this.name}] Single-stage generation failed:`, errorMessage)
++
++      this.updateJobStatus(jobId, JobStatus.FAILED, undefined, errorMessage)
++
++      return {
++        jobId,
++        status: JobStatus.FAILED,
++        error: errorMessage,
++      }
++    }
++  }
++
++  /**
++   * Generate composite image from pre-generated scene and user avatars
++   */
++  async generateComposite(
++    params: CompositeGenerationParams
++  ): Promise<GenerationJob> {
++    const jobId = this.generateJobId()
++    const startTime = Date.now()
++
++    console.log(`[${this.name}] Starting composite generation:`, {
++      jobId,
++      activityName: params.activityName,
++      participantCount: params.participantCount,
++    })
++
++    this.updateJobStatus(jobId, JobStatus.PROCESSING)
++
++    try {
++      const supabase = createServiceClient()
++
++      // Load multi-user insertion prompt (TODO: make this configurable)
++      const multiUserPrompt = `Composite these people into the scene naturally. Preserve their facial features and ensure they look like they're actually in the environment. The lighting should match the scene. Make it photorealistic.`
++
++      // Prepare content parts: scene + avatars + prompt
++      const contentParts = [
++        {
++          inlineData: {
++            mimeType: 'image/png' as const,
++            data: params.sceneImageBase64,
++          },
++        },
++        ...params.participantAvatarBase64.map((base64) => ({
++          inlineData: {
++            mimeType: 'image/png' as const,
++            data: base64,
++          },
++        })),
++        { text: multiUserPrompt },
++      ]
++
++      // Generate composite with Gemini
++      const response = await this.client.models.generateContent({
++        model: 'gemini-2.5-flash-image',
++        contents: contentParts,
++        config: {
++          imageConfig: {
++            aspectRatio: '4:3',
++          },
++        },
++      })
++
++      // Extract generated image
++      let generatedImageBase64: string | null = null
++
++      if (
++        response.candidates?.[0]?.content?.parts
++      ) {
++        for (const part of response.candidates[0].content.parts) {
++          if (part.inlineData?.data) {
++            generatedImageBase64 = part.inlineData.data
++            break
++          }
++        }
++      }
++
++      if (!generatedImageBase64) {
++        throw new Error('No image generated by Nano Banana (Gemini) API')
++      }
++
++      // Upload to storage
++      const fileName = `composite-${params.activityName.toLowerCase().replace(/\s+/g, '-')}`
++      const imageUrl = await uploadGeneratedImage(
++        supabase,
++        generatedImageBase64,
++        fileName
++      )
++
++      // Create database record
++      const generatedImage = await createGenerationRequest(supabase, {
++        creatorId: params.creatorId,
++        activityId: params.activityId,
++        status: 'completed',
++        jobId,
++      })
++
++      if (!generatedImage) {
++        throw new Error('Failed to create generation request record')
++      }
++
++      // Update with image URL and prompt
++      await updateGeneratedImage(supabase, generatedImage.id, {
++        imageUrl,
++        prompt: multiUserPrompt,
++      })
++
++      // Link participants
++      await linkImageParticipants(supabase, generatedImage.id, params.participantIds)
++
++      const elapsedTime = ((Date.now() - startTime) / 1000).toFixed(2)
++      console.log(`[${this.name}] Composite generation completed in ${elapsedTime}s`)
++
++      this.updateJobStatus(jobId, JobStatus.COMPLETED, imageUrl)
++
++      return {
++        jobId,
++        status: JobStatus.COMPLETED,
++        imageUrl,
++        metadata: {
++          prompt: multiUserPrompt,
++          modelId: 'gemini-2.5-flash-image',
++          generatedAt: new Date().toISOString(),
++        },
++      }
++    } catch (error) {
++      const errorMessage =
++        error instanceof Error ? error.message : String(error)
++
++      console.error(`[${this.name}] Composite generation failed:`, errorMessage)
++
++      this.updateJobStatus(jobId, JobStatus.FAILED, undefined, errorMessage)
++
++      return {
++        jobId,
++        status: JobStatus.FAILED,
++        error: errorMessage,
++      }
++    }
++  }
++
++  /**
++   * Get the current status of a generation job
++   */
++  async getStatus(jobId: string): Promise<GenerationStatus> {
++    const status = this.jobStore.get(jobId)
++
++    if (!status) {
++      // Return not found status
++      return {
++        jobId,
++        status: JobStatus.FAILED,
++        error: 'Job not found',
++        createdAt: new Date().toISOString(),
++        updatedAt: new Date().toISOString(),
++      }
++    }
++
++    return status
++  }
++
++  /**
++   * Generate unique job ID
++   */
++  private generateJobId(): string {
++    return `job_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
++  }
++
++  /**
++   * Update job status in memory store
++   */
++  private updateJobStatus(
++    jobId: string,
++    status: JobStatusType,
++    imageUrl?: string,
++    error?: string
++  ): void {
++    const now = new Date().toISOString()
++    const existing = this.jobStore.get(jobId)
++
++    const statusRecord: GenerationStatus = {
++      jobId,
++      status,
++      imageUrl,
++      error,
++      createdAt: existing?.createdAt || now,
++      updatedAt: now,
++    }
++
++    this.jobStore.set(jobId, statusRecord)
++  }
++}
+diff --git a/packages/core/src/providers/index.ts b/packages/core/src/providers/index.ts
+new file mode 100644
+index 0000000..5f71d90
+--- /dev/null
++++ b/packages/core/src/providers/index.ts
+@@ -0,0 +1,2 @@
++export * from './ImageGenerationProvider'
++export * from './NanoBananaProvider'
+diff --git a/packages/core/src/supabase/client.ts b/packages/core/src/supabase/client.ts
+new file mode 100644
+index 0000000..5c62c12
+--- /dev/null
++++ b/packages/core/src/supabase/client.ts
+@@ -0,0 +1,61 @@
++import { createClient, SupabaseClient } from '@supabase/supabase-js'
++import type { Database } from '@fall-activities/types'
++
++/**
++ * Supabase client type with database schema
++ */
++export type TypedSupabaseClient = SupabaseClient<Database>
++
++/**
++ * Creates a Supabase client with service role key for backend operations.
++ * This client bypasses Row Level Security (RLS) and should only be used
++ * in trusted backend code (API server, background workers, etc.).
++ *
++ * @param url - Supabase project URL (defaults to SUPABASE_URL env var)
++ * @param serviceRoleKey - Service role key (defaults to SUPABASE_SERVICE_ROLE_KEY env var)
++ * @returns Typed Supabase client
++ */
++export function createServiceClient(
++  url?: string,
++  serviceRoleKey?: string
++): TypedSupabaseClient {
++  const supabaseUrl = url || process.env.SUPABASE_URL
++  const supabaseKey = serviceRoleKey || process.env.SUPABASE_SERVICE_ROLE_KEY
++
++  if (!supabaseUrl || !supabaseKey) {
++    throw new Error(
++      'Missing required environment variables: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY'
++    )
++  }
++
++  return createClient<Database>(supabaseUrl, supabaseKey, {
++    auth: {
++      autoRefreshToken: false,
++      persistSession: false,
++    },
++  })
++}
++
++/**
++ * Creates a Supabase client with anon key for client-side operations.
++ * This client respects Row Level Security (RLS) policies.
++ *
++ * @param url - Supabase project URL (defaults to SUPABASE_URL env var)
++ * @param anonKey - Anonymous/public key (defaults to SUPABASE_ANON_KEY env var)
++ * @returns Typed Supabase client
++ */
++export function createAnonClient(
++  url?: string,
++  anonKey?: string
++): TypedSupabaseClient {
++  const supabaseUrl = url || process.env.SUPABASE_URL
++  const supabaseAnonKey = anonKey || process.env.SUPABASE_ANON_KEY
++
++  if (!supabaseUrl || !supabaseAnonKey) {
++    throw new Error(
++      'Missing required environment variables: SUPABASE_URL and SUPABASE_ANON_KEY'
++    )
++  }
++
++  return createClient<Database>(supabaseUrl, supabaseAnonKey)
++}
+diff --git a/packages/core/src/supabase/index.ts b/packages/core/src/supabase/index.ts
+new file mode 100644
+index 0000000..5276769
+--- /dev/null
++++ b/packages/core/src/supabase/index.ts
+@@ -0,0 +1,2 @@
++export * from './client'
++export * from './utils'
+diff --git a/packages/core/src/supabase/utils.ts b/packages/core/src/supabase/utils.ts
+new file mode 100644
+index 0000000..457c44d
+--- /dev/null
++++ b/packages/core/src/supabase/utils.ts
+@@ -0,0 +1,272 @@
++import type { TypedSupabaseClient } from './client'
++import type { Tables } from '@fall-activities/types'
++
++/**
++ * Get user profile by ID
++ *
++ * @param client - Supabase client
++ * @param userId - User ID
++ * @returns User profile or null if not found
++ */
++export async function getProfile(
++  client: TypedSupabaseClient,
++  userId: string
++): Promise<Tables<'profiles'> | null> {
++  const { data, error } = await client
++    .from('profiles')
++    .select('*')
++    .eq('id', userId)
++    .single()
++
++  if (error) {
++    console.error('[Supabase] Failed to fetch profile:', error)
++    return null
++  }
++
++  return data
++}
++
++/**
++ * Get multiple profiles by IDs
++ *
++ * @param client - Supabase client
++ * @param userIds - Array of user IDs
++ * @returns Array of user profiles
++ */
++export async function getProfiles(
++  client: TypedSupabaseClient,
++  userIds: string[]
++): Promise<Tables<'profiles'>[]> {
++  if (userIds.length === 0) {
++    return []
++  }
++
++  const { data, error } = await client
++    .from('profiles')
++    .select('*')
++    .in('id', userIds)
++
++  if (error) {
++    console.error('[Supabase] Failed to fetch profiles:', error)
++    return []
++  }
++
++  return data || []
++}
++
++/**
++ * Get activity by ID
++ *
++ * @param client - Supabase client
++ * @param activityId - Activity ID
++ * @returns Activity or null if not found
++ */
++export async function getActivity(
++  client: TypedSupabaseClient,
++  activityId: string
++): Promise<Tables<'activities'> | null> {
++  const { data, error } = await client
++    .from('activities')
++    .select('*')
++    .eq('id', activityId)
++    .single()
++
++  if (error) {
++    console.error('[Supabase] Failed to fetch activity:', error)
++    return null
++  }
++
++  return data
++}
++
++/**
++ * Get primary source photo for a user
++ *
++ * @param client - Supabase client
++ * @param userId - User ID
++ * @returns Source photo URL or null if not found
++ */
++export async function getPrimarySourcePhoto(
++  client: TypedSupabaseClient,
++  userId: string
++): Promise<string | null> {
++  const { data, error } = await client
++    .from('source_photos')
++    .select('url')
++    .eq('profile_id', userId)
++    .eq('is_primary', true)
++    .single()
++
++  if (error) {
++    console.error('[Supabase] Failed to fetch primary source photo:', error)
++    return null
++  }
++
++  return data?.url || null
++}
++
++/**
++ * Create a generation request record
++ *
++ * @param client - Supabase client
++ * @param params - Generation request parameters
++ * @returns Created generation request or null on error
++ */
++export async function createGenerationRequest(
++  client: TypedSupabaseClient,
++  params: {
++    creatorId: string
++    activityId: string
++    status: 'pending' | 'processing' | 'completed' | 'failed'
++    jobId?: string
++  }
++): Promise<Tables<'generated_images'> | null> {
++  const { data, error } = await client
++    .from('generated_images')
++    .insert({
++      creator_id: params.creatorId,
++      activity_id: params.activityId,
++      image_url: '', // Will be updated when generation completes
++      prompt: '', // Will be updated when generation completes
++      generation_type: 'manual',
++      is_public: true,
++    })
++    .select()
++    .single()
++
++  if (error) {
++    console.error('[Supabase] Failed to create generation request:', error)
++    return null
++  }
++
++  return data
++}
++
++/**
++ * Update generated image record with result
++ *
++ * @param client - Supabase client
++ * @param imageId - Generated image ID
++ * @param updates - Fields to update
++ * @returns Updated image record or null on error
++ */
++export async function updateGeneratedImage(
++  client: TypedSupabaseClient,
++  imageId: string,
++  updates: {
++    imageUrl?: string
++    prompt?: string
++    status?: string
++  }
++): Promise<Tables<'generated_images'> | null> {
++  const updateData: Partial<Tables<'generated_images'>> = {}
++
++  if (updates.imageUrl) updateData.image_url = updates.imageUrl
++  if (updates.prompt) updateData.prompt = updates.prompt
++
++  const { data, error } = await client
++    .from('generated_images')
++    .update(updateData)
++    .eq('id', imageId)
++    .select()
++    .single()
++
++  if (error) {
++    console.error('[Supabase] Failed to update generated image:', error)
++    return null
++  }
++
++  return data
++}
++
++/**
++ * Link participants to a generated image
++ *
++ * @param client - Supabase client
++ * @param imageId - Generated image ID
++ * @param participantIds - Array of participant user IDs
++ * @returns Success boolean
++ */
++export async function linkImageParticipants(
++  client: TypedSupabaseClient,
++  imageId: string,
++  participantIds: string[]
++): Promise<boolean> {
++  if (participantIds.length === 0) {
++    return true
++  }
++
++  const participantRecords = participantIds.map((profileId) => ({
++    image_id: imageId,
++    profile_id: profileId,
++  }))
++
++  const { error } = await client
++    .from('image_participants')
++    .insert(participantRecords)
++
++  if (error) {
++    console.error('[Supabase] Failed to link image participants:', error)
++    return false
++  }
++
++  return true
++}
++
++/**
++ * Convert image URL to base64 string
++ *
++ * @param url - Image URL
++ * @returns Base64 encoded image
++ */
++export async function urlToBase64(url: string): Promise<string> {
++  const response = await fetch(url)
++  if (!response.ok) {
++    throw new Error(`Failed to fetch image from URL: ${url}`)
++  }
++
++  const arrayBuffer = await response.arrayBuffer()
++  const buffer = Buffer.from(arrayBuffer)
++  return buffer.toString('base64')
++}
++
++/**
++ * Upload generated image to Supabase Storage
++ *
++ * @param client - Supabase client
++ * @param imageBase64 - Base64 encoded image
++ * @param fileName - File name (without extension)
++ * @returns Public URL of uploaded image
++ */
++export async function uploadGeneratedImage(
++  client: TypedSupabaseClient,
++  imageBase64: string,
++  fileName: string
++): Promise<string> {
++  // Convert base64 to buffer
++  const buffer = Buffer.from(imageBase64, 'base64')
++
++  // Generate unique filename with timestamp
++  const timestamp = Date.now()
++  const uniqueFileName = `${fileName}-${timestamp}.png`
++  const filePath = `generated/${uniqueFileName}`
++
++  // Upload to Supabase Storage
++  const { data, error } = await client.storage
++    .from('images')
++    .upload(filePath, buffer, {
++      contentType: 'image/png',
++      upsert: false,
++    })
++
++  if (error) {
++    throw new Error(`Failed to upload image to storage: ${error.message}`)
++  }
++
++  // Get public URL
++  const { data: publicUrlData } = client.storage
++    .from('images')
++    .getPublicUrl(data.path)
++
++  return publicUrlData.publicUrl
++}
+diff --git a/packages/core/tests/jobs.test.ts b/packages/core/tests/jobs.test.ts
+new file mode 100644
+index 0000000..f6073fd
+--- /dev/null
++++ b/packages/core/tests/jobs.test.ts
+@@ -0,0 +1,288 @@
++import { describe, it, expect } from 'vitest'
++import {
++  JobStatus,
++  JobStatusSchema,
++  SingleGenerationParamsSchema,
++  CompositeGenerationParamsSchema,
++  GenerationJobSchema,
++  GenerationStatusSchema,
++  JobPayloadSchema,
++  QueueJobSchema,
++} from '../src/jobs/types'
++
++describe('Job Types', () => {
++  describe('JobStatusSchema', () => {
++    it('should validate valid job statuses', () => {
++      expect(() => JobStatusSchema.parse('pending')).not.toThrow()
++      expect(() => JobStatusSchema.parse('processing')).not.toThrow()
++      expect(() => JobStatusSchema.parse('completed')).not.toThrow()
++      expect(() => JobStatusSchema.parse('failed')).not.toThrow()
++    })
++
++    it('should reject invalid job statuses', () => {
++      expect(() => JobStatusSchema.parse('invalid')).toThrow()
++      expect(() => JobStatusSchema.parse('')).toThrow()
++      expect(() => JobStatusSchema.parse(null)).toThrow()
++    })
++  })
++
++  describe('SingleGenerationParamsSchema', () => {
++    it('should validate valid single generation params', () => {
++      const validParams = {
++        activityId: '123e4567-e89b-12d3-a456-426614174000',
++        participantIds: ['123e4567-e89b-12d3-a456-426614174001'],
++        creatorId: '123e4567-e89b-12d3-a456-426614174002',
++        generationType: 'manual' as const,
++      }
++
++      const result = SingleGenerationParamsSchema.parse(validParams)
++      expect(result).toEqual(validParams)
++    })
++
++    it('should reject invalid UUIDs', () => {
++      const invalidParams = {
++        activityId: 'not-a-uuid',
++        participantIds: ['123e4567-e89b-12d3-a456-426614174001'],
++        creatorId: '123e4567-e89b-12d3-a456-426614174002',
++        generationType: 'manual' as const,
++      }
++
++      expect(() => SingleGenerationParamsSchema.parse(invalidParams)).toThrow()
++    })
++
++    it('should reject empty participant array', () => {
++      const invalidParams = {
++        activityId: '123e4567-e89b-12d3-a456-426614174000',
++        participantIds: [],
++        creatorId: '123e4567-e89b-12d3-a456-426614174002',
++        generationType: 'manual' as const,
++      }
++
++      expect(() => SingleGenerationParamsSchema.parse(invalidParams)).toThrow()
++    })
++
++    it('should reject invalid generation type', () => {
++      const invalidParams = {
++        activityId: '123e4567-e89b-12d3-a456-426614174000',
++        participantIds: ['123e4567-e89b-12d3-a456-426614174001'],
++        creatorId: '123e4567-e89b-12d3-a456-426614174002',
++        generationType: 'invalid' as const,
++      }
++
++      expect(() => SingleGenerationParamsSchema.parse(invalidParams)).toThrow()
++    })
++  })
++
++  describe('CompositeGenerationParamsSchema', () => {
++    it('should validate valid composite generation params', () => {
++      const validParams = {
++        sceneImageBase64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
++        participantAvatarBase64: ['iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='],
++        activityName: 'Pumpkin Carving',
++        participantCount: 2,
++        activityId: '123e4567-e89b-12d3-a456-426614174000',
++        creatorId: '123e4567-e89b-12d3-a456-426614174001',
++        participantIds: ['123e4567-e89b-12d3-a456-426614174002', '123e4567-e89b-12d3-a456-426614174003'],
++      }
++
++      const result = CompositeGenerationParamsSchema.parse(validParams)
++      expect(result).toEqual(validParams)
++    })
++
++    it('should reject empty avatar array', () => {
++      const invalidParams = {
++        sceneImageBase64: 'base64string',
++        participantAvatarBase64: [],
++        activityName: 'Pumpkin Carving',
++        participantCount: 2,
++        activityId: '123e4567-e89b-12d3-a456-426614174000',
++        creatorId: '123e4567-e89b-12d3-a456-426614174001',
++        participantIds: ['123e4567-e89b-12d3-a456-426614174002'],
++      }
++
++      expect(() => CompositeGenerationParamsSchema.parse(invalidParams)).toThrow()
++    })
++
++    it('should reject invalid participant count', () => {
++      const invalidParams = {
++        sceneImageBase64: 'base64string',
++        participantAvatarBase64: ['base64string'],
++        activityName: 'Pumpkin Carving',
++        participantCount: 0,
++        activityId: '123e4567-e89b-12d3-a456-426614174000',
++        creatorId: '123e4567-e89b-12d3-a456-426614174001',
++        participantIds: ['123e4567-e89b-12d3-a456-426614174002'],
++      }
++
++      expect(() => CompositeGenerationParamsSchema.parse(invalidParams)).toThrow()
++    })
++  })
++
++  describe('GenerationJobSchema', () => {
++    it('should validate successful job', () => {
++      const validJob = {
++        jobId: 'job_123',
++        status: JobStatus.COMPLETED,
++        imageUrl: 'https://example.com/image.png',
++        metadata: {
++          prompt: 'Test prompt',
++          modelId: 'gemini-2.5-flash-image',
++          generatedAt: new Date().toISOString(),
++        },
++      }
++
++      const result = GenerationJobSchema.parse(validJob)
++      expect(result).toEqual(validJob)
++    })
++
++    it('should validate failed job', () => {
++      const validJob = {
++        jobId: 'job_123',
++        status: JobStatus.FAILED,
++        error: 'Generation failed',
++      }
++
++      const result = GenerationJobSchema.parse(validJob)
++      expect(result).toEqual(validJob)
++    })
++
++    it('should reject invalid URL', () => {
++      const invalidJob = {
++        jobId: 'job_123',
++        status: JobStatus.COMPLETED,
++        imageUrl: 'not-a-url',
++      }
++
++      expect(() => GenerationJobSchema.parse(invalidJob)).toThrow()
++    })
++  })
++
++  describe('GenerationStatusSchema', () => {
++    it('should validate valid status', () => {
++      const validStatus = {
++        jobId: 'job_123',
++        status: JobStatus.PROCESSING,
++        progress: 50,
++        createdAt: new Date().toISOString(),
++        updatedAt: new Date().toISOString(),
++      }
++
++      const result = GenerationStatusSchema.parse(validStatus)
++      expect(result).toEqual(validStatus)
++    })
++
++    it('should reject progress outside 0-100 range', () => {
++      const invalidStatus = {
++        jobId: 'job_123',
++        status: JobStatus.PROCESSING,
++        progress: 150,
++        createdAt: new Date().toISOString(),
++        updatedAt: new Date().toISOString(),
++      }
++
++      expect(() => GenerationStatusSchema.parse(invalidStatus)).toThrow()
++    })
++
++    it('should reject invalid datetime', () => {
++      const invalidStatus = {
++        jobId: 'job_123',
++        status: JobStatus.PROCESSING,
++        createdAt: 'not-a-date',
++        updatedAt: new Date().toISOString(),
++      }
++
++      expect(() => GenerationStatusSchema.parse(invalidStatus)).toThrow()
++    })
++  })
++
++  describe('JobPayloadSchema', () => {
++    it('should validate single generation payload', () => {
++      const validPayload = {
++        type: 'single' as const,
++        params: {
++          activityId: '123e4567-e89b-12d3-a456-426614174000',
++          participantIds: ['123e4567-e89b-12d3-a456-426614174001'],
++          creatorId: '123e4567-e89b-12d3-a456-426614174002',
++          generationType: 'manual' as const,
++        },
++      }
++
++      const result = JobPayloadSchema.parse(validPayload)
++      expect(result).toEqual(validPayload)
++    })
++
++    it('should validate composite generation payload', () => {
++      const validPayload = {
++        type: 'composite' as const,
++        params: {
++          sceneImageBase64: 'base64string',
++          participantAvatarBase64: ['base64string'],
++          activityName: 'Pumpkin Carving',
++          participantCount: 2,
++          activityId: '123e4567-e89b-12d3-a456-426614174000',
++          creatorId: '123e4567-e89b-12d3-a456-426614174001',
++          participantIds: ['123e4567-e89b-12d3-a456-426614174002'],
++        },
++      }
++
++      const result = JobPayloadSchema.parse(validPayload)
++      expect(result).toEqual(validPayload)
++    })
++
++    it('should reject invalid payload type', () => {
++      const invalidPayload = {
++        type: 'invalid' as const,
++        params: {},
++      }
++
++      expect(() => JobPayloadSchema.parse(invalidPayload)).toThrow()
++    })
++  })
++
++  describe('QueueJobSchema', () => {
++    it('should validate valid queue job', () => {
++      const validQueueJob = {
++        id: 'queue_job_123',
++        payload: {
++          type: 'single' as const,
++          params: {
++            activityId: '123e4567-e89b-12d3-a456-426614174000',
++            participantIds: ['123e4567-e89b-12d3-a456-426614174001'],
++            creatorId: '123e4567-e89b-12d3-a456-426614174002',
++            generationType: 'manual' as const,
++          },
++        },
++        status: JobStatus.PENDING,
++        attempts: 0,
++        maxAttempts: 3,
++        createdAt: new Date().toISOString(),
++        updatedAt: new Date().toISOString(),
++      }
++
++      const result = QueueJobSchema.parse(validQueueJob)
++      expect(result).toEqual(validQueueJob)
++    })
++
++    it('should reject negative attempts', () => {
++      const invalidQueueJob = {
++        id: 'queue_job_123',
++        payload: {
++          type: 'single' as const,
++          params: {
++            activityId: '123e4567-e89b-12d3-a456-426614174000',
++            participantIds: ['123e4567-e89b-12d3-a456-426614174001'],
++            creatorId: '123e4567-e89b-12d3-a456-426614174002',
++            generationType: 'manual' as const,
++          },
++        },
++        status: JobStatus.PENDING,
++        attempts: -1,
++        maxAttempts: 3,
++        createdAt: new Date().toISOString(),
++        updatedAt: new Date().toISOString(),
++      }
++
++      expect(() => QueueJobSchema.parse(invalidQueueJob)).toThrow()
++    })
++  })
++})
+diff --git a/packages/core/tests/provider.test.ts b/packages/core/tests/provider.test.ts
+new file mode 100644
+index 0000000..2e3a3b0
+--- /dev/null
++++ b/packages/core/tests/provider.test.ts
+@@ -0,0 +1,70 @@
++import { describe, it, expect, beforeEach } from 'vitest'
++import { NanoBananaProvider } from '../src/providers/NanoBananaProvider'
++import { JobStatus } from '../src/jobs/types'
++
++describe('NanoBananaProvider', () => {
++  describe('Constructor', () => {
++    it('should create provider with API key parameter', () => {
++      const provider = new NanoBananaProvider('test-api-key')
++      expect(provider).toBeDefined()
++      expect(provider.name).toBe('nano-banana')
++    })
++
++    it('should create provider with environment variable', () => {
++      process.env.GOOGLE_GENAI_API_KEY = 'env-test-api-key'
++      const provider = new NanoBananaProvider()
++      expect(provider).toBeDefined()
++      expect(provider.name).toBe('nano-banana')
++    })
++
++    it('should throw error when API key is missing', () => {
++      delete process.env.GOOGLE_GENAI_API_KEY
++
++      expect(() => new NanoBananaProvider()).toThrow(
++        'Missing Google GenAI API key'
++      )
++    })
++  })
++
++  describe('Interface Implementation', () => {
++    let provider: NanoBananaProvider
++
++    beforeEach(() => {
++      provider = new NanoBananaProvider('test-api-key')
++    })
++
++    it('should have name property', () => {
++      expect(provider.name).toBe('nano-banana')
++    })
++
++    it('should have generateSingle method', () => {
++      expect(typeof provider.generateSingle).toBe('function')
++    })
++
++    it('should have generateComposite method', () => {
++      expect(typeof provider.generateComposite).toBe('function')
++    })
++
++    it('should have getStatus method', () => {
++      expect(typeof provider.getStatus).toBe('function')
++    })
++  })
++
++  describe('getStatus', () => {
++    let provider: NanoBananaProvider
++
++    beforeEach(() => {
++      provider = new NanoBananaProvider('test-api-key')
++    })
++
++    it('should return failed status for non-existent job', async () => {
++      const status = await provider.getStatus('non-existent-job-id')
++
++      expect(status.jobId).toBe('non-existent-job-id')
++      expect(status.status).toBe(JobStatus.FAILED)
++      expect(status.error).toBe('Job not found')
++      expect(status.createdAt).toBeDefined()
++      expect(status.updatedAt).toBeDefined()
++    })
++  })
++})
+diff --git a/packages/core/tests/supabase.test.ts b/packages/core/tests/supabase.test.ts
+new file mode 100644
+index 0000000..59e9aa5
+--- /dev/null
++++ b/packages/core/tests/supabase.test.ts
+@@ -0,0 +1,80 @@
++import { describe, it, expect, beforeEach } from 'vitest'
++import { createServiceClient, createAnonClient } from '../src/supabase/client'
++
++// Mock environment variables
++const mockEnv = {
++  SUPABASE_URL: 'https://test.supabase.co',
++  SUPABASE_SERVICE_ROLE_KEY: 'test-service-role-key',
++  SUPABASE_ANON_KEY: 'test-anon-key',
++}
++
++describe('Supabase Client', () => {
++  beforeEach(() => {
++    // Reset environment variables before each test
++    process.env.SUPABASE_URL = mockEnv.SUPABASE_URL
++    process.env.SUPABASE_SERVICE_ROLE_KEY = mockEnv.SUPABASE_SERVICE_ROLE_KEY
++    process.env.SUPABASE_ANON_KEY = mockEnv.SUPABASE_ANON_KEY
++  })
++
++  describe('createServiceClient', () => {
++    it('should create client with environment variables', () => {
++      const client = createServiceClient()
++      expect(client).toBeDefined()
++    })
++
++    it('should create client with explicit parameters', () => {
++      const client = createServiceClient(
++        'https://custom.supabase.co',
++        'custom-service-key'
++      )
++      expect(client).toBeDefined()
++    })
++
++    it('should throw error when URL is missing', () => {
++      delete process.env.SUPABASE_URL
++
++      expect(() => createServiceClient()).toThrow(
++        'Missing required environment variables'
++      )
++    })
++
++    it('should throw error when service role key is missing', () => {
++      delete process.env.SUPABASE_SERVICE_ROLE_KEY
++
++      expect(() => createServiceClient()).toThrow(
++        'Missing required environment variables'
++      )
++    })
++  })
++
++  describe('createAnonClient', () => {
++    it('should create client with environment variables', () => {
++      const client = createAnonClient()
++      expect(client).toBeDefined()
++    })
++
++    it('should create client with explicit parameters', () => {
++      const client = createAnonClient(
++        'https://custom.supabase.co',
++        'custom-anon-key'
++      )
++      expect(client).toBeDefined()
++    })
++
++    it('should throw error when URL is missing', () => {
++      delete process.env.SUPABASE_URL
++
++      expect(() => createAnonClient()).toThrow(
++        'Missing required environment variables'
++      )
++    })
++
++    it('should throw error when anon key is missing', () => {
++      delete process.env.SUPABASE_ANON_KEY
++
++      expect(() => createAnonClient()).toThrow(
++        'Missing required environment variables'
++      )
++    })
++  })
++})
+diff --git a/packages/core/tsconfig.json b/packages/core/tsconfig.json
+new file mode 100644
+index 0000000..ffee9d0
+--- /dev/null
++++ b/packages/core/tsconfig.json
+@@ -0,0 +1,25 @@
++{
++  "compilerOptions": {
++    "target": "ES2022",
++    "module": "ESNext",
++    "lib": ["ES2022"],
++    "moduleResolution": "bundler",
++    "allowImportingTsExtensions": true,
++    "resolveJsonModule": true,
++    "declaration": true,
++    "declarationMap": true,
++    "sourceMap": true,
++    "outDir": "./dist",
++    "strict": true,
++    "noUnusedLocals": true,
++    "noUnusedParameters": true,
++    "noFallthroughCasesInSwitch": true,
++    "noUncheckedIndexedAccess": true,
++    "esModuleInterop": true,
++    "skipLibCheck": true,
++    "forceConsistentCasingInFileNames": true,
++    "types": ["node", "vitest/globals"]
++  },
++  "include": ["src/**/*", "tests/**/*"],
++  "exclude": ["node_modules", "dist"]
++}
+diff --git a/packages/core/vitest.config.ts b/packages/core/vitest.config.ts
+new file mode 100644
+index 0000000..ffd138b
+--- /dev/null
++++ b/packages/core/vitest.config.ts
+@@ -0,0 +1,19 @@
++import { defineConfig } from 'vitest/config'
++
++export default defineConfig({
++  test: {
++    globals: true,
++    environment: 'node',
++    coverage: {
++      provider: 'v8',
++      reporter: ['text', 'json', 'html'],
++      exclude: [
++        'node_modules/**',
++        'dist/**',
++        '**/*.config.ts',
++        '**/*.d.ts',
++        'tests/**',
++      ],
++    },
++  },
++})
+diff --git a/pnpm-lock.yaml b/pnpm-lock.yaml
+index 4685bce..51812c4 100644
+--- a/pnpm-lock.yaml
++++ b/pnpm-lock.yaml
+@@ -148,6 +148,31 @@ importers:
+ 
+   packages/config: {}
+ 
++  packages/core:
++    dependencies:
++      '@fall-activities/types':
++        specifier: workspace:*
++        version: link:../types
++      '@google/genai':
++        specifier: ^1.27.0
++        version: 1.27.0
++      '@supabase/supabase-js':
++        specifier: ^2.48.1
++        version: 2.76.1
++      zod:
++        specifier: ^3.24.1
++        version: 3.25.76
++    devDependencies:
++      '@types/node':
++        specifier: ^22.10.2
++        version: 22.18.12
++      typescript:
++        specifier: ^5.7.2
++        version: 5.9.3
++      vitest:
++        specifier: ^2.1.8
++        version: 2.1.9(@types/node@22.18.12)(lightningcss@1.30.2)(terser@5.44.0)
++
+   packages/types: {}
+ 
+   packages/ui: {}
+@@ -624,6 +649,15 @@ packages:
+       '@modelcontextprotocol/sdk':
+         optional: true
+ 
++  '@google/genai@1.27.0':
++    resolution: {integrity: sha512-sveeQqwyzO/U5kOjo3EflF1rf7v0ZGprrjPGmeT6V5u22IUTcA4wBFxW+q1n7hOX0M1iWR3944MImoNPOM+zsA==}
++    engines: {node: '>=20.0.0'}
++    peerDependencies:
++      '@modelcontextprotocol/sdk': ^1.20.1
++    peerDependenciesMeta:
++      '@modelcontextprotocol/sdk':
++        optional: true
++
+   '@hono/node-server@1.19.5':
+     resolution: {integrity: sha512-iBuhh+uaaggeAuf+TftcjZyWh2GEgZcVGXkNtskLVoWaXhnJtC5HLHrU8W1KHDoucqO1MswwglmkWLFyiDn4WQ==}
+     engines: {node: '>=18.14.1'}
+@@ -2071,6 +2105,10 @@ packages:
+   damerau-levenshtein@1.0.8:
+     resolution: {integrity: sha512-sdQSFB7+llfUcQHUQO3+B8ERRj0Oa4w9POWMI/puGtuf7gFywGmkaLCElnudfTiKZV+NvHqL0ifzdrI8Ro7ESA==}
+ 
++  data-uri-to-buffer@4.0.1:
++    resolution: {integrity: sha512-0R9ikRb668HB7QDxT1vkpuUBtqc53YyAwMwGeUFKRojY/NWKvdZ+9UYtRfGmhqNbRkTSVpMbmyhXipFFv2cb/A==}
++    engines: {node: '>= 12'}
++
+   data-view-buffer@1.0.2:
+     resolution: {integrity: sha512-EmKO5V3OLXh1rtK2wgXRansaK1/mtVdTUEiEI0W8RkvgT05kfxaH29PliLnpLP73yYO6142Q72QNa8Wx/A5CqQ==}
+     engines: {node: '>= 0.4'}
+@@ -2390,6 +2428,10 @@ packages:
+       picomatch:
+         optional: true
+ 
++  fetch-blob@3.2.0:
++    resolution: {integrity: sha512-7yAQpD2UMJzLi1Dqv7qFYnPbaPx7ZfFK6PiIxQ4PfkGPyNyl2Ugx+a/umUonmKqjhM4DnfbMvdX6otXq83soQQ==}
++    engines: {node: ^12.20 || >= 14.13}
++
+   file-entry-cache@8.0.0:
+     resolution: {integrity: sha512-XXTUwCvisa5oacNGRP9SfNtYBNAMi+RPwBFmblZEF7N7swHYQS6/Zfk7SRwx4D5j3CH211YNRco1DEMNVfZCnQ==}
+     engines: {node: '>=16.0.0'}
+@@ -2417,6 +2459,10 @@ packages:
+     resolution: {integrity: sha512-KrGhL9Q4zjj0kiUt5OO4Mr/A/jlI2jDYs5eHBpYHPcBEVSiipAvn2Ko2HnPe20rmcuuvMHNdZFp+4IlGTMF0Ow==}
+     engines: {node: '>= 6'}
+ 
++  formdata-polyfill@4.0.10:
++    resolution: {integrity: sha512-buewHzMvYL29jdeQTVILecSaZKnt/RJWjoZCF5OW60Z67/GmSLBkOFM7qh1PI3zFNtJbaZL5eQu1vLfazOwj4g==}
++    engines: {node: '>=12.20.0'}
++
+   formidable@3.5.4:
+     resolution: {integrity: sha512-YikH+7CUTOtP44ZTnUhR7Ic2UASBPOqmaRkRKxRbywPTe5VxF7RRCck4af9wutiZ/QKM5nME9Bie2fFaPz5Gug==}
+     engines: {node: '>=14.0.0'}
+@@ -2446,10 +2492,18 @@ packages:
+     resolution: {integrity: sha512-LDODD4TMYx7XXdpwxAVRAIAuB0bzv0s+ywFonY46k126qzQHT9ygyoa9tncmOiQmmDrik65UYsEkv3lbfqQ3yQ==}
+     engines: {node: '>=14'}
+ 
++  gaxios@7.1.2:
++    resolution: {integrity: sha512-/Szrn8nr+2TsQT1Gp8iIe/BEytJmbyfrbFh419DfGQSkEgNEhbPi7JRJuughjkTzPWgU9gBQf5AVu3DbHt0OXA==}
++    engines: {node: '>=18'}
++
+   gcp-metadata@6.1.1:
+     resolution: {integrity: sha512-a4tiq7E0/5fTjxPAaH4jpjkSv/uCaU2p5KC6HVGrvl0cDjA8iBZv4vv1gyzlmK0ZUKqwpOyQMKzZQe3lTit77A==}
+     engines: {node: '>=14'}
+ 
++  gcp-metadata@8.1.1:
++    resolution: {integrity: sha512-dTCcAe9fRQf06ELwel6lWWFrEbstwjUBYEhr5VRGoC+iPDZQucHppCowaIp8b8v92tU1G4X4H3b/Y6zXZxkMsQ==}
++    engines: {node: '>=18'}
++
+   generator-function@2.0.1:
+     resolution: {integrity: sha512-SFdFmIJi+ybC0vjlHN0ZGVGHc3lgE0DxPAT0djjVg+kjOnSqclqmj0KQ7ykTOLP6YxoqOvuAODGdcHJn+43q3g==}
+     engines: {node: '>= 0.4'}
+@@ -2496,6 +2550,10 @@ packages:
+     resolution: {integrity: sha512-DpLKbNU4WylpxJykQujfCcwYWiV/Jhm50Goo0wrVILAv5jOr9d+H+UR3PhSCD2rCCEIg0uc+G+muBTwD54JhDQ==}
+     engines: {node: '>= 0.4'}
+ 
++  google-auth-library@10.4.2:
++    resolution: {integrity: sha512-EKiQasw6aEdxSovPEf1oBxCEvxjFamZ6MPaVOSPXZMnqKFLo+rrYjHyjKlFfZcXiKi9qAH6cutr5WRqqa1jKhg==}
++    engines: {node: '>=18'}
++
+   google-auth-library@9.15.1:
+     resolution: {integrity: sha512-Jb6Z0+nvECVz+2lzSMt9u98UsoakXxA2HGHMCxh+so3n90XgYWkq5dur19JAJV7ONiJY22yBTyJB1TSkvPq9Ng==}
+     engines: {node: '>=14'}
+@@ -2504,6 +2562,10 @@ packages:
+     resolution: {integrity: sha512-NEgUnEcBiP5HrPzufUkBzJOD/Sxsco3rLNo1F1TNf7ieU8ryUzBhqba8r756CjLX7rn3fHl6iLEwPYuqpoKgQQ==}
+     engines: {node: '>=14'}
+ 
++  google-logging-utils@1.1.1:
++    resolution: {integrity: sha512-rcX58I7nqpu4mbKztFeOAObbomBbHU2oIb/d3tJfF3dizGSApqtSwYJigGCooHdnMyQBIw8BrWyK96w3YXgr6A==}
++    engines: {node: '>=14'}
++
+   gopd@1.2.0:
+     resolution: {integrity: sha512-ZUKRh6/kUFoAiTAtTYPZJ3hw9wNxx+BIBOijnlG9PnrJsCcSjs1wyyD6vJpaYtgnzDrKYRSqf3OO6Rfa93xsRg==}
+     engines: {node: '>= 0.4'}
+@@ -2518,6 +2580,10 @@ packages:
+     resolution: {integrity: sha512-pCcEwRi+TKpMlxAQObHDQ56KawURgyAf6jtIY046fJ5tIv3zDe/LEIubckAO8fj6JnAxLdmWkUfNyulQ2iKdEw==}
+     engines: {node: '>=14.0.0'}
+ 
++  gtoken@8.0.0:
++    resolution: {integrity: sha512-+CqsMbHPiSTdtSO14O51eMNlrp9N79gmeqmXeouJOhfucAedHw9noVe/n5uJk3tbKE6a+6ZCQg3RPhVhHByAIw==}
++    engines: {node: '>=18'}
++
+   has-bigints@1.1.0:
+     resolution: {integrity: sha512-R3pbpkcIqv2Pm3dUwgjclDRVmWpTJW2DcMzcIhEXEx1oh/CEMObMm3KLmRJOdvhM7o4uQBnwr8pzRK2sJWIqfg==}
+     engines: {node: '>= 0.4'}
+@@ -2995,6 +3061,11 @@ packages:
+   no-case@3.0.4:
+     resolution: {integrity: sha512-fgAN3jGAh+RoxUGZHTSOLJIqUc2wmoBwGR4tbpNAKmmovFoWq0OdRkb0VkldReO2a2iBT/OEulG9XSUc10r3zg==}
+ 
++  node-domexception@1.0.0:
++    resolution: {integrity: sha512-/jKZoMpw0F8GRwl4/eLROPA3cfcXtLApP0QzLmUT/HuPCZWyB7IY9ZrMeKw2O/nFIqPQB3PVM9aYm0F312AXDQ==}
++    engines: {node: '>=10.5.0'}
++    deprecated: Use your platform's native DOMException instead
++
+   node-fetch@2.7.0:
+     resolution: {integrity: sha512-c4FRfUm/dbcWZ7U+1Wq0AwCyFL+3nt2bEw05wfxSz+DWpWsitgmSgYmy2dQdWyKC1694ELPqMs/YzUSNozLt8A==}
+     engines: {node: 4.x || >=6.0.0}
+@@ -3004,6 +3075,10 @@ packages:
+       encoding:
+         optional: true
+ 
++  node-fetch@3.3.2:
++    resolution: {integrity: sha512-dRB78srN/l6gqWulah9SrxeYnxeddIG30+GOqK/9OlLVyLg3HPnr6SqOWTWOXKRwC2eGYCkZ59NNuSgvSrpgOA==}
++    engines: {node: ^12.20.0 || ^14.13.1 || >=16.0.0}
++
+   node-releases@2.0.26:
+     resolution: {integrity: sha512-S2M9YimhSjBSvYnlr5/+umAnPHE++ODwt5e2Ij6FoX45HA/s4vHdkDx1eax2pAPeAOqu4s9b7ppahsyEFdVqQA==}
+ 
+@@ -3685,6 +3760,10 @@ packages:
+     resolution: {integrity: sha512-c5EGNOiyxxV5qmTtAB7rbiXxi1ooX1pQKMLX/MIabJjRA0SJBQOjKF+KSVfHkr9U1cADPon0mRiVe/riyaiDUA==}
+     engines: {node: '>=10.13.0'}
+ 
++  web-streams-polyfill@3.3.3:
++    resolution: {integrity: sha512-d2JWLCivmZYTSIoge9MsgFCZrt571BikcWGYkjC1khllbTeDlGqZ2D8vD8E/lJa8WGWbb7Plm8/XJYV7IJHZZw==}
++    engines: {node: '>= 8'}
++
+   webidl-conversions@3.0.1:
+     resolution: {integrity: sha512-2JAn3z8AR6rjK8Sm8orRC0h/bcl/DqL7tRPdGZ4I1CjdF+EaMLmYxBHyXuKL849eucPFhvBoxMsflfOb8kxaeQ==}
+ 
+@@ -4160,6 +4239,15 @@ snapshots:
+       - supports-color
+       - utf-8-validate
+ 
++  '@google/genai@1.27.0':
++    dependencies:
++      google-auth-library: 10.4.2
++      ws: 8.18.3
++    transitivePeerDependencies:
++      - bufferutil
++      - supports-color
++      - utf-8-validate
++
+   '@hono/node-server@1.19.5(hono@4.10.3)':
+     dependencies:
+       hono: 4.10.3
+@@ -5710,6 +5798,8 @@ snapshots:
+ 
+   damerau-levenshtein@1.0.8: {}
+ 
++  data-uri-to-buffer@4.0.1: {}
++
+   data-view-buffer@1.0.2:
+     dependencies:
+       call-bound: 1.0.4
+@@ -5964,7 +6054,7 @@ snapshots:
+       eslint: 9.38.0(jiti@2.6.1)
+       eslint-import-resolver-node: 0.3.9
+       eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.46.2(eslint@9.38.0(jiti@2.6.1))(typescript@5.9.3))(eslint@9.38.0(jiti@2.6.1)))(eslint@9.38.0(jiti@2.6.1))
+-      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.46.2(eslint@9.38.0(jiti@2.6.1))(typescript@5.9.3))(eslint-import-resolver-typescript@3.10.1)(eslint@9.38.0(jiti@2.6.1))
++      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.46.2(eslint@9.38.0(jiti@2.6.1))(typescript@5.9.3))(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.46.2(eslint@9.38.0(jiti@2.6.1))(typescript@5.9.3))(eslint@9.38.0(jiti@2.6.1)))(eslint@9.38.0(jiti@2.6.1)))(eslint@9.38.0(jiti@2.6.1))
+       eslint-plugin-jsx-a11y: 6.10.2(eslint@9.38.0(jiti@2.6.1))
+       eslint-plugin-react: 7.37.5(eslint@9.38.0(jiti@2.6.1))
+       eslint-plugin-react-hooks: 5.2.0(eslint@9.38.0(jiti@2.6.1))
+@@ -5994,7 +6084,7 @@ snapshots:
+       tinyglobby: 0.2.15
+       unrs-resolver: 1.11.1
+     optionalDependencies:
+-      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.46.2(eslint@9.38.0(jiti@2.6.1))(typescript@5.9.3))(eslint-import-resolver-typescript@3.10.1)(eslint@9.38.0(jiti@2.6.1))
++      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.46.2(eslint@9.38.0(jiti@2.6.1))(typescript@5.9.3))(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.46.2(eslint@9.38.0(jiti@2.6.1))(typescript@5.9.3))(eslint@9.38.0(jiti@2.6.1)))(eslint@9.38.0(jiti@2.6.1)))(eslint@9.38.0(jiti@2.6.1))
+     transitivePeerDependencies:
+       - supports-color
+ 
+@@ -6009,7 +6099,7 @@ snapshots:
+     transitivePeerDependencies:
+       - supports-color
+ 
+-  eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.46.2(eslint@9.38.0(jiti@2.6.1))(typescript@5.9.3))(eslint-import-resolver-typescript@3.10.1)(eslint@9.38.0(jiti@2.6.1)):
++  eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.46.2(eslint@9.38.0(jiti@2.6.1))(typescript@5.9.3))(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.46.2(eslint@9.38.0(jiti@2.6.1))(typescript@5.9.3))(eslint@9.38.0(jiti@2.6.1)))(eslint@9.38.0(jiti@2.6.1)))(eslint@9.38.0(jiti@2.6.1)):
+     dependencies:
+       '@rtsao/scc': 1.1.0
+       array-includes: 3.1.9
+@@ -6206,6 +6296,11 @@ snapshots:
+     optionalDependencies:
+       picomatch: 4.0.3
+ 
++  fetch-blob@3.2.0:
++    dependencies:
++      node-domexception: 1.0.0
++      web-streams-polyfill: 3.3.3
++
+   file-entry-cache@8.0.0:
+     dependencies:
+       flat-cache: 4.0.1
+@@ -6238,6 +6333,10 @@ snapshots:
+       hasown: 2.0.2
+       mime-types: 2.1.35
+ 
++  formdata-polyfill@4.0.10:
++    dependencies:
++      fetch-blob: 3.2.0
++
+   formidable@3.5.4:
+     dependencies:
+       '@paralleldrive/cuid2': 2.3.1
+@@ -6275,6 +6374,14 @@ snapshots:
+       - encoding
+       - supports-color
+ 
++  gaxios@7.1.2:
++    dependencies:
++      extend: 3.0.2
++      https-proxy-agent: 7.0.6
++      node-fetch: 3.3.2
++    transitivePeerDependencies:
++      - supports-color
++
+   gcp-metadata@6.1.1:
+     dependencies:
+       gaxios: 6.7.1
+@@ -6284,6 +6391,14 @@ snapshots:
+       - encoding
+       - supports-color
+ 
++  gcp-metadata@8.1.1:
++    dependencies:
++      gaxios: 7.1.2
++      google-logging-utils: 1.1.1
++      json-bigint: 1.0.0
++    transitivePeerDependencies:
++      - supports-color
++
+   generator-function@2.0.1: {}
+ 
+   gensync@1.0.0-beta.2: {}
+@@ -6340,6 +6455,18 @@ snapshots:
+       define-properties: 1.2.1
+       gopd: 1.2.0
+ 
++  google-auth-library@10.4.2:
++    dependencies:
++      base64-js: 1.5.1
++      ecdsa-sig-formatter: 1.0.11
++      gaxios: 7.1.2
++      gcp-metadata: 8.1.1
++      google-logging-utils: 1.1.1
++      gtoken: 8.0.0
++      jws: 4.0.0
++    transitivePeerDependencies:
++      - supports-color
++
+   google-auth-library@9.15.1:
+     dependencies:
+       base64-js: 1.5.1
+@@ -6354,6 +6481,8 @@ snapshots:
+ 
+   google-logging-utils@0.0.2: {}
+ 
++  google-logging-utils@1.1.1: {}
++
+   gopd@1.2.0: {}
+ 
+   graceful-fs@4.2.11: {}
+@@ -6368,6 +6497,13 @@ snapshots:
+       - encoding
+       - supports-color
+ 
++  gtoken@8.0.0:
++    dependencies:
++      gaxios: 7.1.2
++      jws: 4.0.0
++    transitivePeerDependencies:
++      - supports-color
++
+   has-bigints@1.1.0: {}
+ 
+   has-flag@4.0.0: {}
+@@ -6807,10 +6943,18 @@ snapshots:
+       lower-case: 2.0.2
+       tslib: 2.8.1
+ 
++  node-domexception@1.0.0: {}
++
+   node-fetch@2.7.0:
+     dependencies:
+       whatwg-url: 5.0.0
+ 
++  node-fetch@3.3.2:
++    dependencies:
++      data-uri-to-buffer: 4.0.1
++      fetch-blob: 3.2.0
++      formdata-polyfill: 4.0.10
++
+   node-releases@2.0.26: {}
+ 
+   normalize-path@3.0.0: {}
+@@ -7623,6 +7767,8 @@ snapshots:
+       glob-to-regexp: 0.4.1
+       graceful-fs: 4.2.11
+ 
++  web-streams-polyfill@3.3.3: {}
++
+   webidl-conversions@3.0.1: {}
+ 
+   webpack-sources@3.3.3: {}
