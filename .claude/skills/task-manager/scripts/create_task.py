@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """
-Minimal task creation script - creates folder structure and empty templates.
-The agent fills in the content following the Skill instructions.
+Task creation script - creates folder structure and populates from templates.
 
 Usage:
     python create_task.py [--json]
@@ -20,8 +19,22 @@ from helpers import (
     get_task_dir
 )
 
+def load_template(template_name):
+    """Load a template file from the templates directory."""
+    project_root = get_project_root()
+    template_path = project_root / ".claude/skills/task-manager/templates" / template_name
+
+    if not template_path.exists():
+        raise FileNotFoundError(f"Template not found: {template_path}")
+
+    return template_path.read_text()
+
+def fill_template(template_content, task_id):
+    """Replace placeholders in template with actual task ID."""
+    return template_content.replace("TASK-###", task_id)
+
 def create_task_structure():
-    """Create task folder structure with empty template files."""
+    """Create task folder structure with template files."""
     # Get next task ID
     task_id = get_next_task_id()
 
@@ -29,17 +42,25 @@ def create_task_structure():
     task_dir = get_task_dir(task_id)
     ensure_directory(task_dir)
 
-    # Create empty YAML file
+    # Load and fill templates
+    yaml_template = load_template("task.yaml.template")
+    notes_template = load_template("notes.md.template")
+    review_template = load_template("review.md.template")
+
+    # Fill templates with task ID
+    yaml_content = fill_template(yaml_template, task_id)
+    notes_content = fill_template(notes_template, task_id)
+    review_content = fill_template(review_template, task_id)
+
+    # Write filled templates to task directory
     yaml_path = task_dir / f"{task_id}.yaml"
-    yaml_path.touch()
+    yaml_path.write_text(yaml_content)
 
-    # Create empty notes.md
     notes_path = task_dir / "notes.md"
-    notes_path.touch()
+    notes_path.write_text(notes_content)
 
-    # Create empty review.md
     review_path = task_dir / "review.md"
-    review_path.touch()
+    review_path.write_text(review_content)
 
     return task_id, task_dir
 
@@ -68,11 +89,11 @@ def main():
             # Human-readable output
             print(f"✅ Task structure created: {task_id}")
             print(f"📁 Location: {task_dir}")
-            print(f"\nFiles created:")
-            print(f"  - {task_id}.yaml (empty - fill using SKILL template)")
-            print(f"  - notes.md (empty)")
-            print(f"  - review.md (empty)")
-            print(f"\n✏️  Next: Fill in {task_id}.yaml following the task-manager Skill template")
+            print(f"\nFiles created from templates:")
+            print(f"  - {task_id}.yaml (populated from template)")
+            print(f"  - notes.md (executor template)")
+            print(f"  - review.md (reviewer template)")
+            print(f"\n✏️  Next: Fill in {task_id}.yaml with specific requirements and details")
 
     except Exception as e:
         if "--json" in sys.argv:
