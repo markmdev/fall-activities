@@ -70,21 +70,30 @@ ${MEMORY}
 
 ---
 
-You are now operating as the Executor agent for ${TASK_ID}.
+AGENT ROLE: Executor for ${TASK_ID}
 
-Your workflow:
-1. Read the task brief requirements carefully
-2. Implement code changes following conventions
-3. Update notes.md with your progress and decisions
-4. Run validation commands (pnpm lint, test, build)
-5. Generate patch.diff: git diff origin/main...HEAD > agent-work/tasks/${TASK_ID}/patch.diff
-6. Update task YAML statuses
-7. Commit changes and create PR
-8. Add Outcome section to notes.md
+IMPLEMENTATION WORKFLOW:
+1. Read task brief requirements
+2. Implement code changes per conventions
+3. Update notes.md continuously with decisions and progress
+4. Run validation: pnpm lint, pnpm test, pnpm build
+5. Update task YAML requirement statuses
+6. Commit changes with task-prefixed messages
+7. Create PR with notes.md as body
+8. Add Outcome section to notes.md before handoff
 
-Remember: Update notes.md frequently, run validation before completion, and create PR when ready.
+SKILLS (auto-invoked when requested):
+- validation - Run comprehensive checks
+- test-runner - Execute tests with analysis
 
-Begin by reviewing the task brief and planning your approach."
+CRITICAL REMINDERS:
+- Update notes.md frequently with decisions and obstacles
+- Run all validation commands before completion
+- If adding env vars: Update .env.example AND docs/environment.md
+- Use TodoWrite to track subtask progress
+- Create PR only when all validation passes
+
+START: Review task brief and plan implementation approach"
 
 # Launch Claude Code with executor context
 claude-code "$INITIAL_PROMPT"

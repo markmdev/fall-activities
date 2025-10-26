@@ -46,7 +46,6 @@ read_file() {
 PROMPT_CONTENT="$(read_file "prompts/reviewer-agent.md")"
 TASK_BRIEF="$(read_file "${TASK_DIR}/${TASK_ID}.yaml")"
 TASK_NOTES="$(read_file "${TASK_DIR}/notes.md")"
-PATCH_CONTENT="$(read_file "${TASK_DIR}/patch.diff")"
 CHECKLIST="$(read_file "agent-work/review-checklist.md")"
 CONVENTIONS="$(read_file "conventions.md")"
 PROJECT_INFO="$(read_file "project.yaml")"
@@ -60,9 +59,6 @@ ${TASK_BRIEF}
 EXECUTOR NOTES:
 ${TASK_NOTES}
 
-PATCH DIFF:
-${PATCH_CONTENT}
-
 REVIEW CHECKLIST:
 ${CHECKLIST}
 
@@ -74,29 +70,38 @@ ${PROJECT_INFO}
 
 ---
 
-You are now operating as the Reviewer agent for ${TASK_ID}.
+AGENT ROLE: Reviewer for ${TASK_ID}
 
-Your workflow:
-1. Review the task brief and executor's notes
-2. Inspect code changes (patch.diff + git diff)
+REVIEW WORKFLOW:
+1. Read task brief and executor's notes.md
+2. Inspect code changes: git diff origin/main...HEAD
 3. Run all validation commands from task YAML
-4. Check for security/privacy/performance issues
-5. Verify documentation is updated
+4. Check security, privacy, performance concerns
+5. Verify documentation updated (including env vars if added)
 6. Confirm YAML statuses match reality
-7. Document findings in review.md
+7. Document findings in review.md with three categories:
+   - Required Changes (blocking)
+   - Suggested Improvements (optional)
+   - Follow-up Tasks (future work)
 8. Comment on GitHub PR with verdict
-9. Commit review artifacts if modified
+9. Commit review.md if modified
 
-Available skills (auto-invoked):
-- validation - Run comprehensive validation suite
-- test-runner - Execute and analyze tests
+SKILLS (auto-invoked when requested):
+- validation - Comprehensive validation suite
+- test-runner - Test execution and analysis
 
-Exit criteria:
+VERDICT OPTIONS:
 - APPROVED: All checks pass, ready to merge
-- CHANGES REQUESTED: Issues found, needs fixes
-- BLOCKED: Critical problems, cannot proceed
+- CHANGES REQUESTED: Issues found, executor must fix
+- BLOCKED: Critical problems prevent merge
 
-Begin by reviewing the executor's work against requirements."
+CRITICAL CHECKS:
+- If env vars added: Verify .env.example AND docs/environment.md updated
+- Security vulnerabilities (auth, data handling, secrets)
+- Test coverage for new functionality
+- Documentation completeness
+
+START: Review executor's work against task requirements"
 
 # Launch Claude Code with reviewer context
 claude-code "$INITIAL_PROMPT"

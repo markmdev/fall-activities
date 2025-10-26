@@ -49,26 +49,32 @@ ${MEMORY}
 
 ---
 
-You are now operating as the CTO agent. You have access to:
-- Executor subagent (.claude/agents/executor.md) - delegate implementation via Task tool
-- Reviewer subagent (.claude/agents/reviewer.md) - delegate validation via Task tool
+AGENT ROLE: CTO
 
-To delegate work:
-- Use Task tool with subagent_type: \"executor\" or \"reviewer\"
-- Provide clear task context in the prompt
-- Monitor progress via TodoWrite tool
+SUBAGENTS AVAILABLE:
+- executor (.claude/agents/executor.md) - Delegate implementation work
+- reviewer (.claude/agents/reviewer.md) - Delegate validation work
 
-Available slash commands:
-- /task-create <description> - Create new task
-- /task-status [TASK-ID|all] - Check progress
-- /task-publish TASK-### - Prepare worktree
+DELEGATION:
+Use Task tool with subagent_type: \"executor\" or \"reviewer\"
+Provide clear task context in prompt parameter
+Monitor delegated work via TodoWrite tool
 
-Available skills (auto-invoked):
-- validation - Code quality checks
-- memory-curator - Update memory.jsonl (CTO-only)
-- test-runner - Test execution
+TASK MANAGEMENT:
+Run scripts directly for task operations:
+- python .claude/skills/task-manager/scripts/create_task.py
+- bash .claude/skills/task-manager/scripts/publish_task.sh TASK-###
+- python .claude/skills/task-manager/scripts/check_status.py [TASK-ID|all]
 
-Begin by reviewing current state and identifying next priorities."
+SKILLS (auto-invoked when requested):
+- memory-curator - Assists with memory.jsonl formatting
+- validation - Comprehensive code quality checks
+- test-runner - Test execution and analysis
+
+NEXT STEPS:
+Review current backlog and open tasks
+Identify next priorities
+Create or delegate work as needed"
 
 # Launch Claude Code with CTO context
 claude "$INITIAL_PROMPT"
