@@ -14,108 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
-      activities: {
+      friend_edges: {
         Row: {
-          created_at: string
-          emoji: string
-          id: string
-          is_active: boolean
-          name: string
-          prompt_template: string
-        }
-        Insert: {
-          created_at?: string
-          emoji: string
-          id?: string
-          is_active?: boolean
-          name: string
-          prompt_template: string
-        }
-        Update: {
-          created_at?: string
-          emoji?: string
-          id?: string
-          is_active?: boolean
-          name?: string
-          prompt_template?: string
-        }
-        Relationships: []
-      }
-      comments: {
-        Row: {
-          content: string
-          created_at: string
-          id: string
-          image_id: string
-          profile_id: string
-          updated_at: string
-        }
-        Insert: {
-          content: string
-          created_at?: string
-          id?: string
-          image_id: string
-          profile_id: string
-          updated_at?: string
-        }
-        Update: {
-          content?: string
-          created_at?: string
-          id?: string
-          image_id?: string
-          profile_id?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "comments_image_id_fkey"
-            columns: ["image_id"]
-            isOneToOne: false
-            referencedRelation: "generated_images"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "comments_profile_id_fkey"
-            columns: ["profile_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      friendships: {
-        Row: {
-          created_at: string
+          accepted_at: string | null
+          created_at: string | null
           friend_id: string
           id: string
-          status: Database["public"]["Enums"]["friendship_status"]
-          user_id: string
+          owner_id: string
+          status: Database["public"]["Enums"]["friendship_status"] | null
+          updated_at: string | null
         }
         Insert: {
-          created_at?: string
+          accepted_at?: string | null
+          created_at?: string | null
           friend_id: string
           id?: string
-          status?: Database["public"]["Enums"]["friendship_status"]
-          user_id: string
+          owner_id: string
+          status?: Database["public"]["Enums"]["friendship_status"] | null
+          updated_at?: string | null
         }
         Update: {
-          created_at?: string
+          accepted_at?: string | null
+          created_at?: string | null
           friend_id?: string
           id?: string
-          status?: Database["public"]["Enums"]["friendship_status"]
-          user_id?: string
+          owner_id?: string
+          status?: Database["public"]["Enums"]["friendship_status"] | null
+          updated_at?: string | null
         }
         Relationships: [
           {
-            foreignKeyName: "friendships_friend_id_fkey"
+            foreignKeyName: "friend_edges_friend_id_fkey"
             columns: ["friend_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "friendships_user_id_fkey"
-            columns: ["user_id"]
+            foreignKeyName: "friend_edges_owner_id_fkey"
+            columns: ["owner_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -128,7 +65,6 @@ export type Database = {
           created_at: string
           creator_id: string
           generation_method: string | null
-          generation_type: Database["public"]["Enums"]["generation_type"]
           id: string
           image_url: string
           is_public: boolean
@@ -143,7 +79,6 @@ export type Database = {
           created_at?: string
           creator_id: string
           generation_method?: string | null
-          generation_type?: Database["public"]["Enums"]["generation_type"]
           id?: string
           image_url: string
           is_public?: boolean
@@ -158,7 +93,6 @@ export type Database = {
           created_at?: string
           creator_id?: string
           generation_method?: string | null
-          generation_type?: Database["public"]["Enums"]["generation_type"]
           id?: string
           image_url?: string
           is_public?: boolean
@@ -170,13 +104,6 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "generated_images_activity_id_fkey"
-            columns: ["activity_id"]
-            isOneToOne: false
-            referencedRelation: "activities"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "generated_images_creator_id_fkey"
             columns: ["creator_id"]
             isOneToOne: false
@@ -185,71 +112,229 @@ export type Database = {
           },
         ]
       }
-      image_participants: {
+      generation_assets: {
         Row: {
-          created_at: string
+          created_at: string | null
           id: string
-          image_id: string
-          profile_id: string
+          public_url: string | null
+          request_id: string
+          scene_snapshot: Json | null
+          storage_path: string
+          updated_at: string | null
+          visibility: Database["public"]["Enums"]["asset_visibility"] | null
         }
         Insert: {
-          created_at?: string
+          created_at?: string | null
           id?: string
-          image_id: string
-          profile_id: string
+          public_url?: string | null
+          request_id: string
+          scene_snapshot?: Json | null
+          storage_path: string
+          updated_at?: string | null
+          visibility?: Database["public"]["Enums"]["asset_visibility"] | null
         }
         Update: {
-          created_at?: string
+          created_at?: string | null
           id?: string
-          image_id?: string
-          profile_id?: string
+          public_url?: string | null
+          request_id?: string
+          scene_snapshot?: Json | null
+          storage_path?: string
+          updated_at?: string | null
+          visibility?: Database["public"]["Enums"]["asset_visibility"] | null
         }
         Relationships: [
           {
-            foreignKeyName: "image_participants_image_id_fkey"
-            columns: ["image_id"]
+            foreignKeyName: "generation_assets_request_id_fkey"
+            columns: ["request_id"]
             isOneToOne: false
-            referencedRelation: "generated_images"
+            referencedRelation: "generation_requests"
             referencedColumns: ["id"]
           },
+        ]
+      }
+      generation_participants: {
+        Row: {
+          added_at: string | null
+          id: string
+          profile_id: string
+          request_id: string
+          role: Database["public"]["Enums"]["participant_role"] | null
+        }
+        Insert: {
+          added_at?: string | null
+          id?: string
+          profile_id: string
+          request_id: string
+          role?: Database["public"]["Enums"]["participant_role"] | null
+        }
+        Update: {
+          added_at?: string | null
+          id?: string
+          profile_id?: string
+          request_id?: string
+          role?: Database["public"]["Enums"]["participant_role"] | null
+        }
+        Relationships: [
           {
-            foreignKeyName: "image_participants_profile_id_fkey"
+            foreignKeyName: "generation_participants_profile_id_fkey"
             columns: ["profile_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "generation_participants_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "generation_requests"
+            referencedColumns: ["id"]
+          },
         ]
       }
-      likes: {
+      generation_requests: {
         Row: {
-          created_at: string
+          completed_at: string | null
+          created_at: string | null
+          creator_id: string
+          custom_prompt: string | null
+          failure_reason: string | null
           id: string
-          image_id: string
-          profile_id: string
+          model_variant_id: string | null
+          primary_photo_id: string | null
+          prompt_template_id: string | null
+          requested_at: string | null
+          status:
+            | Database["public"]["Enums"]["generation_request_status"]
+            | null
+          updated_at: string | null
         }
         Insert: {
-          created_at?: string
+          completed_at?: string | null
+          created_at?: string | null
+          creator_id: string
+          custom_prompt?: string | null
+          failure_reason?: string | null
           id?: string
-          image_id: string
-          profile_id: string
+          model_variant_id?: string | null
+          primary_photo_id?: string | null
+          prompt_template_id?: string | null
+          requested_at?: string | null
+          status?:
+            | Database["public"]["Enums"]["generation_request_status"]
+            | null
+          updated_at?: string | null
         }
         Update: {
-          created_at?: string
+          completed_at?: string | null
+          created_at?: string | null
+          creator_id?: string
+          custom_prompt?: string | null
+          failure_reason?: string | null
           id?: string
-          image_id?: string
-          profile_id?: string
+          model_variant_id?: string | null
+          primary_photo_id?: string | null
+          prompt_template_id?: string | null
+          requested_at?: string | null
+          status?:
+            | Database["public"]["Enums"]["generation_request_status"]
+            | null
+          updated_at?: string | null
         }
         Relationships: [
           {
-            foreignKeyName: "likes_image_id_fkey"
-            columns: ["image_id"]
+            foreignKeyName: "generation_requests_creator_id_fkey"
+            columns: ["creator_id"]
             isOneToOne: false
-            referencedRelation: "generated_images"
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "likes_profile_id_fkey"
+            foreignKeyName: "generation_requests_model_variant_id_fkey"
+            columns: ["model_variant_id"]
+            isOneToOne: false
+            referencedRelation: "model_variants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "generation_requests_primary_photo_id_fkey"
+            columns: ["primary_photo_id"]
+            isOneToOne: false
+            referencedRelation: "profile_photos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      model_variants: {
+        Row: {
+          created_at: string | null
+          id: string
+          is_active: boolean | null
+          provider: string
+          rollout_weight: number | null
+          settings: Json | null
+          updated_at: string | null
+          version: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          provider: string
+          rollout_weight?: number | null
+          settings?: Json | null
+          updated_at?: string | null
+          version: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          provider?: string
+          rollout_weight?: number | null
+          settings?: Json | null
+          updated_at?: string | null
+          version?: string
+        }
+        Relationships: []
+      }
+      profile_photos: {
+        Row: {
+          captured_at: string | null
+          created_at: string | null
+          expires_at: string | null
+          id: string
+          is_primary: boolean | null
+          profile_id: string
+          status: Database["public"]["Enums"]["photo_status"] | null
+          storage_path: string
+          updated_at: string | null
+        }
+        Insert: {
+          captured_at?: string | null
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string
+          is_primary?: boolean | null
+          profile_id: string
+          status?: Database["public"]["Enums"]["photo_status"] | null
+          storage_path: string
+          updated_at?: string | null
+        }
+        Update: {
+          captured_at?: string | null
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string
+          is_primary?: boolean | null
+          profile_id?: string
+          status?: Database["public"]["Enums"]["photo_status"] | null
+          storage_path?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profile_photos_profile_id_fkey"
             columns: ["profile_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -290,51 +375,23 @@ export type Database = {
         }
         Relationships: []
       }
-      source_photos: {
-        Row: {
-          id: string
-          is_primary: boolean
-          profile_id: string
-          storage_path: string
-          uploaded_at: string
-          url: string
-        }
-        Insert: {
-          id?: string
-          is_primary?: boolean
-          profile_id: string
-          storage_path: string
-          uploaded_at?: string
-          url: string
-        }
-        Update: {
-          id?: string
-          is_primary?: boolean
-          profile_id?: string
-          storage_path?: string
-          uploaded_at?: string
-          url?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "source_photos_profile_id_fkey"
-            columns: ["profile_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      current_user_id: { Args: never; Returns: string }
     }
     Enums: {
+      asset_visibility: "private" | "shared"
       friendship_status: "pending" | "accepted" | "blocked"
-      generation_type: "manual" | "suggested"
+      generation_request_status:
+        | "queued"
+        | "processing"
+        | "failed"
+        | "completed"
+      participant_role: "owner" | "friend"
+      photo_status: "active" | "purged"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -462,8 +519,16 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      asset_visibility: ["private", "shared"],
       friendship_status: ["pending", "accepted", "blocked"],
-      generation_type: ["manual", "suggested"],
+      generation_request_status: [
+        "queued",
+        "processing",
+        "failed",
+        "completed",
+      ],
+      participant_role: ["owner", "friend"],
+      photo_status: ["active", "purged"],
     },
   },
 } as const

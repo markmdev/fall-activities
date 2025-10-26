@@ -10,12 +10,12 @@ import type {
 import { JobStatus } from '../jobs/types'
 import {
   createServiceClient,
-  getActivity,
   getProfiles,
   getPrimarySourcePhoto,
   createGenerationRequest,
-  updateGeneratedImage,
-  linkImageParticipants,
+  createGenerationAsset,
+  updateGenerationRequestStatus,
+  linkGenerationParticipants,
   urlToBase64,
   uploadGeneratedImage,
 } from '../supabase'
@@ -65,34 +65,40 @@ export class NanoBananaProvider implements ImageGenerationProvider {
     try {
       const supabase = createServiceClient()
 
-      // Fetch activity details
-      const activity = await getActivity(supabase, params.activityId)
-      if (!activity) {
-        throw new Error(`Activity not found: ${params.activityId}`)
-      }
-
       // Fetch participant profiles
       const participants = await getProfiles(supabase, params.participantIds)
       if (participants.length === 0) {
         throw new Error('No participants found')
       }
 
-      // Fetch creator's primary source photo (fresh webcam selfie)
-      const creatorSourcePhoto = await getPrimarySourcePhoto(
+      // Fetch creator's primary source photo storage path
+      const creatorPhotoPath = await getPrimarySourcePhoto(
         supabase,
         params.creatorId
       )
-      if (!creatorSourcePhoto) {
+      if (!creatorPhotoPath) {
         throw new Error(
           'No source photo found. Please capture a photo using your camera.'
         )
       }
 
+      // Generate signed URL for creator's photo
+      // TODO: Use @fall-activities/storage service once TASK-014 merges
+      const creatorUrlResponse = await supabase.storage
+        .from('profile-photos')
+        .createSignedUrl(creatorPhotoPath, 3600)
+
+      if (!creatorUrlResponse.data?.signedUrl) {
+        throw new Error('Failed to generate signed URL for creator photo')
+      }
+
+      const creatorUrlData = creatorUrlResponse.data
+
       // Build photo URLs: creator uses fresh selfie, friends use avatars
       const chosenSourceUrls: string[] = []
       for (const p of participants) {
         if (p.id === params.creatorId) {
-          chosenSourceUrls.push(creatorSourcePhoto)
+          chosenSourceUrls.push(creatorUrlData.signedUrl)
         } else if (p.avatar_url) {
           chosenSourceUrls.push(p.avatar_url)
         }
@@ -107,12 +113,13 @@ export class NanoBananaProvider implements ImageGenerationProvider {
         chosenSourceUrls.map((url) => urlToBase64(url))
       )
 
-      // Build prompt
+      // Build prompt (use activityName from params or default)
+      const activityName = params.activityName || 'enjoying a fall activity'
       const participantNames = participants.map((p) => p.display_name).join(', ')
       const peopleCount = participants.length
       const peopleWord = peopleCount === 1 ? 'person' : `${peopleCount} friends`
 
-      const prompt = `Create a photorealistic image of ${peopleWord} ${activity.prompt_template}. ${
+      const prompt = `Create a photorealistic image of ${peopleWord} ${activityName}. ${
         peopleCount > 1 ? 'Ensure all faces are clearly visible and recognizable. ' : ''
       }The scene should have a cozy fall atmosphere with warm lighting. Make it look natural and authentic. Square composition (1:1 aspect ratio).`
 
@@ -157,7 +164,7 @@ export class NanoBananaProvider implements ImageGenerationProvider {
       }
 
       // Upload to storage
-      const fileName = `${activity.name.toLowerCase().replace(/\s+/g, '-')}-${participantNames
+      const fileName = `${activityName.toLowerCase().replace(/\s+/g, '-')}-${participantNames
         .toLowerCase()
         .replace(/\s+/g, '-')}`
       const imageUrl = await uploadGeneratedImage(
@@ -166,26 +173,47 @@ export class NanoBananaProvider implements ImageGenerationProvider {
         fileName
       )
 
-      // Create database record
-      const generatedImage = await createGenerationRequest(supabase, {
+      // Create generation request record
+      const generationRequest = await createGenerationRequest(supabase, {
         creatorId: params.creatorId,
-        activityId: params.activityId,
-        status: 'completed',
-        jobId,
+        customPrompt: prompt,
       })
 
-      if (!generatedImage) {
+      if (!generationRequest) {
         throw new Error('Failed to create generation request record')
       }
 
-      // Update with image URL and prompt
-      await updateGeneratedImage(supabase, generatedImage.id, {
-        imageUrl,
-        prompt,
+      // Create generation asset record
+      const asset = await createGenerationAsset(supabase, {
+        requestId: generationRequest.id,
+        storagePath: fileName,
+        publicUrl: imageUrl,
+        sceneSnapshot: {
+          activityName,
+          participantNames,
+          modelId: 'gemini-2.5-flash-image',
+        },
+        visibility: 'shared',
       })
 
+      if (!asset) {
+        throw new Error('Failed to create generation asset record')
+      }
+
+      // Update request status to completed
+      await updateGenerationRequestStatus(
+        supabase,
+        generationRequest.id,
+        'completed'
+      )
+
       // Link participants
-      await linkImageParticipants(supabase, generatedImage.id, params.participantIds)
+      await linkGenerationParticipants(
+        supabase,
+        generationRequest.id,
+        params.participantIds,
+        params.creatorId
+      )
 
       const elapsedTime = ((Date.now() - startTime) / 1000).toFixed(2)
       console.log(`[${this.name}] Single-stage generation completed in ${elapsedTime}s`)
@@ -295,26 +323,48 @@ export class NanoBananaProvider implements ImageGenerationProvider {
         fileName
       )
 
-      // Create database record
-      const generatedImage = await createGenerationRequest(supabase, {
+      // Create generation request record
+      const generationRequest = await createGenerationRequest(supabase, {
         creatorId: params.creatorId,
-        activityId: params.activityId,
-        status: 'completed',
-        jobId,
+        customPrompt: multiUserPrompt,
       })
 
-      if (!generatedImage) {
+      if (!generationRequest) {
         throw new Error('Failed to create generation request record')
       }
 
-      // Update with image URL and prompt
-      await updateGeneratedImage(supabase, generatedImage.id, {
-        imageUrl,
-        prompt: multiUserPrompt,
+      // Create generation asset record
+      const asset = await createGenerationAsset(supabase, {
+        requestId: generationRequest.id,
+        storagePath: fileName,
+        publicUrl: imageUrl,
+        sceneSnapshot: {
+          activityName: params.activityName,
+          participantCount: params.participantCount,
+          modelId: 'gemini-2.5-flash-image',
+          compositeType: 'multi-user',
+        },
+        visibility: 'shared',
       })
 
+      if (!asset) {
+        throw new Error('Failed to create generation asset record')
+      }
+
+      // Update request status to completed
+      await updateGenerationRequestStatus(
+        supabase,
+        generationRequest.id,
+        'completed'
+      )
+
       // Link participants
-      await linkImageParticipants(supabase, generatedImage.id, params.participantIds)
+      await linkGenerationParticipants(
+        supabase,
+        generationRequest.id,
+        params.participantIds,
+        params.creatorId
+      )
 
       const elapsedTime = ((Date.now() - startTime) / 1000).toFixed(2)
       console.log(`[${this.name}] Composite generation completed in ${elapsedTime}s`)

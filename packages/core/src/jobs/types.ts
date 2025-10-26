@@ -26,10 +26,11 @@ export const JobStatusSchema = z.enum([
  * Single image generation parameters
  */
 export const SingleGenerationParamsSchema = z.object({
-  activityId: z.string().uuid(),
+  activityId: z.string().uuid().optional(), // Optional - for backward compatibility
+  activityName: z.string().optional(), // Activity name for prompt generation
   participantIds: z.array(z.string().uuid()).min(1),
   creatorId: z.string().uuid(),
-  generationType: z.enum(['manual', 'suggested']),
+  generationType: z.enum(['manual', 'suggested']).optional(),
 })
 
 export type SingleGenerationParams = z.infer<typeof SingleGenerationParamsSchema>
@@ -42,7 +43,7 @@ export const CompositeGenerationParamsSchema = z.object({
   participantAvatarBase64: z.array(z.string()).min(1),
   activityName: z.string(),
   participantCount: z.number().int().positive(),
-  activityId: z.string().uuid(),
+  activityId: z.string().uuid().optional(), // Optional - for backward compatibility
   creatorId: z.string().uuid(),
   participantIds: z.array(z.string().uuid()).min(1),
 })
