@@ -1,6 +1,6 @@
 id: TASK-017
 title: Refactor NanoBananaProvider to pure business logic
-status: pending
+status: completed
 summary: |
   Refactor NanoBananaProvider from fake async orchestration to pure synchronous business logic. Current implementation mixes concerns - it generates jobIds, creates database records, fetches data, and tracks status. This violates clean architecture where packages/core should contain ONLY pure business logic execution.
 
