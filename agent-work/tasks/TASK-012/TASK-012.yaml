@@ -1,0 +1,82 @@
+id: TASK-012
+title: Truncate Database Tables for Clean Production Start
+status: pending
+summary: |
+  Remove all hackathon test data from the database to start with a clean slate for
+  production. The existing data is from a hackathon prototype and is not needed for
+  the production launch. This ensures clean data for API development and testing.
+
+  Context: After TASK-011 schema migration, the database contains ~158 rows of test
+  data from the hackathon prototype (4 profiles, 34 photos, 6 friend edges, 24
+  generation requests/assets, 55 participants, 1 model variant). This test data is
+  irrelevant for production and should be removed before building production features.
+
+  Impact: Provides clean database state for API endpoint development (TASK-013, 014)
+  and frontend integration. Ensures no test data contamination in production environment.
+
+  Alignment: Cleanup task before Phase 2 API development. Allows fresh start with
+  proper production data validation.
+
+requirements:
+  - id: R1
+    description: Truncate all user-generated data tables (profiles, profile_photos, friend_edges, generation_requests, generation_assets, generation_participants) via Supabase MCP
+    status: todo
+  - id: R2
+    description: Retain system configuration tables (model_variants) with existing data
+    status: todo
+  - id: R3
+    description: Verify all tables are empty (except model_variants) after truncation
+    status: todo
+  - id: R4
+    description: Document the truncation in docs/data-model.md with date and rationale
+    status: todo
+
+deliverables:
+  - Supabase migration or SQL script to truncate tables (via mcp__supabase__execute_sql or apply_migration)
+  - Validation report showing row counts = 0 for all user tables
+  - Updated docs/data-model.md noting data cleanup and fresh start
+  - Migration summary in agent-work/tasks/TASK-012/notes.md
+
+implementation_notes:
+  - Use Supabase MCP tools (mcp__supabase__execute_sql) to truncate tables
+  - Use TRUNCATE CASCADE to handle foreign key dependencies automatically
+  - Truncate in order to respect foreign key constraints, or use CASCADE
+  - Tables to truncate (in dependency order):
+    1. generation_participants (references generation_requests + profiles)
+    2. generation_assets (references generation_requests)
+    3. generation_requests (references profiles + profile_photos + model_variants)
+    4. friend_edges (references profiles)
+    5. profile_photos (references profiles)
+    6. profiles (base table)
+  - DO NOT truncate model_variants (system configuration data)
+  - DO NOT truncate legacy tables (generated_images can be truncated if still exists)
+  - After truncation, verify RLS policies still enforced (truncate doesn't affect policies)
+  - Consider using a single TRUNCATE with CASCADE for simplicity:
+    TRUNCATE profiles CASCADE;
+  - Document that this is a one-time cleanup, not a recurring operation
+  - No rollback needed (test data is intentionally deleted)
+
+validation:
+  commands:
+    - Use mcp__supabase__list_tables to verify tables still exist
+    - Use mcp__supabase__execute_sql to verify row counts = 0
+  manual_steps:
+    - Verify profiles table is empty
+    - Verify profile_photos table is empty
+    - Verify friend_edges table is empty
+    - Verify generation_requests table is empty
+    - Verify generation_assets table is empty
+    - Verify generation_participants table is empty
+    - Verify model_variants table still has 1 row (Nano Banana default)
+    - Verify RLS policies still enabled on all tables
+    - Check Supabase dashboard for confirmation
+
+resources:
+  docs:
+    - docs/data-model.md (update with cleanup notes)
+    - docs/gap-analysis.md (context on why cleanup needed)
+  code_paths:
+    - None (database-only operation)
+
+review:
+  checklist: agent-work/review-checklist.md
