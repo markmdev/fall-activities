@@ -1,6 +1,6 @@
 id: TASK-016
 title: Fix RLS policies and remove dead activityId code
-status: pending
+status: completed
 summary: |
   Fix broken RLS policy in storage bucket configuration that references non-existent `friends` table (should be `friend_edges`) and remove dead `activityId` code that references the dropped `activities` table. These issues were introduced during TASK-011 migration and TASK-013 implementation.
 
@@ -13,25 +13,25 @@ summary: |
 requirements:
   - id: R1
     description: Fix bucket-setup.sql line 80 - change `public.friends` to `public.friend_edges`
-    status: todo
+    status: done
   - id: R2
     description: Update RLS policy to use correct friend_edges columns (user_id, friend_id, status)
-    status: todo
+    status: done
   - id: R3
     description: Remove activityId from SingleGenerationParamsSchema in packages/core/src/jobs/types.ts
-    status: todo
+    status: done
   - id: R4
     description: Remove activityId from CompositeGenerationParamsSchema in packages/core/src/jobs/types.ts
-    status: todo
+    status: done
   - id: R5
     description: Remove activityId logging from NanoBananaProvider.ts (line 61)
-    status: todo
+    status: done
   - id: R6
     description: Search codebase for any other references to activities table or activityId and remove them
-    status: todo
+    status: done
   - id: R7
     description: Apply fixed RLS policy to Supabase using MCP tools
-    status: todo
+    status: done
 
 deliverables:
   - Updated bucket-setup.sql with correct friend_edges table reference
