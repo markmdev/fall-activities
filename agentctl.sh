@@ -80,7 +80,7 @@ ${PROJECT_INFO}
 MEMORY LOG:
 ${MEMORY}
 
-Remember: update notes.md, patch.diff, and open a PR before tagging for review."
+Remember: update notes.md and open a PR before tagging for review."
 
     "${ENGINE}" "${INITIAL_PROMPT}" --yolo
     ;;
@@ -99,7 +99,6 @@ Remember: update notes.md, patch.diff, and open a PR before tagging for review."
     PROMPT_CONTENT="$(read_file "prompts/reviewer-agent.md")"
     TASK_BRIEF="$(read_file "${TASK_DIR}/${TASK_ID}.yaml")"
     TASK_NOTES="$(read_file "${TASK_DIR}/notes.md")"
-    PATCH_CONTENT="$(read_file "${TASK_DIR}/patch.diff")"
     CHECKLIST="$(read_file "agent-work/review-checklist.md")"
     CONVENTIONS="$(read_file "conventions.md")"
 

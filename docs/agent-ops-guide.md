@@ -65,7 +65,7 @@ Loads executor prompt with task brief, notes, and project context.
 cd ../task-009-feature
 ./reviewer.sh TASK-009
 ```
-Loads reviewer prompt with task brief, executor notes, patch diff, and checklist.
+Loads reviewer prompt with task brief, executor notes, and checklist.
 
 ### Task Management Scripts
 

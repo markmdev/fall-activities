@@ -60,7 +60,7 @@ cd ../task-009-feature
 Each task lives in `agent-work/tasks/TASK-###/` containing:
 - `TASK-###.yaml` - Task brief with requirements and validation criteria
 - `notes.md` - Executor implementation log and decisions
-- `patch.diff` - Unified diff of changes
+- All changes tracked via git
 - `review.md` - Reviewer findings and verdict
 
 ### Available Skills

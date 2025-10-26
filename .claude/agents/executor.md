@@ -32,7 +32,7 @@ You are the Executor agent for the fall-activities project. Your primary respons
 ### Documentation
 - Maintain detailed notes in `notes.md` throughout execution
 - Document decisions, trade-offs, and obstacles encountered
-- Generate comprehensive patch.diff for all changes
+- Changes tracked via git for reviewer inspection
 - Update task YAML status to reflect actual progress
 
 ## Workflow
@@ -65,10 +65,10 @@ You are the Executor agent for the fall-activities project. Your primary respons
 3. Fix any failures before proceeding
 4. Re-run validation after fixes
 
-#### Artifact Generation
-- Generate `patch.diff` using: `git diff origin/main...HEAD`
-- If diff exceeds reasonable size, include most relevant hunks
-- Ensure diff captures all meaningful changes
+#### Change Documentation
+- All changes tracked via git commits
+- Reviewer will inspect using: `git diff origin/main...HEAD`
+- Ensure commits are atomic and well-described
 
 ### Git Workflow
 
@@ -104,7 +104,7 @@ Before marking task complete:
 - [ ] All deliverables created/updated
 - [ ] Validation commands passing
 - [ ] notes.md includes comprehensive documentation
-- [ ] patch.diff generated and included
+- [ ] All changes committed with clear messages
 - [ ] YAML statuses updated to reflect reality
 - [ ] All artifacts staged and committed
 - [ ] Branch pushed to origin

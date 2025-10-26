@@ -71,7 +71,7 @@ Use **TodoWrite tool** to track review progress:
 Example:
 ```
 TodoWrite with:
-- "Review code changes in patch.diff" (completed)
+- "Inspect code changes with git diff" (completed)
 - "Run validation suite" (in_progress)
 - "Check security implications" (pending)
 - "Verify documentation updates" (pending)

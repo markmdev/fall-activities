@@ -63,8 +63,7 @@ fall-activities/
         └── TASK-###/
             ├── TASK-###.yaml
             ├── notes.md
-            ├── review.md
-            └── patch.diff
+            └── review.md
 ```
 
 ## Common Workflows

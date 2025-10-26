@@ -228,7 +228,7 @@ CTO Session (main)
 3. **Use Reviewer for validation**: QA, security checks, approval/rejection
 4. **Maintain separation of concerns**: Each agent has specific responsibilities
 5. **Document decisions**: CTO updates memory.jsonl for important insights
-6. **Update task artifacts**: notes.md, review.md, patch.diff for traceability
+6. **Update task artifacts**: notes.md, review.md for traceability
 
 ## Troubleshooting
 

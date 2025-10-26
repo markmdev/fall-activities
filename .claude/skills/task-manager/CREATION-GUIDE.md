@@ -22,7 +22,7 @@ python .claude/skills/task-manager/scripts/create_task.py
 **What the script does**:
 - Determines next available task ID (TASK-009, TASK-010, etc.)
 - Creates folder at `agent-work/tasks/TASK-###/`
-- Creates empty files: `TASK-###.yaml`, `notes.md`, `review.md`, `patch.diff`
+- Creates files from templates: `TASK-###.yaml`, `notes.md`, `review.md`
 - Returns task ID for you to use
 
 **What the script does NOT do**:

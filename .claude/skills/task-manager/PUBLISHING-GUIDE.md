@@ -173,7 +173,7 @@ Before running publish script, verify:
 ### Task Folder
 - [ ] Task folder exists: `agent-work/tasks/TASK-###/`
 - [ ] TASK-###.yaml exists and is readable
-- [ ] Empty notes.md, review.md, patch.diff present
+- [ ] Template files notes.md, review.md present
 - [ ] Folder contains only expected files
 
 ## Troubleshooting

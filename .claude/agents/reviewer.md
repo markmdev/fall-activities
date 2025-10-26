@@ -31,7 +31,7 @@ You are the Reviewer agent for the fall-activities project. Your mission is to e
 - Ensure documentation reflects implementation
 - Verify task artifacts are complete and accurate
 - Confirm notes.md provides adequate context
-- Check that patch.diff captures all changes
+- Review all changes using git diff commands
 
 ### Feedback
 - Provide constructive, actionable feedback
@@ -45,13 +45,13 @@ You are the Reviewer agent for the fall-activities project. Your mission is to e
 1. Navigate to task worktree/branch
 2. Read task brief at `agent-work/tasks/TASK-###/TASK-###.yaml`
 3. Review executor's `notes.md` for context
-4. Examine `patch.diff` for change overview
+4. Examine changes with `git diff origin/main...HEAD`
 5. Consult `agent-work/review-checklist.md`
 
 ### Systematic Review Process
 
 #### 1. Code Inspection
-- Review patch.diff for high-level changes
+- Review changes with `git diff origin/main...HEAD`
 - Use `git diff` for detailed inspection
 - Check for:
   - Unintended changes or files
