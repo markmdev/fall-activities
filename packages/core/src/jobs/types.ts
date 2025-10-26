@@ -1,7 +1,98 @@
 import { z } from 'zod'
 
 /**
- * Job status enumeration
+ * Job Types - Pure Business Logic Layer
+ *
+ * LAYER 1 - PURE EXECUTION (packages/core)
+ *
+ * These types support pure image generation execution only.
+ * Job orchestration (creation, tracking, status management) belongs
+ * in Layer 2 (API) and Layer 3 (Worker).
+ *
+ * Removed from this layer:
+ * - JobStatus enum (no status tracking in core)
+ * - jobId generation (no job management in core)
+ * - SingleGenerationParams/CompositeGenerationParams (consolidated)
+ * - GenerationJob (returns GenerationResult instead)
+ * - GenerationStatus (no status tracking in core)
+ * - QueueJob (belongs in worker layer)
+ */
+
+/**
+ * Generation parameters schema
+ *
+ * All inputs required for pure image generation execution.
+ * Caller must provide ALL data (no database fetches).
+ */
+export const GenerationParamsSchema = z.object({
+  /**
+   * Theme/activity name for prompt generation
+   */
+  themeName: z.string().min(1),
+
+  /**
+   * Creator's photo as base64 string (fresh selfie)
+   */
+  creatorPhotoBase64: z.string().min(1),
+
+  /**
+   * Participant photos as base64 strings (friend avatars)
+   */
+  participantPhotosBase64: z.array(z.string().min(1)),
+
+  /**
+   * Optional custom prompt override
+   */
+  customPrompt: z.string().optional(),
+})
+
+export type GenerationParams = z.infer<typeof GenerationParamsSchema>
+
+/**
+ * Pure generation result schema
+ *
+ * Output from pure image generation execution.
+ * No job tracking, no storage URLs, no database IDs.
+ */
+export const GenerationResultSchema = z.object({
+  /**
+   * Generated image as base64 string
+   */
+  imageBase64: z.string().min(1),
+
+  /**
+   * Final prompt used for generation
+   */
+  prompt: z.string().min(1),
+
+  /**
+   * Model identifier (e.g., 'gemini-2.5-flash-image')
+   */
+  modelId: z.string().min(1),
+
+  /**
+   * Optional metadata (generation timestamp, config, etc.)
+   */
+  metadata: z.record(z.unknown()).optional(),
+})
+
+export type GenerationResult = z.infer<typeof GenerationResultSchema>
+
+/**
+ * DEPRECATED TYPES - For backward compatibility only
+ *
+ * These types are deprecated and should not be used in new code.
+ * They exist only to prevent breaking changes in other packages
+ * until those packages are updated to use the new architecture.
+ *
+ * Migration path:
+ * - Remove jobId-based patterns from calling code
+ * - Use GenerationParams -> GenerationResult directly
+ * - Move job orchestration to API/Worker layers
+ */
+
+/**
+ * @deprecated Use direct function calls instead of job tracking
  */
 export const JobStatus = {
   PENDING: 'pending',
@@ -10,10 +101,13 @@ export const JobStatus = {
   FAILED: 'failed',
 } as const
 
+/**
+ * @deprecated Use direct function calls instead of job tracking
+ */
 export type JobStatusType = typeof JobStatus[keyof typeof JobStatus]
 
 /**
- * Zod schema for job status
+ * @deprecated Use direct function calls instead of job tracking
  */
 export const JobStatusSchema = z.enum([
   JobStatus.PENDING,
@@ -23,35 +117,39 @@ export const JobStatusSchema = z.enum([
 ])
 
 /**
- * Single image generation parameters
+ * @deprecated Use GenerationParams instead
  */
 export const SingleGenerationParamsSchema = z.object({
-  activityId: z.string().uuid().optional(), // Optional - for backward compatibility
-  activityName: z.string().optional(), // Activity name for prompt generation
+  activityName: z.string().optional(),
   participantIds: z.array(z.string().uuid()).min(1),
   creatorId: z.string().uuid(),
   generationType: z.enum(['manual', 'suggested']).optional(),
 })
 
+/**
+ * @deprecated Use GenerationParams instead
+ */
 export type SingleGenerationParams = z.infer<typeof SingleGenerationParamsSchema>
 
 /**
- * Composite (two-stage) image generation parameters
+ * @deprecated Use GenerationParams instead
  */
 export const CompositeGenerationParamsSchema = z.object({
   sceneImageBase64: z.string(),
   participantAvatarBase64: z.array(z.string()).min(1),
   activityName: z.string(),
   participantCount: z.number().int().positive(),
-  activityId: z.string().uuid().optional(), // Optional - for backward compatibility
   creatorId: z.string().uuid(),
   participantIds: z.array(z.string().uuid()).min(1),
 })
 
+/**
+ * @deprecated Use GenerationParams instead
+ */
 export type CompositeGenerationParams = z.infer<typeof CompositeGenerationParamsSchema>
 
 /**
- * Generation job result
+ * @deprecated Use GenerationResult instead
  */
 export const GenerationJobSchema = z.object({
   jobId: z.string(),
@@ -65,10 +163,13 @@ export const GenerationJobSchema = z.object({
   }).optional(),
 })
 
+/**
+ * @deprecated Use GenerationResult instead
+ */
 export type GenerationJob = z.infer<typeof GenerationJobSchema>
 
 /**
- * Generation status response
+ * @deprecated Job status tracking belongs in API/Worker layers
  */
 export const GenerationStatusSchema = z.object({
   jobId: z.string(),
@@ -80,10 +181,13 @@ export const GenerationStatusSchema = z.object({
   updatedAt: z.string().datetime(),
 })
 
+/**
+ * @deprecated Job status tracking belongs in API/Worker layers
+ */
 export type GenerationStatus = z.infer<typeof GenerationStatusSchema>
 
 /**
- * Job payload for queue worker
+ * @deprecated Job queuing belongs in Worker layer
  */
 export const JobPayloadSchema = z.discriminatedUnion('type', [
   z.object({
@@ -96,10 +200,13 @@ export const JobPayloadSchema = z.discriminatedUnion('type', [
   }),
 ])
 
+/**
+ * @deprecated Job queuing belongs in Worker layer
+ */
 export type JobPayload = z.infer<typeof JobPayloadSchema>
 
 /**
- * Queue job wrapper
+ * @deprecated Job queuing belongs in Worker layer
  */
 export const QueueJobSchema = z.object({
   id: z.string(),
@@ -112,4 +219,7 @@ export const QueueJobSchema = z.object({
   processedAt: z.string().datetime().optional(),
 })
 
+/**
+ * @deprecated Job queuing belongs in Worker layer
+ */
 export type QueueJob = z.infer<typeof QueueJobSchema>

@@ -29,7 +29,6 @@ describe('Job Types', () => {
   describe('SingleGenerationParamsSchema', () => {
     it('should validate valid single generation params', () => {
       const validParams = {
-        activityId: '123e4567-e89b-12d3-a456-426614174000',
         participantIds: ['123e4567-e89b-12d3-a456-426614174001'],
         creatorId: '123e4567-e89b-12d3-a456-426614174002',
         generationType: 'manual' as const,
@@ -41,8 +40,7 @@ describe('Job Types', () => {
 
     it('should reject invalid UUIDs', () => {
       const invalidParams = {
-        activityId: 'not-a-uuid',
-        participantIds: ['123e4567-e89b-12d3-a456-426614174001'],
+        participantIds: ['not-a-uuid'],
         creatorId: '123e4567-e89b-12d3-a456-426614174002',
         generationType: 'manual' as const,
       }
@@ -52,7 +50,6 @@ describe('Job Types', () => {
 
     it('should reject empty participant array', () => {
       const invalidParams = {
-        activityId: '123e4567-e89b-12d3-a456-426614174000',
         participantIds: [],
         creatorId: '123e4567-e89b-12d3-a456-426614174002',
         generationType: 'manual' as const,
@@ -63,7 +60,6 @@ describe('Job Types', () => {
 
     it('should reject invalid generation type', () => {
       const invalidParams = {
-        activityId: '123e4567-e89b-12d3-a456-426614174000',
         participantIds: ['123e4567-e89b-12d3-a456-426614174001'],
         creatorId: '123e4567-e89b-12d3-a456-426614174002',
         generationType: 'invalid' as const,
@@ -80,7 +76,6 @@ describe('Job Types', () => {
         participantAvatarBase64: ['iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='],
         activityName: 'Pumpkin Carving',
         participantCount: 2,
-        activityId: '123e4567-e89b-12d3-a456-426614174000',
         creatorId: '123e4567-e89b-12d3-a456-426614174001',
         participantIds: ['123e4567-e89b-12d3-a456-426614174002', '123e4567-e89b-12d3-a456-426614174003'],
       }
@@ -95,7 +90,6 @@ describe('Job Types', () => {
         participantAvatarBase64: [],
         activityName: 'Pumpkin Carving',
         participantCount: 2,
-        activityId: '123e4567-e89b-12d3-a456-426614174000',
         creatorId: '123e4567-e89b-12d3-a456-426614174001',
         participantIds: ['123e4567-e89b-12d3-a456-426614174002'],
       }
@@ -109,7 +103,6 @@ describe('Job Types', () => {
         participantAvatarBase64: ['base64string'],
         activityName: 'Pumpkin Carving',
         participantCount: 0,
-        activityId: '123e4567-e89b-12d3-a456-426614174000',
         creatorId: '123e4567-e89b-12d3-a456-426614174001',
         participantIds: ['123e4567-e89b-12d3-a456-426614174002'],
       }
@@ -200,7 +193,6 @@ describe('Job Types', () => {
       const validPayload = {
         type: 'single' as const,
         params: {
-          activityId: '123e4567-e89b-12d3-a456-426614174000',
           participantIds: ['123e4567-e89b-12d3-a456-426614174001'],
           creatorId: '123e4567-e89b-12d3-a456-426614174002',
           generationType: 'manual' as const,
@@ -219,7 +211,6 @@ describe('Job Types', () => {
           participantAvatarBase64: ['base64string'],
           activityName: 'Pumpkin Carving',
           participantCount: 2,
-          activityId: '123e4567-e89b-12d3-a456-426614174000',
           creatorId: '123e4567-e89b-12d3-a456-426614174001',
           participantIds: ['123e4567-e89b-12d3-a456-426614174002'],
         },
@@ -246,7 +237,6 @@ describe('Job Types', () => {
         payload: {
           type: 'single' as const,
           params: {
-            activityId: '123e4567-e89b-12d3-a456-426614174000',
             participantIds: ['123e4567-e89b-12d3-a456-426614174001'],
             creatorId: '123e4567-e89b-12d3-a456-426614174002',
             generationType: 'manual' as const,
@@ -269,7 +259,6 @@ describe('Job Types', () => {
         payload: {
           type: 'single' as const,
           params: {
-            activityId: '123e4567-e89b-12d3-a456-426614174000',
             participantIds: ['123e4567-e89b-12d3-a456-426614174001'],
             creatorId: '123e4567-e89b-12d3-a456-426614174002',
             generationType: 'manual' as const,

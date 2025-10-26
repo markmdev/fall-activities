@@ -2,8 +2,8 @@
 -- This file documents the required storage buckets and their policies
 -- Buckets should be created via Supabase dashboard or CLI
 
--- Bucket: profile-photos
--- Description: Private bucket for user profile photos
+-- Bucket: selfies
+-- Description: Private bucket for user selfie uploads (ephemeral source photos for generation)
 -- Settings:
 --   - Public: false
 --   - File size limit: 10MB
@@ -18,33 +18,33 @@
 
 -- Row Level Security Policies
 
--- Policy: Users can upload their own profile photos
--- Bucket: profile-photos
-CREATE POLICY "Users can upload own profile photos"
+-- Policy: Users can upload their own selfies
+-- Bucket: selfies
+CREATE POLICY "Users can upload own selfies"
 ON storage.objects FOR INSERT
 TO authenticated
 WITH CHECK (
-  bucket_id = 'profile-photos' AND
+  bucket_id = 'selfies' AND
   auth.uid()::text = (storage.foldername(name))[1]
 );
 
--- Policy: Users can read their own profile photos
--- Bucket: profile-photos
-CREATE POLICY "Users can read own profile photos"
+-- Policy: Users can read their own selfies
+-- Bucket: selfies
+CREATE POLICY "Users can read own selfies"
 ON storage.objects FOR SELECT
 TO authenticated
 USING (
-  bucket_id = 'profile-photos' AND
+  bucket_id = 'selfies' AND
   auth.uid()::text = (storage.foldername(name))[1]
 );
 
--- Policy: Users can delete their own profile photos
--- Bucket: profile-photos
-CREATE POLICY "Users can delete own profile photos"
+-- Policy: Users can delete their own selfies
+-- Bucket: selfies
+CREATE POLICY "Users can delete own selfies"
 ON storage.objects FOR DELETE
 TO authenticated
 USING (
-  bucket_id = 'profile-photos' AND
+  bucket_id = 'selfies' AND
   auth.uid()::text = (storage.foldername(name))[1]
 );
 
@@ -77,13 +77,13 @@ TO authenticated
 USING (
   bucket_id = 'generated-images' AND
   EXISTS (
-    SELECT 1 FROM public.friends
-    WHERE (
-      (user_id = auth.uid() AND friend_id = (storage.foldername(name))[1]::uuid)
+    SELECT 1 FROM public.friend_edges
+    WHERE status = 'accepted'
+    AND (
+      (owner_id = auth.uid() AND friend_id = (storage.foldername(name))[1]::uuid)
       OR
-      (friend_id = auth.uid() AND user_id = (storage.foldername(name))[1]::uuid)
+      (owner_id = (storage.foldername(name))[1]::uuid AND friend_id = auth.uid())
     )
-    AND status = 'accepted'
   )
 );
 

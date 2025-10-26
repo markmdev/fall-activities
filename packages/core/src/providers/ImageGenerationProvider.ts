@@ -1,22 +1,83 @@
-import type {
-  SingleGenerationParams,
-  CompositeGenerationParams,
-  GenerationJob,
-  GenerationStatus,
-} from '../jobs/types.js'
+/**
+ * ImageGenerationProvider Interface
+ *
+ * LAYER 1 - PURE BUSINESS LOGIC (packages/core)
+ *
+ * This interface defines pure image generation execution. Implementations:
+ * - Accept ALL inputs as parameters (no database fetches)
+ * - Return ONLY generation results (no status tracking)
+ * - Execute synchronously (caller waits for completion)
+ * - Contain NO orchestration logic (job creation, status updates)
+ *
+ * Orchestration responsibilities (Layer 2/3 - API/Worker):
+ * - Creating generation_request records
+ * - Fetching user profiles and photos
+ * - Uploading generated images to storage
+ * - Tracking job status and progress
+ * - Linking participants to generations
+ *
+ * Architecture:
+ * Layer 1 (Core) - Pure execution: generate(params) -> result
+ * Layer 2 (API) - Job creation: POST /generations -> 202 with jobId
+ * Layer 3 (Worker) - Orchestration: fetch data -> call core -> save result
+ */
+
+/**
+ * Parameters for image generation
+ */
+export interface GenerationParams {
+  /**
+   * Theme/activity name for prompt generation
+   * Examples: "Halloween", "Christmas", "enjoying a fall picnic"
+   */
+  themeName: string
+
+  /**
+   * Creator's photo as base64 string (fresh selfie from current request)
+   */
+  creatorPhotoBase64: string
+
+  /**
+   * Participant photos as base64 strings (friend avatars)
+   */
+  participantPhotosBase64: string[]
+
+  /**
+   * Optional custom prompt override
+   */
+  customPrompt?: string
+}
+
+/**
+ * Pure generation result (no job tracking, no URLs)
+ */
+export interface GenerationResult {
+  /**
+   * Generated image as base64 string
+   */
+  imageBase64: string
+
+  /**
+   * Final prompt used for generation
+   */
+  prompt: string
+
+  /**
+   * Model identifier (e.g., 'gemini-2.5-flash-image')
+   */
+  modelId: string
+
+  /**
+   * Optional metadata (generation timestamp, config, etc.)
+   */
+  metadata?: Record<string, unknown>
+}
 
 /**
  * ImageGenerationProvider interface
  *
- * Abstract interface for image generation providers. Implementations can use
- * different model backends (Gemini Nano Banana, Flux, DALL-E, etc.) while
- * maintaining a consistent API for the application layer.
- *
- * This enables:
- * - Provider abstraction and swapping
- * - Feature flags for A/B testing different models
- * - Weighted routing across multiple providers
- * - Fallback strategies when primary provider fails
+ * Pure business logic abstraction for image generation providers.
+ * Enables provider swapping, A/B testing, and fallback strategies.
  */
 export interface ImageGenerationProvider {
   /**
@@ -25,33 +86,13 @@ export interface ImageGenerationProvider {
   readonly name: string
 
   /**
-   * Generate a single image with participants doing an activity
+   * Generate image from theme and participant photos
    *
-   * This is the legacy single-stage workflow where the provider
-   * composites user photos directly into a generated scene.
+   * Pure function: input params → call AI API → return result
+   * NO side effects (database writes, job tracking, storage uploads)
    *
-   * @param params - Generation parameters
-   * @returns Promise resolving to generation job status
+   * @param params - Generation parameters with all required inputs
+   * @returns Promise resolving to pure generation result
    */
-  generateSingle(params: SingleGenerationParams): Promise<GenerationJob>
-
-  /**
-   * Generate composite image from pre-generated scene and user avatars
-   *
-   * This is the two-stage workflow:
-   * 1. Scene generation (handled separately, e.g., via Imagen)
-   * 2. User compositing (handled by this method)
-   *
-   * @param params - Composite generation parameters including scene and avatars
-   * @returns Promise resolving to generation job status
-   */
-  generateComposite(params: CompositeGenerationParams): Promise<GenerationJob>
-
-  /**
-   * Get the current status of a generation job
-   *
-   * @param jobId - Job identifier
-   * @returns Promise resolving to current job status
-   */
-  getStatus(jobId: string): Promise<GenerationStatus>
+  generate(params: GenerationParams): Promise<GenerationResult>
 }
