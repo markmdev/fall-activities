@@ -45,6 +45,18 @@ SUPABASE_SERVICE_ROLE_KEY=eyJhbGc...
 # Get from: Supabase Dashboard → Project Settings → API → service_role key
 # WARNING: This key bypasses RLS. Never expose to client-side code.
 
+# QStash Job Queue (required for image generation)
+QSTASH_TOKEN=your_qstash_token
+# Get from: Upstash Console → QStash → API Keys
+
+QSTASH_CURRENT_SIGNING_KEY=your_current_signing_key
+QSTASH_NEXT_SIGNING_KEY=your_next_signing_key
+# Get from: Upstash Console → QStash → Signing Keys
+
+WORKER_URL=http://localhost:3001
+# Local: http://localhost:3001
+# Production: https://api.fall-activities.com
+
 # Server Configuration (optional)
 PORT=3001
 NODE_ENV=development
@@ -57,6 +69,10 @@ WEB_URL=https://fall-activities.com
 - `CLERK_SECRET_KEY` - Verifies JWT tokens from Clerk authentication
 - `SUPABASE_URL` - Your Supabase project URL
 - `SUPABASE_SERVICE_ROLE_KEY` - Backend access key (bypasses RLS)
+- `QSTASH_TOKEN` - Upstash QStash API token for job queue
+- `QSTASH_CURRENT_SIGNING_KEY` - QStash signature verification (current key)
+- `QSTASH_NEXT_SIGNING_KEY` - QStash signature verification (next key for rotation)
+- `WORKER_URL` - Base URL for worker endpoints
 
 See `docs/environment.md` and `.env.example` for complete documentation.
 
@@ -171,11 +187,179 @@ curl -H "Authorization: Bearer <your_clerk_token>" \
 - `404` - Profile not found for authenticated user
 - `500` - Internal server error
 
+##### POST /api/v1/generations
+
+Create a new async image generation request. Accepts a selfie upload, theme selection, and optional participants.
+
+**Request:**
+- Method: `POST`
+- Headers: `Authorization: Bearer <clerk_token>`, `Content-Type: multipart/form-data`
+- Body:
+  - `selfie` (File, required) - JPEG/PNG/WebP image, max 10MB
+  - `themeId` (UUID string, required) - Theme ID from themes table
+  - `participantIds` (JSON array of UUIDs, optional) - Friend profiles to include, max 10
+  - `customPrompt` (string, optional) - Custom prompt override, max 500 chars
+
+**Success Response (202 Accepted):**
+```json
+{
+  "jobId": "550e8400-e29b-41d4-a716-446655440000",
+  "status": "queued",
+  "statusUrl": "/v1/generations/550e8400-e29b-41d4-a716-446655440000"
+}
+```
+
+**Error Responses:**
+- `400` - Invalid request (missing selfie, invalid theme ID, invalid participant IDs, image too large)
+- `401` - Missing/invalid authentication
+- `403` - Participant is not an accepted friend
+- `404` - Theme not found or participant not found
+- `500` - Storage upload failed or QStash job enqueue failed
+
+**Example:**
+```bash
+curl -X POST http://localhost:3001/api/v1/generations \
+  -H "Authorization: Bearer <clerk_token>" \
+  -F "selfie=@/path/to/selfie.jpg" \
+  -F "themeId=550e8400-e29b-41d4-a716-446655440000" \
+  -F 'participantIds=["friend-uuid-1", "friend-uuid-2"]' \
+  -F "customPrompt=Create a spooky Halloween scene"
+```
+
+##### GET /api/v1/generations/:id
+
+Get status and details of a specific generation request. Returns signed URLs for completed images (1 hour expiry).
+
+**Success Response (200):**
+```json
+{
+  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "status": "completed",
+  "createdAt": "2025-10-26T12:00:00.000Z",
+  "completedAt": "2025-10-26T12:00:30.000Z",
+  "failureReason": null,
+  "theme": {
+    "id": "theme-uuid",
+    "name": "Halloween",
+    "slug": "halloween",
+    "description": "Spooky Halloween theme"
+  },
+  "assets": [
+    {
+      "id": "asset-uuid",
+      "url": "https://supabase.co/storage/v1/object/sign/generated-images/...",
+      "createdAt": "2025-10-26T12:00:30.000Z"
+    }
+  ]
+}
+```
+
+**Status Values:**
+- `queued` - Request created, waiting for worker to pick up
+- `processing` - Worker is generating the image
+- `completed` - Generation successful, assets available
+- `failed` - Generation failed, see `failureReason`
+
+**Error Responses:**
+- `400` - Invalid generation ID format
+- `401` - Missing/invalid authentication
+- `403` - Not authorized to access this generation (not the creator)
+- `404` - Generation request not found
+
+##### GET /api/v1/generations
+
+List the authenticated user's generation requests with pagination and filtering.
+
+**Query Parameters:**
+- `limit` (number, optional) - Results per page (1-100, default 20)
+- `offset` (number, optional) - Offset for pagination (default 0)
+- `status` (string, optional) - Filter by status (queued/processing/completed/failed)
+
+**Success Response (200):**
+```json
+{
+  "data": [
+    {
+      "id": "550e8400-e29b-41d4-a716-446655440000",
+      "status": "completed",
+      "createdAt": "2025-10-26T12:00:00.000Z",
+      "theme": {
+        "id": "theme-uuid",
+        "name": "Halloween",
+        "slug": "halloween"
+      }
+    }
+  ],
+  "pagination": {
+    "limit": 20,
+    "offset": 0,
+    "total": 42
+  }
+}
+```
+
+**Example:**
+```bash
+curl "http://localhost:3001/api/v1/generations?limit=10&status=completed" \
+  -H "Authorization: Bearer <clerk_token>"
+```
+
 ##### Future Endpoints
 
 - `GET /api/v1/friends` - List friends
-- `POST /api/v1/generations` - Create generation
 - `GET /api/v1/assets` - List assets
+
+#### Worker Routes
+
+Worker endpoints are internal routes called by QStash for async job processing. They use QStash signature verification instead of Clerk auth.
+
+##### POST /worker/process-generation
+
+Process a queued generation request. Called automatically by QStash after job is enqueued.
+
+**Request:**
+- Method: `POST`
+- Headers: `upstash-signature` (QStash signature, required)
+- Body:
+  ```json
+  {
+    "requestId": "550e8400-e29b-41d4-a716-446655440000"
+  }
+  ```
+
+**Flow:**
+1. Verify QStash signature
+2. Fetch generation_request with theme, selfie, participants
+3. Skip if already processing/completed (idempotency)
+4. Update status to `processing`
+5. Download creator selfie from storage
+6. Download participant avatars from storage
+7. Convert images to base64
+8. Call NanoBananaProvider.generate() with params
+9. Upload generated image to storage
+10. Create generation_assets record
+11. Update status to `completed`
+12. On error: Update status to `failed`, return 500 (triggers QStash retry)
+
+**Success Response (200):**
+```json
+{
+  "success": true,
+  "requestId": "550e8400-e29b-41d4-a716-446655440000",
+  "imageUrl": "https://supabase.co/storage/v1/object/public/generated-images/..."
+}
+```
+
+**Error Responses:**
+- `400` - Invalid job payload
+- `401` - Missing/invalid QStash signature
+- `404` - Generation request not found
+- `500` - Generation failed (triggers QStash retry)
+
+**QStash Configuration:**
+- Retries: 3 attempts with exponential backoff
+- Signature verification: Current + next keys for zero-downtime rotation
+- Idempotency: Worker skips requests already processing/completed
 
 ## Architecture
 
@@ -187,18 +371,28 @@ apps/api/
 │   ├── index.ts              # Main server entry point
 │   ├── middleware/
 │   │   ├── auth.ts           # Clerk JWT authentication
+│   │   ├── qstash-verify.ts  # QStash signature verification
 │   │   └── error-handler.ts  # Global error handling
 │   ├── routes/
 │   │   ├── health.ts         # Health check endpoint
-│   │   └── v1/
-│   │       └── index.ts      # API v1 routes
+│   │   ├── v1/
+│   │   │   ├── index.ts      # API v1 routes
+│   │   │   ├── me.ts         # User profile endpoint
+│   │   │   └── generations.ts # Generation endpoints
+│   │   └── worker/
+│   │       ├── index.ts      # Worker routes
+│   │       └── process-generation.ts # Generation worker
 │   ├── lib/
-│   │   └── supabase.ts       # Supabase client factory
+│   │   ├── supabase.ts       # Supabase client factory
+│   │   └── qstash.ts         # QStash client wrapper
+│   ├── schemas/
+│   │   └── generation.ts     # Zod validation schemas
 │   └── types/
 │       └── index.ts          # API-specific types
 ├── tests/
 │   ├── health.test.ts        # Health endpoint tests
-│   └── auth.test.ts          # Auth middleware tests
+│   ├── auth.test.ts          # Auth middleware tests
+│   └── generations.test.ts   # Generation endpoints tests
 ├── package.json
 ├── tsconfig.json
 ├── vitest.config.ts

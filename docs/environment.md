@@ -25,7 +25,10 @@ Centralized reference for environment variables used by the Fall Activities mono
 | `SENTRY_ORG` | Build-time | Build | Sentry organization slug | From Sentry organization settings |
 | `SENTRY_PROJECT` | Build-time | Build | Sentry project slug | From Sentry project settings |
 | `API_SESSION_SECRET` (planned) | TBD | Server | `apps/api` (Hono session signing) | Generate via `openssl rand -hex 32` when API scaffolds |
-| `QSTASH_TOKEN` (planned) | TBD | Server | `apps/api` queue workers | Upstash dashboard once background jobs are enabled |
+| `QSTASH_TOKEN` | Yes | Server | `apps/api` QStash client for job queue | Upstash Console → QStash → API Keys → Copy token |
+| `QSTASH_CURRENT_SIGNING_KEY` | Yes | Server | `apps/api` QStash signature verification | Upstash Console → QStash → Signing Keys → Current key |
+| `QSTASH_NEXT_SIGNING_KEY` | Yes | Server | `apps/api` QStash signature verification | Upstash Console → QStash → Signing Keys → Next key |
+| `WORKER_URL` | Yes | Server | `apps/api` Worker endpoint base URL | Production: `https://api.fall-activities.com`, Dev: `http://localhost:3001` |
 
 - The Supabase anon/public keys appear twice (client + server) because Next.js needs separate copies for SSR and browser clients.
 - Keep the service-role key (`SUPABASE_SERVICE_ROLE_KEY`) restricted to server environments; never expose it to client bundles.
@@ -59,6 +62,38 @@ Centralized reference for environment variables used by the Fall Activities mono
 - `GOOGLE_GENAI_API_KEY` lives in Google AI Studio → API Keys. Restrict the key to the intended project where possible.
 - Rotate keys periodically (recommended quarterly) or when a leak is suspected. Update all environments and redeploy the app.
 - For future model providers (Flux, etc.), add their keys to `.env.example` and expand the matrix here.
+
+### QStash Queue & Background Jobs
+QStash provides the async job queue for image generation. The API creates generation requests and enqueues jobs, while the worker endpoint processes them asynchronously.
+
+#### Local Development
+- `QSTASH_TOKEN` - API token for publishing jobs to the queue
+- `QSTASH_CURRENT_SIGNING_KEY` - Current signing key for webhook signature verification
+- `QSTASH_NEXT_SIGNING_KEY` - Next signing key (supports zero-downtime key rotation)
+- `WORKER_URL` - Base URL where worker endpoints are hosted (e.g., `http://localhost:3001`)
+
+All keys are obtained from Upstash Console → QStash dashboard.
+
+#### Production Setup
+1. Create QStash account at console.upstash.com
+2. Navigate to QStash section
+3. Copy API token to `QSTASH_TOKEN`
+4. Copy both signing keys (`QSTASH_CURRENT_SIGNING_KEY`, `QSTASH_NEXT_SIGNING_KEY`)
+5. Set `WORKER_URL` to production API base URL (e.g., `https://api.fall-activities.com`)
+6. Configure environment variables in deployment platform (Vercel, Fly.io, etc.)
+
+#### Signature Verification
+Worker endpoints use QStash signature verification to ensure requests are authentic:
+- Both current and next signing keys support zero-downtime key rotation
+- Requests without valid signatures are rejected with 401 Unauthorized
+- Never expose signing keys to client bundles
+
+#### Key Rotation
+To rotate QStash signing keys:
+1. Generate new keys in Upstash Console → QStash → Signing Keys
+2. Update `QSTASH_CURRENT_SIGNING_KEY` and `QSTASH_NEXT_SIGNING_KEY` in all environments
+3. Redeploy API to activate new keys
+4. QStash uses both keys during transition period (zero-downtime rotation)
 
 ### Sentry Monitoring
 Sentry captures both server-side and client-side errors when DSNs are present. All variables live in the deployment platform (Vercel today) and should **not** be committed to the repository.

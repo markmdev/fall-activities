@@ -1,6 +1,6 @@
 id: TASK-018
 title: Implement QStash integration and /v1/generations endpoints
-status: pending
+status: completed
 summary: |
   Implement async image generation workflow with Upstash QStash queue system and /v1/generations API endpoints. This is the critical path blocker for the entire async generation architecture.
 
@@ -13,34 +13,34 @@ summary: |
 requirements:
   - id: R1
     description: Integrate Upstash QStash client with environment configuration (QSTASH_TOKEN, QSTASH_CURRENT_SIGNING_KEY, QSTASH_NEXT_SIGNING_KEY, WORKER_URL)
-    status: todo
+    status: done
   - id: R2
     description: Implement POST /v1/generations endpoint - accepts multipart/form-data with selfie image, themeId, participantIds[], customPrompt (optional), validates auth, uploads selfie to storage, creates generation_request record (status=queued), enqueues QStash job, returns 202 Accepted with jobId
-    status: todo
+    status: done
   - id: R3
     description: Implement GET /v1/generations/:id endpoint - fetches generation_request with related theme, selfie, assets, participants, returns status (queued/processing/completed/failed) with signed URLs for completed images
-    status: todo
+    status: done
   - id: R4
     description: Implement GET /v1/generations endpoint - lists user's generation requests with pagination (limit, offset), filtering by status, ordered by created_at desc, includes preview data
-    status: todo
+    status: done
   - id: R5
     description: Implement POST /worker/process-generation endpoint - verifies QStash signature, fetches request data, calls packages/core NanoBananaProvider.generate(), uploads result to storage, creates generation_assets record, updates request status, handles retries on failure
-    status: todo
+    status: done
   - id: R6
     description: Add request validation schemas with Zod for all endpoints (image type/size validation, themeId existence, participantIds valid UUIDs)
-    status: todo
+    status: done
   - id: R7
     description: Add comprehensive error handling - 400 for validation errors, 401 for auth failures, 404 for missing resources, 500 for internal errors, all with structured error responses
-    status: todo
+    status: done
   - id: R8
     description: Write unit tests for all endpoints with mocked QStash, Supabase, and storage services, achieving 80%+ coverage
-    status: todo
+    status: done
   - id: R9
     description: Update OpenAPI spec with new endpoints, request/response schemas, and example payloads
-    status: todo
+    status: done
   - id: R10
     description: Document QStash setup, worker deployment, and environment variables in docs/environment.md and apps/api/README.md
-    status: todo
+    status: done
 
 deliverables:
   - apps/api/src/lib/qstash.ts - QStash client wrapper with signature verification

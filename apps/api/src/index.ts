@@ -8,6 +8,7 @@ import { swaggerUI } from "@hono/swagger-ui"
 import { errorHandler } from "./middleware/error-handler.js"
 import { registerHealthRoutes } from "./routes/health.js"
 import { registerV1Routes } from "./routes/v1/index.js"
+import { registerWorkerRoutes } from "./routes/worker/index.js"
 
 // Create the main Hono app with OpenAPI support
 const app = new OpenAPIHono()
@@ -30,6 +31,7 @@ app.use(
 // Register routes
 registerHealthRoutes(app)
 registerV1Routes(app)
+registerWorkerRoutes(app)
 
 // Serve OpenAPI documentation at /doc
 app.doc("/doc", {
