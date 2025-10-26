@@ -288,7 +288,133 @@ Fixed BOTH `generateSingle()` and `generateComposite()` methods:
 - **Commits**: 7 (including critical error-handling fix)
 - **Status**: Updated with database consistency fix, ready for final review
 
+## Critical Bug Fix - Storage Path Mismatch (2025-10-25)
+
+### Issue Identified
+CTO identified critical data integrity bug during final review:
+- `uploadGeneratedImage()` generates unique filename with timestamp: `generated/pumpkin-carving-jane-doe-1698312345678.png`
+- But `generateSingle()` and `generateComposite()` stored only the base filename: `pumpkin-carving-jane-doe`
+- **Result**: Database `storagePath` field doesn't match actual file location in storage
+- **Impact**: Any code trying to fetch or delete assets via stored path will fail
+
+### Root Cause
+- `uploadGeneratedImage()` in utils.ts:
+  - Adds `generated/` prefix
+  - Appends timestamp to filename
+  - Returns only `publicUrl` (not the actual storage path)
+- NanoBananaProvider methods:
+  - Store `storagePath: fileName` (WITHOUT prefix or timestamp)
+  - This creates database records pointing to non-existent paths
+
+### Example of Mismatch
+```typescript
+// What was stored in DB:
+storagePath: "pumpkin-carving-jane-doe"
+
+// Where file actually is:
+"generated/pumpkin-carving-jane-doe-1698312345678.png"
+```
+
+### Solution Applied (Option 1 - Recommended)
+Modified `uploadGeneratedImage()` to return both public URL and actual storage path from Supabase response:
+
+**File: packages/core/src/supabase/utils.ts**
+```typescript
+// Before: Only returned string
+export async function uploadGeneratedImage(
+  client: TypedSupabaseClient,
+  imageBase64: string,
+  fileName: string
+): Promise<string> {
+  // ... upload logic ...
+  return publicUrlData.publicUrl
+}
+
+// After: Returns object with both values
+export async function uploadGeneratedImage(
+  client: TypedSupabaseClient,
+  imageBase64: string,
+  fileName: string
+): Promise<{ publicUrl: string; storagePath: string }> {
+  // ... upload logic ...
+  return {
+    publicUrl: publicUrlData.publicUrl,
+    storagePath: data.path,  // Actual path from Supabase
+  }
+}
+```
+
+**File: packages/core/src/providers/NanoBananaProvider.ts**
+
+Updated both `generateSingle()` and `generateComposite()` to use the returned storage path:
+
+```typescript
+// Before:
+const imageUrl = await uploadGeneratedImage(supabase, generatedImageBase64, fileName)
+const asset = await createGenerationAsset(supabase, {
+  requestId: generationRequest.id,
+  storagePath: fileName,  // WRONG - missing prefix and timestamp
+  publicUrl: imageUrl,
+  // ...
+})
+
+// After:
+const uploadResult = await uploadGeneratedImage(supabase, generatedImageBase64, fileName)
+const asset = await createGenerationAsset(supabase, {
+  requestId: generationRequest.id,
+  storagePath: uploadResult.storagePath,  // CORRECT - actual path
+  publicUrl: uploadResult.publicUrl,
+  // ...
+})
+```
+
+### Changes Applied
+
+**Modified Files:**
+1. `/Users/mark/fall-activities-root/fall-activities/packages/core/src/supabase/utils.ts`
+   - Line 266: Changed return type from `Promise<string>` to `Promise<{ publicUrl: string; storagePath: string }>`
+   - Lines 292-295: Return object with both publicUrl and storagePath (from `data.path`)
+
+2. `/Users/mark/fall-activities-root/fall-activities/packages/core/src/providers/NanoBananaProvider.ts`
+   - **generateSingle()** method:
+     - Line 172: Changed `const imageUrl` to `const uploadResult`
+     - Line 191: Use `uploadResult.storagePath` instead of `fileName`
+     - Line 192: Use `uploadResult.publicUrl` instead of `imageUrl`
+     - Line 223: Use `uploadResult.publicUrl` for job status
+     - Line 228: Use `uploadResult.publicUrl` for return value
+
+   - **generateComposite()** method:
+     - Line 333: Changed `const imageUrl` to `const uploadResult`
+     - Line 352: Use `uploadResult.storagePath` instead of `fileName`
+     - Line 353: Use `uploadResult.publicUrl` instead of `imageUrl`
+     - Line 385: Use `uploadResult.publicUrl` for job status
+     - Line 390: Use `uploadResult.publicUrl` for return value
+
+### Validation After Fix
+- **pnpm --filter @fall-activities/core lint**: ✅ PASSED
+- **pnpm --filter @fall-activities/core build**: ✅ PASSED (TypeScript clean)
+
+### Impact
+- **Data Integrity**: Database now stores actual storage paths matching file locations
+- **Asset Retrieval**: Future code can fetch assets using stored paths
+- **Asset Deletion**: Cleanup operations will target correct file paths
+- **Debugging**: Storage paths in DB accurately reflect where files exist
+
+### Why This Was Critical
+Without this fix:
+- Any asset fetch operation would fail (file not found at stored path)
+- Storage cleanup would leave orphaned files
+- Asset management endpoints would be broken
+- Data inconsistency between DB and storage layer
+
+With this fix:
+- `generation_assets.storage_path` accurately references file location
+- All CRUD operations on assets will work correctly
+- Storage and database stay in sync
+
 ### Final Status
-All requirements complete with critical bug fix applied. Database state now stays consistent with reality when generation failures occur. No orphaned records, all failures properly logged with error reasons.
+All requirements complete with both critical bug fixes applied:
+1. Database consistency fix - Failed generations properly marked with error reasons
+2. Storage path fix - Database records reference actual file locations
 
 Ready for review.
