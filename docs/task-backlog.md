@@ -12,7 +12,7 @@
 - [x] Unblock `pnpm --filter web build` (see TASK-005).
 
 ## Backend
-- [ ] Scaffold Hono app (`apps/api`) with base middleware (logging, error handling, auth).
+- [X] Scaffold Hono app (`apps/api`) with base middleware (logging, error handling, auth).
 - [ ] Implement Clerk session verification and Supabase RLS policies for friends/generations.
 - [ ] Design migration scripts for new tables and legacy renames (`generation_requests`, `generation_assets`, `friend_edges`, `profile_photos`, `model_variants`).
 - [ ] Integrate queue worker for asynchronous model execution (QStash or Supabase Queues).

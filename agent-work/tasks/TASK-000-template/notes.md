@@ -1,5 +1,16 @@
-# Notes Template
+# Executor Notes for TASK-###
 
-- Use this file to jot down decisions, follow-ups, questions, and risks as you work.
-- Keep entries timestamped when practical.
-- Summaries here should stay concise—details belong in code comments or linked docs.
+## Approach
+[To be filled by executor]
+
+## Changes Made
+[To be filled by executor]
+
+## Validation Results
+[To be filled by executor]
+
+## Obstacles & Solutions
+[To be filled by executor]
+
+## Outcome
+[To be filled by executor]
