@@ -238,6 +238,48 @@ Only `/test-agent` remains for testing delegation. Task management now uses Skil
 - Creating PRs with comprehensive notes
 - **Cannot** modify memory.jsonl or review.md
 
+#### CRITICAL: Avoid Legacy Code Cargo-Culting
+
+**DO NOT blindly copy patterns from legacy code when implementing new architecture.**
+
+When implementing tasks:
+
+1. **Read architecture docs FIRST** before looking at existing code
+   - Review `docs/architecture-plan.md`, `docs/data-model.md`, `docs/refactor-roadmap.md`
+   - Understand NEW schema, NEW patterns, NEW responsibilities
+
+2. **Explicitly compare old vs new** when referencing legacy code
+   - If looking at `apps/web` code: Ask "Does this pattern still apply to new architecture?"
+   - If old code queries dropped tables: Do NOT replicate
+   - If old code mixes concerns: Separate them in new implementation
+
+3. **Design for new architecture, not old patterns**
+   - Example: packages/core is pure business logic (synchronous execution)
+   - Do NOT add fake async patterns (jobIds, status tracking) that belong in API layer
+   - Do NOT create database records just because old code did
+   - Respect layer boundaries: core = execution, API = orchestration
+
+4. **Question patterns that seem wrong**
+   - If you find yourself creating records AFTER work completes → STOP
+   - If fetching from tables that were dropped → STOP
+   - If mixing orchestration with business logic → STOP
+   - Ask CTO for clarification in task brief
+
+**Red flags indicating cargo-cult programming:**
+- ❌ Referencing tables that don't exist in new schema
+- ❌ Creating database records after operations complete (backwards flow)
+- ❌ Mixing job orchestration with pure business logic
+- ❌ Copying parameter names from old code without understanding purpose
+- ❌ Implementing "fake async" patterns (jobIds that complete immediately)
+
+**Proper approach:**
+- ✅ Design from requirements and architecture docs
+- ✅ Reference legacy code ONLY to understand business intent, not implementation
+- ✅ Adapt patterns to new architecture, don't copy verbatim
+- ✅ Verify your design respects layer boundaries and separation of concerns
+
+**Recent example (TASK-013):** Executor copied synchronous Next.js patterns into packages/core, creating fake async processing, backwards request creation, and references to dropped tables. Proper approach: Design pure business logic functions, let API layer handle orchestration.
+
 ### Reviewer Agent
 - Code quality and security review
 - Running validation and tests
