@@ -197,4 +197,123 @@ All deliverables created:
 - pnpm test: ✅ Passed (44/44 tests)
 - pnpm build: ✅ Passed (TypeScript compilation clean)
 
-Ready for approval and merge.
+## CRITICAL FIX: Data Leak in Purge Logic
+
+### Issue: Database Marked Purged But Files Remain in Storage
+**File**: packages/core/src/storage/purge-expired-photos.ts
+**Severity**: CRITICAL - Data Leak Vulnerability
+
+**Problem Description**:
+The original purgeExpiredPhotos() function had a critical data leak bug:
+
+1. Fetched expired photos from database
+2. Attempted to delete files from storage in batch using `StorageService.purgeExpiredPhotos()`
+3. If batch deletion threw error, catch block logged but continued
+4. Code **unconditionally** updated ALL fetched records to `status='purged'`
+5. Result: Database shows "purged" but files remain in storage
+6. Those records would never retry because they're marked as purged
+
+**Data Leak Impact**:
+- User profile photos remain accessible after "deletion"
+- Privacy violation: expired photos persist in storage
+- Compliance risk: data retention policy not enforced
+- Files accumulate without cleanup retry mechanism
+
+**Root Cause**:
+```typescript
+// BAD: Batch delete with unconditional database update
+try {
+  purgedCount = await storageService.purgeExpiredPhotos(storagePaths);
+} catch (error) {
+  console.error('Failed to purge photos from storage:', error);
+  errorCount = storagePaths.length;
+}
+
+// Always runs, even if deletion failed
+const photoIds = expiredPhotos.map(photo => photo.id);
+await supabase
+  .from('profile_photos')
+  .update({ status: 'purged' })
+  .in('id', photoIds); // Marks ALL as purged, even failed ones
+```
+
+**Fix Strategy**:
+Implemented individual file deletion with success tracking (Option 1 from CTO review):
+
+1. Track `successfullyDeleted` array - only add IDs after storage deletion succeeds
+2. Track `failed` array for monitoring/logging
+3. Delete files individually to isolate failures
+4. Only update database for photos **actually deleted** from storage
+5. Use `.in('id', successfullyDeleted)` instead of updating all fetched photos
+6. Return `{ purged, failed }` counts for monitoring
+
+**Fixed Implementation**:
+```typescript
+const successfullyDeleted: string[] = [];
+const failed: string[] = [];
+
+// Delete individually to track successes
+for (const photo of expiredPhotos) {
+  if (!photo.storage_path) {
+    failed.push(photo.id);
+    continue;
+  }
+
+  try {
+    await storageService.delete({
+      bucket: StorageBucket.PROFILE_PHOTOS,
+      paths: [photo.storage_path]
+    });
+    successfullyDeleted.push(photo.id);
+  } catch (error) {
+    console.error(`Failed to delete photo ${photo.id}:`, error);
+    failed.push(photo.id);
+    // Continue to try other photos
+  }
+}
+
+// ONLY update database for successfully deleted files
+if (successfullyDeleted.length > 0) {
+  await supabase
+    .from('profile_photos')
+    .update({ status: 'purged' })
+    .in('id', successfullyDeleted); // Only IDs actually deleted
+}
+```
+
+**Key Changes**:
+1. Individual deletion loop instead of batch operation
+2. Explicit success/failure tracking arrays
+3. Database update conditional on `successfullyDeleted.length > 0`
+4. Use `.in('id', successfullyDeleted)` to update only verified deletions
+5. Return type changed to `{ purged: number; failed: number }`
+6. Added CRITICAL comment in code explaining data leak prevention
+
+**Test Coverage**:
+Created comprehensive test file: `packages/core/tests/storage/purge-expired-photos.test.ts`
+
+12 tests covering:
+- ✅ All deletions succeed - all marked purged
+- ✅ Partial deletion failures - only successes marked purged
+- ✅ All deletions fail - no database updates
+- ✅ Photos without storage_path - handled gracefully
+- ✅ Empty result set - no operations
+- ✅ Database query failures - proper error throw
+- ✅ Database update failures - logged but continues (safer than reverse)
+- ✅ Mixed success/failure scenarios - correct tracking
+- ✅ Scheduled handler success/failure/partial cases
+- ✅ Unknown error handling
+
+**Validation Results (Post-Data-Leak-Fix)**:
+- pnpm lint: ✅ Passed (0 errors)
+- pnpm test: ✅ Passed (56/56 tests - added 12 new purge tests)
+- pnpm build: ✅ Passed (TypeScript compilation clean)
+
+**Design Philosophy**:
+Database status must reflect reality. Never mark as purged unless storage deletion succeeds. This ensures:
+- Failed deletions can retry on next purge run
+- No phantom "purged" records with files in storage
+- Data retention compliance enforced properly
+- User privacy protected by actual deletion
+
+Ready for re-review and merge.

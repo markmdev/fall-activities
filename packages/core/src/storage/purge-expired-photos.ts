@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { StorageService } from './StorageService.js';
+import { StorageBucket } from './types.js';
 
 /**
  * Purge expired profile photos from storage
@@ -7,17 +8,18 @@ import { StorageService } from './StorageService.js';
  *
  * Algorithm:
  * 1. Query profile_photos table for records where status='active' AND expires_at < NOW()
- * 2. Extract storage paths from these records
- * 3. Delete files from storage using StorageService
- * 4. Update database records to status='purged'
+ * 2. Delete files from storage individually, tracking successes
+ * 3. ONLY update database records to status='purged' for successfully deleted files
+ *
+ * CRITICAL: Database status must reflect reality. Never mark as purged unless
+ * storage deletion succeeds to prevent data leaks.
  *
  * @param supabase - Supabase client instance
- * @returns Object with counts of processed and purged photos
+ * @returns Object with counts of purged and failed photos
  */
 export async function purgeExpiredPhotos(supabase: SupabaseClient): Promise<{
-  processed: number;
   purged: number;
-  errors: number;
+  failed: number;
 }> {
   const storageService = new StorageService(supabase);
 
@@ -33,40 +35,52 @@ export async function purgeExpiredPhotos(supabase: SupabaseClient): Promise<{
   }
 
   if (!expiredPhotos || expiredPhotos.length === 0) {
-    return { processed: 0, purged: 0, errors: 0 };
+    return { purged: 0, failed: 0 };
   }
 
-  const storagePaths = expiredPhotos
-    .map(photo => photo.storage_path)
-    .filter((path): path is string => !!path);
+  const successfullyDeleted: string[] = [];
+  const failed: string[] = [];
 
-  let purgedCount = 0;
-  let errorCount = 0;
+  // Delete from storage individually to track successes
+  for (const photo of expiredPhotos) {
+    if (!photo.storage_path) {
+      // Skip photos without storage path
+      failed.push(photo.id);
+      console.warn(`Photo ${photo.id} has no storage_path, skipping`);
+      continue;
+    }
 
-  // Delete from storage
-  try {
-    purgedCount = await storageService.purgeExpiredPhotos(storagePaths);
-  } catch (error) {
-    console.error('Failed to purge photos from storage:', error);
-    errorCount = storagePaths.length;
+    try {
+      await storageService.delete({
+        bucket: StorageBucket.PROFILE_PHOTOS,
+        paths: [photo.storage_path]
+      });
+      successfullyDeleted.push(photo.id);
+    } catch (error) {
+      console.error(`Failed to delete photo ${photo.id} at ${photo.storage_path}:`, error);
+      failed.push(photo.id);
+      // Continue to try other photos
+    }
   }
 
-  // Update database records
-  const photoIds = expiredPhotos.map(photo => photo.id);
-  const { error: updateError } = await supabase
-    .from('profile_photos')
-    .update({ status: 'purged' })
-    .in('id', photoIds);
+  // ONLY update database for successfully deleted files
+  if (successfullyDeleted.length > 0) {
+    const { error: updateError } = await supabase
+      .from('profile_photos')
+      .update({ status: 'purged' })
+      .in('id', successfullyDeleted); // Only IDs that were actually deleted
 
-  if (updateError) {
-    console.error('Failed to update photo records:', updateError);
-    errorCount += photoIds.length;
+    if (updateError) {
+      console.error('Failed to update purged photo status:', updateError);
+      // If database update fails, these files are deleted from storage but DB still shows active
+      // This is safer than the reverse (DB shows purged but files remain)
+      // A subsequent run will fail to find the files but can handle that gracefully
+    }
   }
 
   return {
-    processed: expiredPhotos.length,
-    purged: purgedCount,
-    errors: errorCount
+    purged: successfullyDeleted.length,
+    failed: failed.length
   };
 }
 
@@ -80,12 +94,14 @@ export async function scheduledPurgeHandler(supabase: SupabaseClient) {
 
     console.log('Purge job completed:', {
       timestamp: new Date().toISOString(),
-      ...result
+      purged: result.purged,
+      failed: result.failed
     });
 
     return {
       success: true,
-      ...result
+      purged: result.purged,
+      failed: result.failed
     };
   } catch (error) {
     console.error('Purge job failed:', error);
