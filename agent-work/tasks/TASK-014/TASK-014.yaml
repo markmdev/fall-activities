@@ -1,6 +1,6 @@
 id: TASK-014
 title: Implement Supabase Storage Service with Signed URLs
-status: pending
+status: completed
 summary: |
   Implement Supabase Storage integration for secure image upload, retrieval, and
   lifecycle management with signed URLs. This provides the storage layer needed for
@@ -21,25 +21,25 @@ summary: |
 requirements:
   - id: R1
     description: Create Supabase Storage buckets for profile-photos and generated-images with proper policies
-    status: todo
+    status: done
   - id: R2
     description: Implement storage service in packages/core with upload, getSignedUrl, delete, and listFiles methods
-    status: todo
+    status: done
   - id: R3
     description: Add image validation (file type, size limits, dimensions check) before upload
-    status: todo
+    status: done
   - id: R4
     description: Generate signed URLs with configurable expiry (default 1 hour for images, 7 days for photos)
-    status: todo
+    status: done
   - id: R5
     description: Implement automatic purge logic for expired profile_photos based on expires_at column
-    status: todo
+    status: done
   - id: R6
     description: Add unit tests for storage service methods with mocked Supabase client
-    status: todo
+    status: done
   - id: R7
     description: Document storage service usage and bucket policies in packages/core/README.md
-    status: todo
+    status: done
 
 deliverables:
   - Supabase Storage bucket configuration (created via Supabase dashboard or MCP if available)
