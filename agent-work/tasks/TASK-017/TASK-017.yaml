@@ -13,28 +13,28 @@ summary: |
 requirements:
   - id: R1
     description: Remove jobId generation and in-memory tracking from generateSingle() and generateComposite()
-    status: todo
+    status: done
   - id: R2
     description: Change method signatures to accept photos as base64 parameters (not fetch from database)
-    status: todo
+    status: done
   - id: R3
     description: Remove all database writes (createGenerationRequest, createGenerationAsset, linkGenerationParticipants, updateGenerationRequestStatus)
-    status: todo
+    status: done
   - id: R4
     description: Return pure GenerationResult object - { imageBase64, prompt, modelId, metadata }
-    status: todo
+    status: done
   - id: R5
     description: Make generateSingle() and generateComposite() consistent - same parameter/return pattern
-    status: todo
+    status: done
   - id: R6
     description: Update job types (packages/core/src/jobs/types.ts) to match new pure function signatures
-    status: todo
+    status: done
   - id: R7
     description: Add architectural documentation explaining layer separation (core=execution, API=orchestration, worker=glue)
-    status: todo
+    status: done
   - id: R8
     description: Update tests to reflect pure function behavior (no mocked database calls)
-    status: todo
+    status: done
 
 deliverables:
   - Refactored NanoBananaProvider.ts with pure generate() method
