@@ -257,13 +257,13 @@ export async function urlToBase64(url: string): Promise<string> {
  * @param client - Supabase client
  * @param imageBase64 - Base64 encoded image
  * @param fileName - File name (without extension)
- * @returns Public URL of uploaded image
+ * @returns Object containing public URL and storage path of uploaded image
  */
 export async function uploadGeneratedImage(
   client: TypedSupabaseClient,
   imageBase64: string,
   fileName: string
-): Promise<string> {
+): Promise<{ publicUrl: string; storagePath: string }> {
   // Convert base64 to buffer
   const buffer = Buffer.from(imageBase64, 'base64')
 
@@ -289,5 +289,8 @@ export async function uploadGeneratedImage(
     .from('images')
     .getPublicUrl(data.path)
 
-  return publicUrlData.publicUrl
+  return {
+    publicUrl: publicUrlData.publicUrl,
+    storagePath: data.path,
+  }
 }

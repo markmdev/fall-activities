@@ -169,7 +169,7 @@ export class NanoBananaProvider implements ImageGenerationProvider {
       const fileName = `${activityName.toLowerCase().replace(/\s+/g, '-')}-${participantNames
         .toLowerCase()
         .replace(/\s+/g, '-')}`
-      const imageUrl = await uploadGeneratedImage(
+      const uploadResult = await uploadGeneratedImage(
         supabase,
         generatedImageBase64,
         fileName
@@ -188,8 +188,8 @@ export class NanoBananaProvider implements ImageGenerationProvider {
       // Create generation asset record
       const asset = await createGenerationAsset(supabase, {
         requestId: generationRequest.id,
-        storagePath: fileName,
-        publicUrl: imageUrl,
+        storagePath: uploadResult.storagePath,
+        publicUrl: uploadResult.publicUrl,
         sceneSnapshot: {
           activityName,
           participantNames,
@@ -220,12 +220,12 @@ export class NanoBananaProvider implements ImageGenerationProvider {
       const elapsedTime = ((Date.now() - startTime) / 1000).toFixed(2)
       console.log(`[${this.name}] Single-stage generation completed in ${elapsedTime}s`)
 
-      this.updateJobStatus(jobId, JobStatus.COMPLETED, imageUrl)
+      this.updateJobStatus(jobId, JobStatus.COMPLETED, uploadResult.publicUrl)
 
       return {
         jobId,
         status: JobStatus.COMPLETED,
-        imageUrl,
+        imageUrl: uploadResult.publicUrl,
         metadata: {
           prompt,
           modelId: 'gemini-2.5-flash-image',
@@ -330,7 +330,7 @@ export class NanoBananaProvider implements ImageGenerationProvider {
 
       // Upload to storage
       const fileName = `composite-${params.activityName.toLowerCase().replace(/\s+/g, '-')}`
-      const imageUrl = await uploadGeneratedImage(
+      const uploadResult = await uploadGeneratedImage(
         supabase,
         generatedImageBase64,
         fileName
@@ -349,8 +349,8 @@ export class NanoBananaProvider implements ImageGenerationProvider {
       // Create generation asset record
       const asset = await createGenerationAsset(supabase, {
         requestId: generationRequest.id,
-        storagePath: fileName,
-        publicUrl: imageUrl,
+        storagePath: uploadResult.storagePath,
+        publicUrl: uploadResult.publicUrl,
         sceneSnapshot: {
           activityName: params.activityName,
           participantCount: params.participantCount,
@@ -382,12 +382,12 @@ export class NanoBananaProvider implements ImageGenerationProvider {
       const elapsedTime = ((Date.now() - startTime) / 1000).toFixed(2)
       console.log(`[${this.name}] Composite generation completed in ${elapsedTime}s`)
 
-      this.updateJobStatus(jobId, JobStatus.COMPLETED, imageUrl)
+      this.updateJobStatus(jobId, JobStatus.COMPLETED, uploadResult.publicUrl)
 
       return {
         jobId,
         status: JobStatus.COMPLETED,
-        imageUrl,
+        imageUrl: uploadResult.publicUrl,
         metadata: {
           prompt: multiUserPrompt,
           modelId: 'gemini-2.5-flash-image',
