@@ -1,6 +1,6 @@
 id: TASK-015
 title: Rename profile_photos to selfies and add themes table
-status: pending
+status: completed
 summary: |
   Rename `profile_photos` table to `selfies` for semantic clarity and create `themes` table to replace dropped `activities` table. Current naming is misleading - these are temporary source photos users take for generation, not profile pictures. Themes enable seasonal/holiday-based generation workflows (Halloween, Christmas, etc.).
 
@@ -13,28 +13,28 @@ summary: |
 requirements:
   - id: R1
     description: Create themes table with columns (id, name, slug, prompt_template, description, image_url, available_from, available_until, is_active, created_at, updated_at)
-    status: todo
+    status: done
   - id: R2
     description: Add theme_id column to generation_requests table (UUID foreign key to themes.id, nullable for backward compatibility)
-    status: todo
+    status: done
   - id: R3
     description: Rename profile_photos table to selfies across database schema (table, indexes, constraints, RLS policies)
-    status: todo
+    status: done
   - id: R4
     description: Rename profile-photos storage bucket to selfies (update bucket configuration and RLS policies)
-    status: todo
+    status: done
   - id: R5
     description: Update all TypeScript types in packages/types/src/database.types.ts to reflect schema changes
-    status: todo
+    status: done
   - id: R6
     description: Update all references in packages/core (supabase/utils.ts, storage/*, providers/NanoBananaProvider.ts) from profile_photos to selfies
-    status: todo
+    status: done
   - id: R7
     description: Seed themes table with initial data (Halloween, Christmas, Fall Activities) including prompt templates
-    status: todo
+    status: done
   - id: R8
     description: Update docs/data-model.md to document new themes table and renamed selfies table
-    status: todo
+    status: done
 
 deliverables:
   - Database migration creating themes table and renaming profile_photos to selfies
