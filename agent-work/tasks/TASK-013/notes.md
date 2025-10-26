@@ -230,7 +230,7 @@ scene_snapshot: params.sceneSnapshot ? JSON.parse(JSON.stringify(params.sceneSna
 
 ### Pull Request
 - **Branch**: task-013-create-packages-core-with-model-provider-interface
-- **PR URL**: To be created
+- **PR URL**: https://github.com/markmdev/fall-activities/pull/30
 - **Status**: Ready for review after PR creation
 
 Ready for review.
