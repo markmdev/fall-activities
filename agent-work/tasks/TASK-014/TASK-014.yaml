@@ -1,0 +1,97 @@
+id: TASK-014
+title: Implement Supabase Storage Service with Signed URLs
+status: pending
+summary: |
+  Implement Supabase Storage integration for secure image upload, retrieval, and
+  lifecycle management with signed URLs. This provides the storage layer needed for
+  profile photos and generated images per architecture-plan.md.
+
+  Context: Currently, images may be stored with public URLs or insecure patterns. The
+  architecture requires Supabase Storage buckets with signed URLs for secure delivery,
+  automatic purging of expired photos, and proper lifecycle management. This is needed
+  for /v1/profile/photos and /v1/images API endpoints.
+
+  Impact: HIGH PRIORITY. Unblocks API endpoints for profile photo management and image
+  retrieval. Enables security (signed URLs prevent unauthorized access), cost control
+  (purge expired photos), and scalability (CDN-friendly).
+
+  Alignment: Phase 2 backend foundation. Required for API endpoints (TASK-016+) and
+  frontend migration. Can be developed in parallel with packages/core.
+
+requirements:
+  - id: R1
+    description: Create Supabase Storage buckets for profile-photos and generated-images with proper policies
+    status: todo
+  - id: R2
+    description: Implement storage service in packages/core with upload, getSignedUrl, delete, and listFiles methods
+    status: todo
+  - id: R3
+    description: Add image validation (file type, size limits, dimensions check) before upload
+    status: todo
+  - id: R4
+    description: Generate signed URLs with configurable expiry (default 1 hour for images, 7 days for photos)
+    status: todo
+  - id: R5
+    description: Implement automatic purge logic for expired profile_photos based on expires_at column
+    status: todo
+  - id: R6
+    description: Add unit tests for storage service methods with mocked Supabase client
+    status: todo
+  - id: R7
+    description: Document storage service usage and bucket policies in packages/core/README.md
+    status: todo
+
+deliverables:
+  - Supabase Storage bucket configuration (created via Supabase dashboard or MCP if available)
+  - packages/core/src/storage/StorageService.ts - Storage service class
+  - packages/core/src/storage/types.ts - Storage-related types and schemas
+  - packages/core/src/storage/validation.ts - Image validation utilities
+  - packages/core/tests/storage/*.test.ts - Unit tests for storage service
+  - Updated packages/core/README.md with storage usage examples
+  - Migration or script for purge job (cron or scheduled function)
+
+implementation_notes:
+  - Use @supabase/storage-js for bucket operations
+  - Create two buckets - profile-photos (private), generated-images (private with selective sharing)
+  - Bucket policies should require authentication for uploads, use RLS for downloads
+  - Storage service should accept Supabase client as dependency injection
+  - Image validation - Accept - JPEG, PNG, WebP; Max size - 10MB; Max dimensions - 4096x4096
+  - Signed URL generation - Use supabase.storage.from(bucket).createSignedUrl(path, expiresIn)
+  - For profile photos - Validate is_primary uniqueness before upload
+  - For generated images - Store with generation_request_id in path for organization
+  - Purge logic - Query profile_photos WHERE status='active' AND expires_at < NOW(), set status='purged', delete from storage
+  - Consider adding image optimization (resize, compress) in future task
+  - Export StorageService through packages/core/src/index.ts
+  - Add environment variables for bucket names (SUPABASE_PROFILE_PHOTOS_BUCKET, SUPABASE_GENERATED_IMAGES_BUCKET)
+  - Mock Supabase Storage client in tests using vitest.mock()
+
+validation:
+  commands:
+    - pnpm install
+    - pnpm --filter @fall-activities/core lint
+    - pnpm --filter @fall-activities/core test
+    - pnpm --filter @fall-activities/core build
+  manual_steps:
+    - Verify storage buckets created in Supabase dashboard
+    - Test image upload with valid file (should succeed)
+    - Test upload with invalid file type (should fail validation)
+    - Test upload with oversized file (should fail validation)
+    - Verify signed URLs expire after configured time
+    - Test purge logic with expired profile_photos
+    - Check bucket policies prevent unauthorized access
+    - Verify uploaded files are accessible via signed URLs
+
+resources:
+  docs:
+    - docs/architecture-plan.md (storage section)
+    - docs/data-model.md (profile_photos schema with expires_at)
+    - docs/gap-analysis.md (storage requirements)
+    - conventions.md (security requirements)
+    - https://supabase.com/docs/guides/storage (Supabase Storage documentation)
+  code_paths:
+    - packages/core/src/storage/ (new storage service)
+    - packages/core/src/index.ts (export storage service)
+    - apps/api/src/lib/supabase.ts (reference for client setup)
+
+review:
+  checklist: agent-work/review-checklist.md
