@@ -33,13 +33,13 @@
 - [ ] Add environment config package: `packages/config/env.ts` with zod validation.
 
 ### Architecture Fixes (CRITICAL - fix schema and architectural issues)
-- [ ] Rename `profile_photos` table to `selfies` for semantic clarity. (TASK-016)
-- [ ] Create `themes` table to replace dropped `activities` table. (TASK-016)
-- [ ] Add `theme_id` to `generation_requests` for themed generation workflows. (TASK-016)
-- [ ] Fix broken RLS policies that reference non-existent `friends` table. (TASK-017)
-- [ ] Remove dead `activityId` code that references dropped activities table. (TASK-017)
-- [ ] Refactor NanoBananaProvider to pure business logic (remove fake async, database writes). (TASK-018)
-- [ ] Separate orchestration concerns into API/worker layers per clean architecture. (TASK-018)
+- [x] Rename `profile_photos` table to `selfies` for semantic clarity. (TASK-015)
+- [x] Create `themes` table to replace dropped `activities` table. (TASK-015)
+- [x] Add `theme_id` to `generation_requests` for themed generation workflows. (TASK-015)
+- [x] Fix broken RLS policies that reference non-existent `friends` table. (TASK-016)
+- [x] Remove dead `activityId` code that references dropped activities table. (TASK-016)
+- [x] Refactor NanoBananaProvider to pure business logic (remove fake async, database writes). (TASK-017)
+- [x] Separate orchestration concerns into API/worker layers per clean architecture. (TASK-017)
 
 ### API Endpoints (CRITICAL - unblocks frontend migration)
 - [ ] Implement `/v1/generations` endpoints:

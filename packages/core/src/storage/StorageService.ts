@@ -215,31 +215,4 @@ export class StorageService {
     }
   }
 
-  /**
-   * Purge expired selfies from storage
-   * This should be called by a scheduled job (cron or edge function)
-   *
-   * @param expiredPhotoPaths - Array of storage paths for selfies marked as expired in DB
-   * @returns Number of files successfully purged
-   */
-  async purgeExpiredPhotos(expiredPhotoPaths: string[]): Promise<number> {
-    if (expiredPhotoPaths.length === 0) {
-      return 0;
-    }
-
-    try {
-      await this.delete({
-        bucket: StorageBucket.SELFIES,
-        paths: expiredPhotoPaths
-      });
-
-      return expiredPhotoPaths.length;
-    } catch (error) {
-      throw new StorageError(
-        StorageErrorType.DELETE_ERROR,
-        'Failed to purge expired selfies',
-        error
-      );
-    }
-  }
 }

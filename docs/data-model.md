@@ -2,7 +2,7 @@
 
 ### Active Tables (Normalized Schema)
 - **profiles** — core identity table keyed by `id` (UUID). Stores Clerk linkage (`clerk_user_id` unique index), display metadata, timestamps. RLS enabled (owner-only access).
-- **selfies** — ephemeral selfie uploads for generation (renamed from profile_photos for semantic clarity). Enforces single primary selfie per profile via unique partial index. Includes `status` (active/purged), `expires_at` for cleanup jobs, and RLS (owner-only). These are temporary source photos for generation, not permanent profile pictures.
+- **selfies** — Selfie uploads for generation (renamed from profile_photos for semantic clarity). Each generation has one dedicated selfie linked via `generation_requests.creator_selfie_id`. Selfies are stored permanently for debugging/audit and purged after `expires_at` (privacy compliance). Includes `status` (active/purged) and RLS (owner-only).
 - **themes** — seasonal and holiday themes for generation workflows (replaces dropped activities table). Stores `name`, `slug`, `prompt_template`, `description`, `image_url`, `available_from`, `available_until`, `is_active`. Enables themed generation (Halloween, Christmas, Fall Activities, etc.). RLS allows all authenticated users to read active themes.
 - **friend_edges** — directed friendship edges with bidirectional enforcement for accepted status. Stores `owner_id`, `friend_id`, `status` (pending/accepted/blocked), `accepted_at`. RLS enabled (owner can view/manage their edges).
 - **generation_requests** — async job tracking for image generation. Includes `status` (queued/processing/failed/completed), `failure_reason`, `requested_at`, `completed_at`, `theme_id` (optional seasonal theme). Links to `creator_id`, `primary_photo_id`, `model_variant_id`. RLS enabled (creator-only access).
@@ -46,7 +46,7 @@
 | Table | Key Columns | Notes |
 | --- | --- | --- |
 | `profiles` | `id PK`, `clerk_user_id UNIQUE`, `username`, `display_name`, `avatar_url`, `metadata JSONB`, timestamps | Add `last_seen_at`, enable RLS (owner can read/update self). |
-| `selfies` | `id PK`, `profile_id FK`, `storage_path`, `status ENUM('active','purged')`, `captured_at`, `expires_at`, `is_primary` (unique partial index) | Renamed from `profile_photos` for clarity. Replace `url` with signed URL generation; purge job guided by `expires_at`. |
+| `selfies` | `id PK`, `profile_id FK`, `storage_path`, `status ENUM('active','purged')`, `captured_at`, `expires_at` | Renamed from `profile_photos`. Each generation has one selfie linked via `generation_requests.creator_selfie_id`. Kept for debugging/audit, purged after expiry for privacy. |
 | `themes` | `id PK`, `name`, `slug UNIQUE`, `prompt_template`, `description`, `image_url`, `available_from DATE`, `available_until DATE`, `is_active` | Seasonal/holiday generation themes. Replaces `activities` table. |
 | `friend_edges` | `id PK`, `owner_id`, `friend_id`, `status ENUM('pending','accepted','blocked')`, `accepted_at` | Store a single directed edge; create materialized mutual view or enforce reciprocity via trigger. |
 | `generation_requests` | `id PK`, `creator_id`, `primary_photo_id`, `theme_id` (nullable), `prompt_template_id` (nullable), `custom_prompt`, `model_variant_id`, `status ENUM('queued','processing','failed','completed')`, `failure_reason`, `requested_at`, `completed_at` | Represents the async job; each request can yield multiple assets. Now includes optional `theme_id` for seasonal generation. |

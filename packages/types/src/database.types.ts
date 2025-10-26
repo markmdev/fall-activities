@@ -7,8 +7,6 @@ export type Json =
   | Json[]
 
 export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
     PostgrestVersion: "13.0.5"
   }
@@ -197,11 +195,11 @@ export type Database = {
           completed_at: string | null
           created_at: string | null
           creator_id: string
+          creator_selfie_id: string | null
           custom_prompt: string | null
           failure_reason: string | null
           id: string
           model_variant_id: string | null
-          primary_photo_id: string | null
           prompt_template_id: string | null
           requested_at: string | null
           status:
@@ -214,11 +212,11 @@ export type Database = {
           completed_at?: string | null
           created_at?: string | null
           creator_id: string
+          creator_selfie_id?: string | null
           custom_prompt?: string | null
           failure_reason?: string | null
           id?: string
           model_variant_id?: string | null
-          primary_photo_id?: string | null
           prompt_template_id?: string | null
           requested_at?: string | null
           status?:
@@ -231,11 +229,11 @@ export type Database = {
           completed_at?: string | null
           created_at?: string | null
           creator_id?: string
+          creator_selfie_id?: string | null
           custom_prompt?: string | null
           failure_reason?: string | null
           id?: string
           model_variant_id?: string | null
-          primary_photo_id?: string | null
           prompt_template_id?: string | null
           requested_at?: string | null
           status?:
@@ -261,7 +259,7 @@ export type Database = {
           },
           {
             foreignKeyName: "generation_requests_primary_photo_id_fkey"
-            columns: ["primary_photo_id"]
+            columns: ["creator_selfie_id"]
             isOneToOne: false
             referencedRelation: "selfies"
             referencedColumns: ["id"]
@@ -347,7 +345,6 @@ export type Database = {
           created_at: string | null
           expires_at: string | null
           id: string
-          is_primary: boolean | null
           profile_id: string
           status: Database["public"]["Enums"]["photo_status"] | null
           storage_path: string
@@ -358,7 +355,6 @@ export type Database = {
           created_at?: string | null
           expires_at?: string | null
           id?: string
-          is_primary?: boolean | null
           profile_id: string
           status?: Database["public"]["Enums"]["photo_status"] | null
           storage_path: string
@@ -369,7 +365,6 @@ export type Database = {
           created_at?: string | null
           expires_at?: string | null
           id?: string
-          is_primary?: boolean | null
           profile_id?: string
           status?: Database["public"]["Enums"]["photo_status"] | null
           storage_path?: string

@@ -407,37 +407,4 @@ describe('StorageService', () => {
     });
   });
 
-  describe('purgeExpiredPhotos', () => {
-    it('should purge expired photos successfully', async () => {
-      const paths = ['user-id/photo1.jpg', 'user-id/photo2.jpg'];
-
-      mockClient._mockStorage.remove.mockResolvedValue({
-        data: paths.map(p => ({ name: p })),
-        error: null
-      });
-
-      const count = await storageService.purgeExpiredPhotos(paths);
-
-      expect(count).toBe(2);
-      expect(mockClient._mockStorage.from).toHaveBeenCalledWith('selfies');
-      expect(mockClient._mockStorage.remove).toHaveBeenCalledWith(paths);
-    });
-
-    it('should return 0 for empty paths array', async () => {
-      const count = await storageService.purgeExpiredPhotos([]);
-      expect(count).toBe(0);
-      expect(mockClient._mockStorage.remove).not.toHaveBeenCalled();
-    });
-
-    it('should throw error on purge failure', async () => {
-      const paths = ['user-id/photo1.jpg'];
-
-      mockClient._mockStorage.remove.mockResolvedValue({
-        data: null,
-        error: { message: 'Failed to delete' }
-      });
-
-      await expect(storageService.purgeExpiredPhotos(paths)).rejects.toThrow(StorageError);
-    });
-  });
 });

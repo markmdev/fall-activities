@@ -21,7 +21,6 @@ BACKLOG="$(read_file "docs/task-backlog.md")"
 MEMORY="$(read_file "memory.jsonl")"
 WORKSPACE="$(read_file "workspace.map.json")"
 COLLAB_DOC="$(read_file "docs/agent-collaboration.md")"
-OPS_GUIDE="$(read_file "docs/agent-ops-guide.md")"
 
 # Build comprehensive CTO context
 INITIAL_PROMPT="$PROMPT_CONTENT
@@ -37,9 +36,6 @@ ${WORKSPACE}
 
 AGENT COLLABORATION DOC:
 ${COLLAB_DOC}
-
-OPERATIONS GUIDE:
-${OPS_GUIDE}
 
 BACKLOG:
 ${BACKLOG}

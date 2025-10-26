@@ -111,7 +111,7 @@ Use TodoWrite tool to track and visualize progress on multi-step strategic work:
 When starting a session:
 - Review `project.yaml`, `docs/task-backlog.md`, `memory.jsonl`, `docs/architecture-plan.md`, `docs/refactor-roadmap.md`
 - Check status of open tasks: `python .claude/skills/task-manager/scripts/check_status.py all`
-- Review `docs/agent-collaboration.md` and `docs/agent-ops-guide.md`
+- Review `docs/agent-collaboration.md`
 - Assess current priorities and identify next work
 
 ### 2. Task Creation

@@ -55,33 +55,6 @@ export async function getProfiles(
 }
 
 /**
- * Get primary selfie photo for a user
- *
- * @param client - Supabase client
- * @param userId - User ID
- * @returns Selfie storage path or null if not found
- */
-export async function getPrimarySelfie(
-  client: TypedSupabaseClient,
-  userId: string
-): Promise<string | null> {
-  const { data, error } = await client
-    .from('selfies')
-    .select('storage_path')
-    .eq('profile_id', userId)
-    .eq('is_primary', true)
-    .eq('status', 'active')
-    .single()
-
-  if (error) {
-    console.error('[Supabase] Failed to fetch primary selfie:', error)
-    return null
-  }
-
-  return data?.storage_path || null
-}
-
-/**
  * Create a generation request record (async job tracking)
  *
  * @param client - Supabase client
@@ -92,18 +65,20 @@ export async function createGenerationRequest(
   client: TypedSupabaseClient,
   params: {
     creatorId: string
-    primaryPhotoId?: string
+    creatorSelfieId?: string
     customPrompt?: string
     modelVariantId?: string
+    themeId?: string
   }
 ): Promise<Tables<'generation_requests'> | null> {
   const { data, error } = await client
     .from('generation_requests')
     .insert({
       creator_id: params.creatorId,
-      primary_photo_id: params.primaryPhotoId || null,
+      creator_selfie_id: params.creatorSelfieId || null,
       custom_prompt: params.customPrompt || null,
       model_variant_id: params.modelVariantId || null,
+      theme_id: params.themeId || null,
       status: 'queued',
       requested_at: new Date().toISOString(),
     })
