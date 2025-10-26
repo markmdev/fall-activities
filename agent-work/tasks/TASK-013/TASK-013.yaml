@@ -1,0 +1,105 @@
+id: TASK-013
+title: Create packages/core with Model Provider Interface
+status: pending
+summary: |
+  Create the packages/core package to house shared domain logic, model orchestration
+  interfaces, and business rules that will be reused across API, web, and future React
+  Native applications. This enables proper separation of concerns and code sharing per
+  architecture-plan.md.
+
+  Context: Currently, all logic lives in apps/web or apps/api with no shared layer.
+  The architecture plan requires a packages/core package for domain logic, Supabase
+  client wrappers, model orchestration interfaces (ImageGenerationProvider), and
+  background job contracts. This unblocks the background queue worker and API endpoints.
+
+  Impact: CRITICAL PATH BLOCKER. Enables background queue worker (TASK-015), API
+  endpoints (TASK-016+), and future React Native app (Phase 6). Without this package,
+  we cannot implement model provider abstraction or share business logic between
+  platforms.
+
+  Alignment: Phase 2 foundation per refactor-roadmap.md. Core package required before
+  implementing async generation workflow and multi-platform support.
+
+requirements:
+  - id: R1
+    description: Create packages/core package structure with package.json, tsconfig.json, and basic exports
+    status: todo
+  - id: R2
+    description: Implement ImageGenerationProvider interface with methods - generateSingle, generateComposite, getStatus
+    status: todo
+  - id: R3
+    description: Create NanoBananaProvider adapter implementing ImageGenerationProvider for existing Gemini Nano Banana integration
+    status: todo
+  - id: R4
+    description: Add Supabase client wrapper utilities for common operations (getProfile, createGenerationRequest, etc.)
+    status: todo
+  - id: R5
+    description: Define background job contracts and types for queue worker integration
+    status: todo
+  - id: R6
+    description: Add unit tests for ImageGenerationProvider interface and utilities with Vitest
+    status: todo
+  - id: R7
+    description: Document package usage in packages/core/README.md with examples
+    status: todo
+
+deliverables:
+  - packages/core/package.json - Package configuration with dependencies
+  - packages/core/tsconfig.json - TypeScript configuration
+  - packages/core/src/index.ts - Main export file
+  - packages/core/src/providers/ImageGenerationProvider.ts - Provider interface definition
+  - packages/core/src/providers/NanoBananaProvider.ts - Nano Banana adapter implementation
+  - packages/core/src/supabase/client.ts - Supabase client wrapper
+  - packages/core/src/supabase/utils.ts - Common Supabase operations
+  - packages/core/src/jobs/types.ts - Background job contracts
+  - packages/core/tests/*.test.ts - Unit tests with Vitest
+  - packages/core/README.md - Package documentation
+  - Updated pnpm-workspace.yaml if needed
+  - Updated Turborepo config if needed
+
+implementation_notes:
+  - Follow monorepo conventions from project.yaml and workspace.map.json
+  - Use @fall-activities/types for database types (import from existing package)
+  - ImageGenerationProvider interface should include:
+    - generateSingle(params: SingleGenerationParams): Promise<GenerationJob>
+    - generateComposite(params: CompositeGenerationParams): Promise<GenerationJob>
+    - getStatus(jobId: string): Promise<GenerationStatus>
+  - NanoBananaProvider should wrap existing Gemini Nano Banana integration
+  - Supabase client wrapper should use service role key for server-side operations
+  - Background job types should include: GenerationJob, JobStatus, JobPayload
+  - Add zod schemas for runtime validation of job payloads
+  - Consider feature flags infrastructure (use Supabase config or simple JSON)
+  - Export everything through src/index.ts for clean imports
+  - Use proper TypeScript project references for type checking
+  - Add to Turborepo pipeline for caching
+  - Mock external services (Supabase, model APIs) in tests
+
+validation:
+  commands:
+    - pnpm install
+    - pnpm --filter @fall-activities/core lint
+    - pnpm --filter @fall-activities/core test
+    - pnpm --filter @fall-activities/core build
+    - pnpm build (ensure no breakage in dependent packages)
+  manual_steps:
+    - Verify packages/core exports are accessible from other packages
+    - Check that ImageGenerationProvider interface is properly typed
+    - Verify NanoBananaProvider implements all required methods
+    - Test Supabase client wrapper with real queries
+    - Confirm job types match queue worker requirements
+
+resources:
+  docs:
+    - docs/architecture-plan.md (packages/core specification)
+    - docs/refactor-roadmap.md (Phase 2 requirements)
+    - docs/gap-analysis.md (why this package is critical)
+    - project.yaml (monorepo structure)
+    - conventions.md (code style and testing)
+  code_paths:
+    - packages/core/ (new package to create)
+    - packages/types/ (existing, for database types)
+    - apps/api/src/lib/supabase.ts (reference for client setup)
+    - apps/web/src/hooks/ (existing hooks to migrate to core later)
+
+review:
+  checklist: agent-work/review-checklist.md
