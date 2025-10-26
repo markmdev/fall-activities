@@ -238,6 +238,68 @@ Only `/test-agent` remains for testing delegation. Task management now uses Skil
 - Creating PRs with comprehensive notes
 - **Cannot** modify memory.jsonl or review.md
 
+#### CRITICAL: Work in Task Worktree
+
+**EXECUTORS MUST ALWAYS work in the dedicated task worktree, NOT in the main repository.**
+
+When CTO publishes a task, the `publish_task.sh` script automatically:
+1. Creates a git worktree at `../task-###-slug/`
+2. Creates a branch named `task-###-slug`
+3. Copies all `.env*` files to the worktree
+
+**Your workflow:**
+
+1. **Navigate to worktree FIRST**:
+   ```bash
+   cd ../task-015-rename-profile-photos-to-selfies-and-add-themes-table
+   ```
+
+2. **Verify you're on the task branch**:
+   ```bash
+   git status
+   # Should show: On branch task-015-rename-profile-photos-to-selfies-and-add-themes-table
+   ```
+
+3. **Do ALL work in this worktree**:
+   - Edit files
+   - Run tests
+   - Run validation
+   - Commit changes
+
+4. **Commit to the task branch** (NOT main):
+   ```bash
+   git add .
+   git commit -m "TASK-015 Rename profile_photos to selfies"
+   git push origin HEAD
+   ```
+
+5. **Create PR from task branch to main**:
+   ```bash
+   gh pr create --base main --head task-015-rename-profile-photos-to-selfies-and-add-themes-table \
+     --title "TASK-015 Rename profile_photos to selfies" \
+     --body-file agent-work/tasks/TASK-015/notes.md
+   ```
+
+**Why this matters:**
+- Isolates your work from main (prevents accidental commits to main)
+- Enables proper PR workflow (review before merge)
+- Allows multiple tasks to be worked on in parallel
+- Maintains clean git history with proper branch points
+
+**Red flags you're doing it wrong:**
+- ❌ Working in `/Users/mark/fall-activities-root/fall-activities/` (this is main)
+- ❌ `git status` shows "On branch main"
+- ❌ Committing directly to main branch
+- ❌ No PR created (changes already in main)
+
+**If you accidentally work in main:**
+- STOP immediately
+- Document the deviation in notes.md
+- Notify CTO in your final report
+- Do NOT repeat this mistake
+
+**Recent example (TASK-015, 016, 017):** Executors worked in main repository instead of published worktrees, committed directly to main, and conflated multiple tasks. This bypassed the PR review workflow and compromised task separation. All three tasks required worktree cleanup afterward.
+
 #### CRITICAL: Avoid Legacy Code Cargo-Culting
 
 **DO NOT blindly copy patterns from legacy code when implementing new architecture.**
