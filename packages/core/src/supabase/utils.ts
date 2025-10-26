@@ -1,4 +1,4 @@
-import type { TypedSupabaseClient } from './client'
+import type { TypedSupabaseClient } from './client.js'
 import type { Tables } from '@fall-activities/types'
 
 /**

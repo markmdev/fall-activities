@@ -1,14 +1,14 @@
 import { GoogleGenAI } from '@google/genai'
 import type { Tables } from '@fall-activities/types'
-import type { ImageGenerationProvider } from './ImageGenerationProvider'
+import type { ImageGenerationProvider } from './ImageGenerationProvider.js'
 import type {
   SingleGenerationParams,
   CompositeGenerationParams,
   GenerationJob,
   GenerationStatus,
   JobStatusType,
-} from '../jobs/types'
-import { JobStatus } from '../jobs/types'
+} from '../jobs/types.js'
+import { JobStatus } from '../jobs/types.js'
 import {
   createServiceClient,
   getProfiles,
@@ -19,7 +19,7 @@ import {
   linkGenerationParticipants,
   urlToBase64,
   uploadGeneratedImage,
-} from '../supabase'
+} from '../supabase/index.js'
 
 /**
  * NanoBananaProvider implements ImageGenerationProvider using Google's Gemini
