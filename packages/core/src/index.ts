@@ -1,4 +1,8 @@
-// Core domain logic and interfaces for Fall Activities platform
-export * from './providers/index.js'
-export * from './supabase/index.js'
-export * from './jobs/index.js'
+/**
+ * @fall-activities/core
+ *
+ * Shared domain logic, service clients, and business rules
+ * for fall-activities platform
+ */
+
+export * from './storage/index.js';
