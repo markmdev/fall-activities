@@ -175,7 +175,7 @@ All deliverables created:
 
 ### Pull Request
 - Branch: task-014-implement-supabase-storage-service-with-signed-urls
-- PR URL: [Will be added after creation]
+- PR URL: https://github.com/markmdev/fall-activities/pull/29
 
 ### Follow-up Items
 1. Manual testing: Create actual Supabase buckets using bucket-setup.sql
