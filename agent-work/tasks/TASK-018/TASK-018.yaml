@@ -1,0 +1,143 @@
+id: TASK-018
+title: Implement QStash integration and /v1/generations endpoints
+status: pending
+summary: |
+  Implement async image generation workflow with Upstash QStash queue system and /v1/generations API endpoints. This is the critical path blocker for the entire async generation architecture.
+
+  Context: Current architecture has packages/core with pure generation logic (TASK-017), but no orchestration layer to handle async job processing. Users need to upload selfies, queue generation requests, and poll for results. This requires job queue infrastructure and API endpoints.
+
+  Impact: CRITICAL PATH - Unblocks frontend generation flow migration and enables true async image generation at scale. Without this, the platform cannot handle concurrent generation requests or provide responsive UX during 10-30 second model executions.
+
+  Alignment: Phase 2 foundation per refactor-roadmap.md. Delivers first production-ready API endpoints after Hono scaffolding (TASK-009) and authentication (TASK-010).
+
+requirements:
+  - id: R1
+    description: Integrate Upstash QStash client with environment configuration (QSTASH_TOKEN, QSTASH_CURRENT_SIGNING_KEY, QSTASH_NEXT_SIGNING_KEY, WORKER_URL)
+    status: todo
+  - id: R2
+    description: Implement POST /v1/generations endpoint - accepts multipart/form-data with selfie image, themeId, participantIds[], customPrompt (optional), validates auth, uploads selfie to storage, creates generation_request record (status=queued), enqueues QStash job, returns 202 Accepted with jobId
+    status: todo
+  - id: R3
+    description: Implement GET /v1/generations/:id endpoint - fetches generation_request with related theme, selfie, assets, participants, returns status (queued/processing/completed/failed) with signed URLs for completed images
+    status: todo
+  - id: R4
+    description: Implement GET /v1/generations endpoint - lists user's generation requests with pagination (limit, offset), filtering by status, ordered by created_at desc, includes preview data
+    status: todo
+  - id: R5
+    description: Implement POST /worker/process-generation endpoint - verifies QStash signature, fetches request data, calls packages/core NanoBananaProvider.generate(), uploads result to storage, creates generation_assets record, updates request status, handles retries on failure
+    status: todo
+  - id: R6
+    description: Add request validation schemas with Zod for all endpoints (image type/size validation, themeId existence, participantIds valid UUIDs)
+    status: todo
+  - id: R7
+    description: Add comprehensive error handling - 400 for validation errors, 401 for auth failures, 404 for missing resources, 500 for internal errors, all with structured error responses
+    status: todo
+  - id: R8
+    description: Write unit tests for all endpoints with mocked QStash, Supabase, and storage services, achieving 80%+ coverage
+    status: todo
+  - id: R9
+    description: Update OpenAPI spec with new endpoints, request/response schemas, and example payloads
+    status: todo
+  - id: R10
+    description: Document QStash setup, worker deployment, and environment variables in docs/environment.md and apps/api/README.md
+    status: todo
+
+deliverables:
+  - apps/api/src/lib/qstash.ts - QStash client wrapper with signature verification
+  - apps/api/src/routes/v1/generations.ts - GET /list and POST /create endpoints
+  - apps/api/src/routes/v1/generations/[id].ts - GET /details endpoint
+  - apps/api/src/routes/worker/process-generation.ts - QStash worker endpoint
+  - apps/api/src/middleware/qstash-verify.ts - QStash signature verification middleware
+  - apps/api/src/schemas/generation.ts - Zod validation schemas
+  - apps/api/tests/generations.test.ts - Comprehensive test suite
+  - docs/environment.md - Updated with QStash variables
+  - apps/api/README.md - Worker setup and deployment instructions
+
+implementation_notes:
+  - CRITICAL - Read docs/architecture-plan.md for 3-layer architecture (API=orchestration, packages/core=execution, worker=glue)
+  - QStash Integration:
+    - Install @upstash/qstash npm package
+    - Use QStash.publishJSON() to enqueue jobs with requestId payload
+    - Configure retry policy (3 retries, exponential backoff)
+    - Verify webhook signatures in worker endpoint to prevent unauthorized calls
+  - Selfie Upload Flow (POST /v1/generations):
+    - Accept multipart/form-data with selfie file (Content-Type validation)
+    - Validate image type (JPEG/PNG/WebP), size (max 10MB), dimensions (max 4096x4096)
+    - Upload to Supabase Storage selfies bucket with user_id prefix
+    - Set expires_at to 30 days from now (privacy compliance)
+    - Create selfies record with storage_path, status=active
+  - Generation Request Creation:
+    - Verify themeId exists in themes table
+    - Verify participantIds exist in profiles table and are friends with creator
+    - Create generation_request record with status=queued, creator_selfie_id, theme_id
+    - Create generation_participants records linking request to participant profiles
+    - Return 202 Accepted with { jobId: request.id, status: 'queued' }
+  - QStash Job Publishing:
+    - Publish to worker endpoint URL (from WORKER_URL env var)
+    - Include { requestId: generationRequest.id } in payload
+    - Configure 3 retries with exponential backoff
+    - Log job publish success/failure
+  - Worker Implementation (POST /worker/process-generation):
+    - Verify QStash signature using Receiver.verify() - reject if invalid
+    - Fetch generation_request with related theme, selfie, participants
+    - Convert selfie and participant avatars from storage to base64
+    - Call NanoBananaProvider.generate({ themeName, creatorPhotoBase64, participantPhotosBase64, customPrompt })
+    - Upload result image to generated-images bucket
+    - Create generation_assets record with storage_path, asset_type=final
+    - Update generation_request status=completed
+    - On error: Update status=failed with failure_reason, log error, let QStash retry
+  - Error Handling:
+    - 400 Bad Request - Invalid selfie format, missing required fields, invalid UUIDs
+    - 401 Unauthorized - Missing/invalid Clerk session token
+    - 403 Forbidden - Participant is not a friend
+    - 404 Not Found - Theme or participant doesn't exist
+    - 500 Internal Server Error - Storage upload failure, database error, QStash publish failure
+  - Security Considerations:
+    - Verify Clerk auth on all API endpoints (not worker - QStash signature instead)
+    - Validate user owns generation_request before returning in GET endpoints
+    - Sanitize file uploads (magic byte validation, not just extension)
+    - Rate limit generation endpoint (max 10 requests per user per hour)
+  - Testing Strategy:
+    - Mock QStash client with jest.mock('@upstash/qstash')
+    - Mock Supabase client with mocked responses
+    - Mock storage service with fake upload/download
+    - Test validation errors (invalid image, missing fields)
+    - Test auth failures (no token, invalid token)
+    - Test worker retries (simulate transient failures)
+
+validation:
+  commands:
+    - pnpm --filter api lint
+    - pnpm --filter api test
+    - pnpm --filter api build
+    - pnpm --filter @fall-activities/core build
+  manual_steps:
+    - Test POST /v1/generations with real selfie image (multipart/form-data)
+    - Verify QStash job appears in Upstash dashboard
+    - Test worker endpoint receives and processes job
+    - Verify generation_request status transitions (queued → processing → completed)
+    - Test GET /v1/generations/:id returns correct status and signed URLs
+    - Test GET /v1/generations pagination and filtering
+    - Verify error responses match OpenAPI spec
+    - Test QStash signature verification rejects invalid signatures
+    - Verify retry logic works (simulate transient failure in worker)
+
+resources:
+  docs:
+    - conventions.md
+    - docs/architecture-plan.md (3-layer architecture)
+    - docs/data-model.md (generation_requests, generation_assets, selfies tables)
+    - docs/task-backlog.md
+    - docs/environment.md
+    - packages/core/README.md (NanoBananaProvider usage)
+  code_paths:
+    - apps/api/src/routes/v1/ (new generation endpoints)
+    - apps/api/src/routes/worker/ (new worker endpoints)
+    - apps/api/src/lib/qstash.ts (new QStash wrapper)
+    - apps/api/src/middleware/ (auth, qstash-verify)
+    - apps/api/src/schemas/ (validation schemas)
+    - packages/core/src/providers/NanoBananaProvider.ts (reference for usage)
+    - packages/core/src/storage/ (reference for storage operations)
+
+review:
+  checklist: agent-work/review-checklist.md

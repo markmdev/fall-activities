@@ -1,0 +1,75 @@
+id: TASK-021
+title: Implement /v1/images endpoints
+status: pending
+summary: |
+  Implement image retrieval API endpoints for accessing generated images with signed URLs and participant metadata. Completes the API layer for gallery functionality.
+
+  Context: Frontend gallery needs to display generated images with signed URLs (not direct storage paths) and show which friends participated in each generation. Current storage service (TASK-014) provides signed URL generation, but no API endpoints expose this functionality.
+
+  Impact: Unblocks frontend gallery migration and provides secure image access with proper authorization checks.
+
+  Alignment: Phase 2 API endpoints per task-backlog.md. Final endpoints before frontend migration (Phase 3).
+
+requirements:
+  - id: R1
+    description: Implement GET /v1/images/:assetId endpoint - fetches generation_asset by ID, verifies user has access (is creator or participant), generates signed URL (1 hour expiry), returns { id, requestId, imageUrl signedUrl, assetType, createdAt }
+    status: todo
+  - id: R2
+    description: Implement GET /v1/images/:assetId/participants endpoint - fetches generation_participants for the request, includes profile data for each participant with role (creator/participant), returns array of { profile Profile, role string }
+    status: todo
+  - id: R3
+    description: Add authorization checks - verify user is creator OR participant in generation_request linked to asset, return 403 if unauthorized
+    status: todo
+  - id: R4
+    description: Integrate with StorageService from packages/core to generate signed URLs with configurable expiry
+    status: todo
+  - id: R5
+    description: Add comprehensive error handling (401 auth, 403 forbidden, 404 not found, 500 storage errors)
+    status: todo
+  - id: R6
+    description: Write unit tests with mocked storage service, achieving 80%+ coverage
+    status: todo
+  - id: R7
+    description: Update OpenAPI spec with images endpoints
+    status: todo
+
+deliverables:
+  - apps/api/src/routes/v1/images/[id]/index.ts - GET image with signed URL
+  - apps/api/src/routes/v1/images/[id]/participants.ts - GET participants list
+  - apps/api/tests/images.test.ts - Test suite
+  - Updated OpenAPI spec
+
+implementation_notes:
+  - GET /v1/images/:assetId - Fetch generation_asset by ID, join with generation_request to get creator_id and theme, verify user is creator OR exists in generation_participants for this request, call StorageService.getSignedUrl(asset.storage_path, 3600) for 1 hour expiry, return asset data with imageUrl signed URL
+  - GET /v1/images/:assetId/participants - Fetch generation_asset to get request_id, verify user has access to this asset (same check as above), fetch generation_participants with joined profile data, return array with creator marked as role=creator, others as role=participant
+  - Authorization Logic - User can access image if (1) they are the creator of the generation_request OR (2) they exist in generation_participants for this request, implement as reusable helper function checkImageAccess(userId, assetId) returns boolean
+  - StorageService Integration - Import StorageService from packages/core, initialize with Supabase client, call getSignedUrl() method, handle storage errors gracefully (500 if signed URL generation fails)
+  - Security - Never expose raw storage_path to client, always use signed URLs, verify RLS policies on generation_assets table prevent unauthorized DB access as defense-in-depth
+  - Error Handling - 401 missing/invalid auth, 403 user not authorized to view image, 404 asset not found, 500 storage service failure
+  - Testing - Mock StorageService.getSignedUrl(), mock Supabase queries for assets/requests/participants, test authorization for creator, test authorization for participant, test 403 for non-participant, test signed URL in response
+
+validation:
+  commands:
+    - pnpm --filter api lint
+    - pnpm --filter api test
+    - pnpm --filter api build
+    - pnpm --filter @fall-activities/core build
+  manual_steps:
+    - Test GET /v1/images/:id returns signed URL for authorized users
+    - Test 403 for unauthorized users
+    - Test GET /v1/images/:id/participants returns correct participant list
+    - Verify signed URLs are valid and work in browser
+    - Verify OpenAPI spec matches implementation
+
+resources:
+  docs:
+    - conventions.md
+    - docs/architecture-plan.md
+    - docs/data-model.md (generation_assets, generation_participants tables)
+    - packages/core/README.md (StorageService usage)
+  code_paths:
+    - apps/api/src/routes/v1/images/
+    - packages/core/src/storage/StorageService.ts (reference for integration)
+
+review:
+  checklist: agent-work/review-checklist.md

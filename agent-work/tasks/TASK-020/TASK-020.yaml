@@ -1,0 +1,82 @@
+id: TASK-020
+title: Implement /v1/friends endpoints
+status: pending
+summary: |
+  Implement friend management API endpoints for sending/accepting/rejecting friend requests and listing friendships. Enables multi-user generation workflow.
+
+  Context: Users need to connect with friends to include them in multi-user image generations. Current schema has friend_edges table with bidirectional edges and status tracking (pending/accepted/blocked). Frontend needs API to manage these relationships.
+
+  Impact: Unblocks multi-user generation flow where users can select friends as participants. Core social feature for the platform.
+
+  Alignment: Phase 2 API endpoints per task-backlog.md. Required for multi-user generation workflows before frontend migration.
+
+requirements:
+  - id: R1
+    description: Implement POST /v1/friends endpoint - creates friend request (pending status), accepts friendUserId in body, creates bidirectional edge pair in friend_edges table
+    status: todo
+  - id: R2
+    description: Implement GET /v1/friends endpoint - lists user's friend relationships with optional status filter (pending/accepted/blocked), includes profile data for each friend, supports pagination
+    status: todo
+  - id: R3
+    description: Implement PUT /v1/friends/:edgeId/accept endpoint - updates both edges to accepted status, verifies requestor is the friend (not creator)
+    status: todo
+  - id: R4
+    description: Implement PUT /v1/friends/:edgeId/reject endpoint - deletes both bidirectional edges, verifies requestor is the friend (not creator)
+    status: todo
+  - id: R5
+    description: Implement DELETE /v1/friends/:edgeId endpoint - removes friendship or cancels pending request by deleting both edges, allows both parties to remove
+    status: todo
+  - id: R6
+    description: Add Zod validation schemas and comprehensive error handling (400 validation, 401 auth, 403 forbidden, 404 not found, 409 duplicate request)
+    status: todo
+  - id: R7
+    description: Write unit tests for all endpoints with mocked Supabase, achieving 80%+ coverage
+    status: todo
+  - id: R8
+    description: Update OpenAPI spec with friends endpoints and schemas
+    status: todo
+
+deliverables:
+  - apps/api/src/routes/v1/friends.ts - POST and GET endpoints
+  - apps/api/src/routes/v1/friends/[id]/accept.ts - PUT accept endpoint
+  - apps/api/src/routes/v1/friends/[id]/reject.ts - PUT reject endpoint
+  - apps/api/src/routes/v1/friends/[id]/index.ts - DELETE remove endpoint
+  - apps/api/src/schemas/friend.ts - Zod validation schemas
+  - apps/api/tests/friends.test.ts - Test suite
+  - Updated OpenAPI spec
+
+implementation_notes:
+  - POST /v1/friends - Create bidirectional edges (user→friend and friend→user) both with status=pending, return 409 if friendship already exists (any status), validate friend exists and is not self
+  - GET /v1/friends - Query friend_edges where owner_id=userId with optional status filter, join with profiles to include friend details, paginate with limit/offset, return array of { id edge_id, status string, friend Profile, created_at timestamp }
+  - PUT accept - Verify current user is the friend_id (recipient), not owner_id (initiator), update both edges to status=accepted using transaction, return 403 if not recipient
+  - PUT reject - Verify current user is the friend_id (recipient), delete both edges using transaction, return 403 if not recipient
+  - DELETE - Allow both owner and friend to remove, find both edges (owner→friend and friend→owner), delete both using transaction
+  - Bidirectional Edge Management - Always operate on BOTH edges (user→friend AND friend→user) in transactions to maintain consistency
+  - Security - Verify user owns one of the edges before any operation, prevent users from accepting their own requests, validate friend exists before creating edges
+  - Error Handling - 400 invalid friendUserId format, 404 friend not found, 409 friendship already exists, 403 unauthorized to accept/reject (not recipient)
+  - Testing - Mock Supabase queries for edge creation/updates/deletes, test bidirectional consistency, test authorization checks, test duplicate prevention
+
+validation:
+  commands:
+    - pnpm --filter api lint
+    - pnpm --filter api test
+    - pnpm --filter api build
+  manual_steps:
+    - Test POST creates bidirectional edges
+    - Test GET filters and pagination work
+    - Test PUT accept only works for recipient
+    - Test PUT reject removes both edges
+    - Test DELETE works for both parties
+    - Verify OpenAPI spec matches implementation
+
+resources:
+  docs:
+    - conventions.md
+    - docs/architecture-plan.md
+    - docs/data-model.md (friend_edges table with bidirectional pattern)
+  code_paths:
+    - apps/api/src/routes/v1/friends.ts
+    - apps/api/src/schemas/friend.ts
+
+review:
+  checklist: agent-work/review-checklist.md

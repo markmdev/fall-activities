@@ -1,0 +1,68 @@
+id: TASK-019
+title: Implement /v1/profile endpoints
+status: pending
+summary: |
+  Implement user profile API endpoints for viewing and updating profile information. Enables frontend profile management without direct Supabase access.
+
+  Context: Frontend needs API endpoints to fetch and update user profile data (username, display_name, avatar_url). Current architecture requires all data access through Hono API, not direct Supabase queries.
+
+  Impact: Unblocks frontend profile page migration and establishes pattern for user data management endpoints.
+
+  Alignment: Phase 2 API endpoints per task-backlog.md. Part of comprehensive API layer before frontend migration (Phase 3).
+
+requirements:
+  - id: R1
+    description: Implement GET /v1/profile endpoint - returns authenticated user's profile (id, user_id, username, display_name, avatar_url, created_at, updated_at)
+    status: todo
+  - id: R2
+    description: Implement PUT /v1/profile endpoint - updates username, display_name, and/or avatar_url fields with validation
+    status: todo
+  - id: R3
+    description: Add Zod validation schemas - username (3-20 alphanumeric+underscore), display_name (1-50 chars), avatar_url (valid URL)
+    status: todo
+  - id: R4
+    description: Add comprehensive error handling - 400 validation errors, 401 auth failures, 409 username conflicts, 500 internal errors
+    status: todo
+  - id: R5
+    description: Write unit tests for both endpoints with mocked Supabase client, achieving 80%+ coverage
+    status: todo
+  - id: R6
+    description: Update OpenAPI spec with profile endpoints, schemas, and examples
+    status: todo
+
+deliverables:
+  - apps/api/src/routes/v1/profile.ts - GET and PUT endpoints
+  - apps/api/src/schemas/profile.ts - Zod validation schemas
+  - apps/api/tests/profile.test.ts - Test suite
+  - Updated OpenAPI spec in apps/api/src/index.ts
+
+implementation_notes:
+  - GET /v1/profile Implementation - Extract userId from Clerk session, query profiles table by user_id, return 404 if not found
+  - PUT /v1/profile Implementation - Validate request body, check username uniqueness, return 409 if taken, update profiles table, return updated profile
+  - Validation Rules - username (3-20 chars alphanumeric+underscore), display_name (1-50 chars), avatar_url (valid URL max 500 chars)
+  - Error Response Format - { error string, details optional Record }
+  - Security - Verify Clerk auth, never allow updating user_id, sanitize display_name to prevent XSS
+  - Testing - Mock Clerk auth context, mock Supabase queries, test validation errors, test username conflicts
+
+validation:
+  commands:
+    - pnpm --filter api lint
+    - pnpm --filter api test
+    - pnpm --filter api build
+  manual_steps:
+    - Test GET /v1/profile returns correct user data
+    - Test PUT /v1/profile updates fields successfully
+    - Test username uniqueness enforcement
+    - Verify OpenAPI spec matches implementation
+
+resources:
+  docs:
+    - conventions.md
+    - docs/architecture-plan.md
+    - docs/data-model.md (profiles table)
+  code_paths:
+    - apps/api/src/routes/v1/profile.ts
+    - apps/api/src/schemas/profile.ts
+
+review:
+  checklist: agent-work/review-checklist.md
