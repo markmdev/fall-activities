@@ -1,14 +1,19 @@
 import { describe, it, expect, beforeEach, vi } from "vitest"
 import { Hono } from "hono"
 import { processGenerationRouter } from "../src/routes/worker/process-generation.js"
-import { createSupabaseClient } from "../src/lib/supabase.js"
-import { NanoBananaProvider } from "@fall-activities/core"
-import { verifyQStashSignature } from "../src/middleware/qstash-verify.js"
 
 // Mock dependencies
-vi.mock("../src/lib/supabase.js")
-vi.mock("@fall-activities/core")
-vi.mock("../src/middleware/qstash-verify.js")
+vi.mock("../src/lib/supabase.js", () => ({
+  createSupabaseClient: vi.fn(),
+}))
+
+vi.mock("@fall-activities/core", () => ({
+  NanoBananaProvider: vi.fn(),
+}))
+
+vi.mock("../src/middleware/qstash-verify.js", () => ({
+  verifyQStashSignature: vi.fn(),
+}))
 
 describe("Worker /process-generation", () => {
   let mockSupabase: any
@@ -41,6 +46,7 @@ describe("Worker /process-generation", () => {
       },
     }
 
+    const { createSupabaseClient } = await import("../src/lib/supabase.js")
     vi.mocked(createSupabaseClient).mockReturnValue(mockSupabase)
 
     // Setup mock provider
@@ -48,9 +54,13 @@ describe("Worker /process-generation", () => {
       generate: vi.fn(),
     }
 
+    const { NanoBananaProvider } = await import("@fall-activities/core")
     vi.mocked(NanoBananaProvider).mockImplementation(() => mockProvider)
 
     // Reset QStash verify to default behavior
+    const { verifyQStashSignature } = await import(
+      "../src/middleware/qstash-verify.js"
+    )
     vi.mocked(verifyQStashSignature).mockImplementation(async (c, next) => {
       const body = await c.req.json()
       c.set("requestBody", body)
@@ -166,12 +176,15 @@ describe("Worker /process-generation", () => {
     expect(res.status).toBe(200)
     const data = await res.json()
     expect(data.success).toBe(true)
-    expect(data.requestId).toBe("gen-req-123")
+    expect(data.requestId).toBe("550e8400-e29b-41d4-a716-446655440000")
     expect(data.imageUrl).toBeTruthy()
   })
 
   it("should reject invalid signatures", async () => {
     // Mock QStash verification to reject
+    const { verifyQStashSignature } = await import(
+      "../src/middleware/qstash-verify.js"
+    )
     vi.mocked(verifyQStashSignature).mockImplementationOnce(async (c) => {
       return c.json(
         {

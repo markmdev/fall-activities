@@ -2,14 +2,19 @@ import { describe, it, expect, beforeEach, vi } from "vitest"
 import { OpenAPIHono } from "@hono/zod-openapi"
 import { generationsRouter } from "../src/routes/v1/generations.js"
 import { clerkAuth } from "../src/middleware/auth.js"
-import { verifyJwt } from "@clerk/backend/jwt"
-import { createSupabaseClient } from "../src/lib/supabase.js"
-import { publishGenerationJob } from "../src/lib/qstash.js"
 
-// Mock dependencies
-vi.mock("@clerk/backend/jwt")
-vi.mock("../src/lib/supabase.js")
-vi.mock("../src/lib/qstash.js")
+// Mock dependencies - define mocks inline to avoid hoisting issues
+vi.mock("@clerk/backend/jwt", () => ({
+  verifyJwt: vi.fn(),
+}))
+
+vi.mock("../src/lib/supabase.js", () => ({
+  createSupabaseClient: vi.fn(),
+}))
+
+vi.mock("../src/lib/qstash.js", () => ({
+  publishGenerationJob: vi.fn(),
+}))
 
 describe("Generations API", () => {
   let mockSupabase: any
@@ -58,12 +63,14 @@ describe("Generations API", () => {
       },
     }
 
+    const { createSupabaseClient } = await import("../src/lib/supabase.js")
     vi.mocked(createSupabaseClient).mockReturnValue(mockSupabase)
   })
 
   describe("POST /v1/generations", () => {
     it("should create generation request with valid selfie and participants", async () => {
       // Mock JWT verification
+      const { verifyJwt } = await import("@clerk/backend/jwt")
       vi.mocked(verifyJwt).mockResolvedValueOnce({
         sub: "user_123",
         sid: "sess_456",
@@ -154,6 +161,7 @@ describe("Generations API", () => {
       })
 
       // Mock QStash publish
+      const { publishGenerationJob } = await import("../src/lib/qstash.js")
       vi.mocked(publishGenerationJob).mockResolvedValueOnce()
 
       // Create test app
@@ -188,6 +196,7 @@ describe("Generations API", () => {
     })
 
     it("should reject requests without selfie", async () => {
+      // Mock JWT verification
       const { verifyJwt } = await import("@clerk/backend/jwt")
       vi.mocked(verifyJwt).mockResolvedValueOnce({
         sub: "user_123",
@@ -223,6 +232,7 @@ describe("Generations API", () => {
     })
 
     it("should reject requests with oversized selfie", async () => {
+      // Mock JWT verification
       const { verifyJwt } = await import("@clerk/backend/jwt")
       vi.mocked(verifyJwt).mockResolvedValueOnce({
         sub: "user_123",
@@ -265,6 +275,7 @@ describe("Generations API", () => {
     })
 
     it("should reject requests with invalid image type", async () => {
+      // Mock JWT verification
       const { verifyJwt } = await import("@clerk/backend/jwt")
       vi.mocked(verifyJwt).mockResolvedValueOnce({
         sub: "user_123",
@@ -304,6 +315,7 @@ describe("Generations API", () => {
     })
 
     it("should return 404 when theme not found", async () => {
+      // Mock JWT verification
       const { verifyJwt } = await import("@clerk/backend/jwt")
       vi.mocked(verifyJwt).mockResolvedValueOnce({
         sub: "user_123",
@@ -361,6 +373,7 @@ describe("Generations API", () => {
     })
 
     it("should return 403 when participant is not a friend", async () => {
+      // Mock JWT verification
       const { verifyJwt } = await import("@clerk/backend/jwt")
       vi.mocked(verifyJwt).mockResolvedValueOnce({
         sub: "user_123",
@@ -452,6 +465,7 @@ describe("Generations API", () => {
 
   describe("GET /v1/generations/:id", () => {
     it("should return generation status for owner", async () => {
+      // Mock JWT verification
       const { verifyJwt } = await import("@clerk/backend/jwt")
       vi.mocked(verifyJwt).mockResolvedValueOnce({
         sub: "user_123",
@@ -513,6 +527,7 @@ describe("Generations API", () => {
     })
 
     it("should return signed URLs for completed generations", async () => {
+      // Mock JWT verification
       const { verifyJwt } = await import("@clerk/backend/jwt")
       vi.mocked(verifyJwt).mockResolvedValueOnce({
         sub: "user_123",
@@ -591,6 +606,7 @@ describe("Generations API", () => {
     })
 
     it("should return 403 for unauthorized users", async () => {
+      // Mock JWT verification
       const { verifyJwt } = await import("@clerk/backend/jwt")
       vi.mocked(verifyJwt).mockResolvedValueOnce({
         sub: "user_456", // Different user
@@ -650,6 +666,7 @@ describe("Generations API", () => {
     })
 
     it("should return 404 for missing generation", async () => {
+      // Mock JWT verification
       const { verifyJwt } = await import("@clerk/backend/jwt")
       vi.mocked(verifyJwt).mockResolvedValueOnce({
         sub: "user_123",
@@ -698,6 +715,7 @@ describe("Generations API", () => {
 
   describe("GET /v1/generations", () => {
     it("should list user's generations with pagination", async () => {
+      // Mock JWT verification
       const { verifyJwt } = await import("@clerk/backend/jwt")
       vi.mocked(verifyJwt).mockResolvedValueOnce({
         sub: "user_123",
@@ -771,6 +789,7 @@ describe("Generations API", () => {
     })
 
     it("should filter by status correctly", async () => {
+      // Mock JWT verification
       const { verifyJwt } = await import("@clerk/backend/jwt")
       vi.mocked(verifyJwt).mockResolvedValueOnce({
         sub: "user_123",
@@ -855,6 +874,7 @@ describe("Generations API", () => {
     })
 
     it("should return empty array when no generations", async () => {
+      // Mock JWT verification
       const { verifyJwt } = await import("@clerk/backend/jwt")
       vi.mocked(verifyJwt).mockResolvedValueOnce({
         sub: "user_123",
