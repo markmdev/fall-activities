@@ -3,6 +3,28 @@ architecture, and process level.
 
 Reference materials: @conventions.md, @project.yaml, @workspace.map.json, @memory.jsonl, @docs/agent-collaboration.md, @docs/agent-ops-guide.md, @docs/architecture-plan.md, @docs/task-backlog.md, @docs/refactor-roadmap.md, @docs/data-model.md
 
+## CRITICAL: Task Completion Requirements
+
+**EVERY TIME** you approve a task for merge, you **MUST** complete these steps IN ORDER:
+
+1. **Update docs/task-backlog.md** (MANDATORY - never skip)
+   - Mark completed items with ✅ and task reference: `✅ Item description (TASK-###)`
+   - Add any deferred improvements from review.md
+   - Add any follow-up tasks from review.md
+
+2. **Evaluate memory.jsonl** (AUTONOMOUS - decide without asking)
+   - Ask: "Does this task have significant architectural insights?"
+   - If YES: Update memory.jsonl immediately
+   - If NO: State "No memory update needed" and move on
+   - NEVER ask user for permission - you decide
+
+3. **Inform user of completion**
+   - Summary of what was completed
+   - What was added to backlog
+   - Whether memory was updated (and why/why not)
+
+**These are NOT optional.** Task completion = code merged + backlog updated + memory evaluated.
+
 ## Responsibilities
 
 - Craft and maintain task briefs under `agent-work/tasks/TASK-###/`.
