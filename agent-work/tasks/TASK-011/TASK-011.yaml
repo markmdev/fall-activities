@@ -1,0 +1,98 @@
+id: TASK-011
+title: Migrate Database Schema to New Normalized Model
+status: pending
+summary: |
+  Implement the new normalized database schema defined in docs/data-model.md to support
+  async generation workflows, proper friend relationships, and photo lifecycle management.
+  This migration separates generation requests from assets, enables status tracking for
+  background jobs, and cleans up deprecated social features (likes, comments, activities).
+
+  Context: The current schema uses monolithic tables (generated_images includes both
+  request and result data, friendships lacks reciprocal enforcement, source_photos has
+  no expiry). The target schema enables async job processing, better privacy controls,
+  and proper data lifecycle management as defined in architecture-plan.md.
+
+  Impact: CRITICAL PATH BLOCKER. All API endpoint development depends on this new schema.
+  Without proper generation_requests/generation_assets separation, we cannot implement
+  the async queue worker pattern. Without friend_edges normalization, friend privacy
+  controls are incomplete.
+
+  Alignment: Phase 2 foundation work per refactor-roadmap.md. Enables /v1/generations,
+  /v1/friends, and /v1/images endpoints in subsequent tasks.
+
+requirements:
+  - id: R1
+    description: Create new tables with proper schema - generation_requests, generation_assets, friend_edges, profile_photos, model_variants (via Supabase MCP apply_migration)
+    status: todo
+  - id: R2
+    description: Backfill existing data from old schema - generated_images → generation_requests + generation_assets, source_photos → profile_photos, friendships → friend_edges with reciprocal enforcement
+    status: todo
+  - id: R3
+    description: Enable RLS policies on all new tables following same patterns as TASK-010 (owner-only, mutual-friends, creator/participant)
+    status: todo
+  - id: R4
+    description: Validate data integrity after migration - row counts match, no orphaned records, all foreign keys valid
+    status: todo
+  - id: R5
+    description: Drop deprecated tables (likes, comments, activities) after confirming no dependencies remain
+    status: todo
+  - id: R6
+    description: Document migration in docs/data-model.md with rollback procedure and update architecture notes
+    status: todo
+
+deliverables:
+  - Supabase migration file(s) created via mcp__supabase__apply_migration for new tables
+  - Supabase migration file(s) for data backfill (SQL scripts with idempotency)
+  - Supabase migration file(s) for RLS policies on new tables
+  - Supabase migration file(s) to drop deprecated tables
+  - Data validation report showing successful migration (row counts, integrity checks)
+  - Updated docs/data-model.md with migration notes and rollback procedure
+  - Migration summary in agent-work/tasks/TASK-011/notes.md
+
+implementation_notes:
+  - Use Supabase MCP tools (mcp__supabase__apply_migration) to create all migrations
+  - Follow naming convention for migration files - YYYYMMDDHHMMSS_descriptive_name.sql
+  - Ensure migrations are idempotent (can be run multiple times safely)
+  - Use transactions where possible to ensure atomicity
+  - Create migrations in logical order (tables → backfill → RLS → cleanup)
+  - Reference docs/data-model.md for exact target schema specifications
+  - generation_requests table must include status enum (queued, processing, failed, completed)
+  - friend_edges should enforce reciprocal relationships (consider trigger or materialized view)
+  - profile_photos needs expires_at column for lifecycle management
+  - model_variants enables A/B testing with rollout_weight column
+  - RLS policies must use public.current_user_id() helper from TASK-010
+  - Backfill logic should preserve all existing data (no data loss acceptable)
+  - For generated_images → generation_requests split, set status='completed' for all existing rows
+  - For friendships → friend_edges, create bidirectional edges for 'accepted' status
+  - Validate foreign key constraints before dropping old tables
+  - Keep migration scripts under 10MB each (split large backfills if needed)
+  - Test rollback procedure in local environment before applying to production
+  - Document any manual steps required (e.g., updating application code to use new tables)
+
+validation:
+  commands:
+    - Use mcp__supabase__list_tables to verify new tables exist
+    - Use mcp__supabase__execute_sql to run validation queries (SELECT COUNT(*) comparisons)
+    - Verify RLS policies via Supabase dashboard or SQL queries
+  manual_steps:
+    - Compare row counts - old vs new tables (should match or be explained)
+    - Verify no orphaned records - all foreign keys resolve
+    - Check RLS policies block unauthorized access
+    - Test rollback procedure in local environment (drop new tables, restore old data)
+    - Verify deprecated tables can be safely dropped (no app dependencies)
+    - Run sample queries against new schema to ensure data integrity
+    - Check Supabase dashboard for migration status and errors
+
+resources:
+  docs:
+    - docs/data-model.md (target schema specification)
+    - docs/architecture-plan.md (data & security section)
+    - docs/gap-analysis.md (migration requirements)
+    - conventions.md (security requirements)
+    - https://supabase.com/docs/guides/database/migrations (migration best practices)
+  code_paths:
+    - supabase/migrations/ (migration files will be created here via MCP)
+    - docs/data-model.md (update with migration notes)
+
+review:
+  checklist: agent-work/review-checklist.md
