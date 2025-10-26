@@ -29,8 +29,17 @@
 - [x] Create `packages/core` with domain logic, Supabase client wrappers, and background job contracts. (TASK-013)
 - [x] Implement `ImageGenerationProvider` interface in `packages/core`. (TASK-013)
 - [x] Create provider adapters: `nanoBananaProvider` implemented. (TASK-013)
-- [ ] Create additional provider adapter: `fluxProvider` with feature flags.
+- [ ] Create additional provider adapter: `fluxProvider` with feature flags. (LATER)
 - [ ] Add environment config package: `packages/config/env.ts` with zod validation.
+
+### Architecture Fixes (CRITICAL - fix schema and architectural issues)
+- [ ] Rename `profile_photos` table to `selfies` for semantic clarity. (TASK-016)
+- [ ] Create `themes` table to replace dropped `activities` table. (TASK-016)
+- [ ] Add `theme_id` to `generation_requests` for themed generation workflows. (TASK-016)
+- [ ] Fix broken RLS policies that reference non-existent `friends` table. (TASK-017)
+- [ ] Remove dead `activityId` code that references dropped activities table. (TASK-017)
+- [ ] Refactor NanoBananaProvider to pure business logic (remove fake async, database writes). (TASK-018)
+- [ ] Separate orchestration concerns into API/worker layers per clean architecture. (TASK-018)
 
 ### API Endpoints (CRITICAL - unblocks frontend migration)
 - [ ] Implement `/v1/generations` endpoints:
