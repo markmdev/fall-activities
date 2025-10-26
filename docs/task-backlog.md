@@ -18,16 +18,18 @@
 - [x] Implement Clerk session verification and Supabase RLS policies. (TASK-010)
 
 ### Database Migration (CRITICAL - blocks all endpoints)
-- [ ] Design and implement migration for new schema: `generation_requests`, `generation_assets`, `friend_edges`, `profile_photos`, `model_variants`.
-- [ ] Backfill existing data from `generated_images` → `generation_requests` + `generation_assets`.
-- [ ] Migrate `source_photos` → `profile_photos` with expiry/purge fields.
-- [ ] Migrate `friendships` → `friend_edges` with reciprocal enforcement.
-- [ ] Drop deprecated tables: `likes`, `comments`, `activities`.
+- [x] Design and implement migration for new schema: `generation_requests`, `generation_assets`, `friend_edges`, `profile_photos`, `model_variants`. (TASK-011)
+- [x] Backfill existing data from `generated_images` → `generation_requests` + `generation_assets`. (TASK-011)
+- [x] Migrate `source_photos` → `profile_photos` with expiry/purge fields. (TASK-011)
+- [x] Migrate `friendships` → `friend_edges` with reciprocal enforcement. (TASK-011)
+- [x] Drop deprecated tables: `likes`, `comments`, `activities`. (TASK-011)
+- [x] Truncate all database tables for clean production start. (TASK-012)
 
 ### Core Packages (CRITICAL - needed for domain logic)
-- [ ] Create `packages/core` with domain logic, Supabase client wrappers, and background job contracts.
-- [ ] Implement `ImageGenerationProvider` interface in `packages/core`.
-- [ ] Create provider adapters: `fluxProvider`, `nanoBananaProvider` with feature flags.
+- [x] Create `packages/core` with domain logic, Supabase client wrappers, and background job contracts. (TASK-013)
+- [x] Implement `ImageGenerationProvider` interface in `packages/core`. (TASK-013)
+- [x] Create provider adapters: `nanoBananaProvider` implemented. (TASK-013)
+- [ ] Create additional provider adapter: `fluxProvider` with feature flags.
 - [ ] Add environment config package: `packages/config/env.ts` with zod validation.
 
 ### API Endpoints (CRITICAL - unblocks frontend migration)
@@ -65,9 +67,11 @@
 - [ ] Add client to `@fall-activities/types` or separate package.
 
 ### Storage & Media (HIGH - needed for image handling)
-- [ ] Implement Supabase Storage integration with signed URL generation.
-- [ ] Add image upload endpoints with size/type validation.
-- [ ] Implement automatic purge for expired `profile_photos`.
+- [x] Implement Supabase Storage integration with signed URL generation. (TASK-014)
+- [x] Add StorageService with upload/delete/list methods and image validation (size/type/dimensions). (TASK-014)
+- [x] Implement automatic purge for expired `profile_photos`. (TASK-014)
+- [x] Configure storage buckets (profile-photos, generated-images) with RLS policies. (TASK-014)
+- [ ] Add image upload endpoints in API (integrate StorageService into `/v1/profile/photos`).
 
 ### Additional Backend Features
 - [ ] Implement rate limiting middleware (Upstash Redis + Hono).
