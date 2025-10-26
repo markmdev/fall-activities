@@ -14,8 +14,10 @@ This guide explains how to work with the Claude Code multi-agent development fra
 ### Agent Configuration
 - **.claude/** - Claude Code configuration directory
   - **agents/** - Subagent configs (executor.md, reviewer.md)
-  - **skills/** - Reusable capabilities (validation, test-runner, memory-curator)
-  - **commands/** - Slash commands (task-create, task-status, task-publish)
+  - **skills/** - Reusable capabilities with helper scripts
+    - **task-manager/** - Task lifecycle management (create, publish, status)
+    - **validation/** - Code quality validation
+    - **memory-curator/** - Memory.jsonl management
   - **settings.local.json** - Project-specific permissions
 
 ### Agent Prompts
@@ -29,7 +31,6 @@ This guide explains how to work with the Claude Code multi-agent development fra
 - **agent-work/tasks/TASK-###/** - Per-task folders containing:
   - **TASK-###.yaml** - Task brief with requirements
   - **notes.md** - Executor implementation log
-  - **patch.diff** - Unified diff of changes
   - **review.md** - Reviewer findings
 
 ### Documentation
@@ -66,40 +67,40 @@ cd ../task-009-feature
 ```
 Loads reviewer prompt with task brief, executor notes, patch diff, and checklist.
 
-### Task Management Commands
+### Task Management Scripts
 
-All commands available from within any Claude Code session:
+All operations can be triggered from within CTO Claude Code session using the task-manager Skill:
 
 **Create Task**:
-```
-/task-create Implement Redis caching for API responses
+```bash
+python .claude/skills/task-manager/scripts/create_task.py
+# Returns task ID and folder path
+# CTO then fills TASK-###.yaml from template
 ```
 
 **Check Status**:
-```
-/task-status TASK-009    # Specific task
-/task-status all         # All tasks
+```bash
+python .claude/skills/task-manager/scripts/check_status.py TASK-009    # Specific task
+python .claude/skills/task-manager/scripts/check_status.py all         # All tasks
 ```
 
 **Publish Task**:
-```
-/task-publish TASK-009
+```bash
+bash .claude/skills/task-manager/scripts/publish_task.sh TASK-009
 ```
 
 ## Creating Tasks
 
-### Option 1: Using Slash Command (Recommended)
+### Option 1: Using task-manager Skill (Recommended)
 
-From CTO session:
-```
-/task-create Your task description here
-```
-
-Claude Code will:
-1. Determine next task ID
-2. Generate comprehensive YAML brief
-3. Create task folder structure
-4. Initialize notes.md, review.md, patch.diff
+From CTO session, when user requests task creation, CTO will:
+1. Run: `python .claude/skills/task-manager/scripts/create_task.py`
+2. Script determines next task ID and creates folder structure
+3. CTO fills `TASK-###.yaml` from template with:
+   - Title and summary
+   - Requirements and deliverables
+   - Validation commands
+   - Implementation notes
 
 ### Option 2: Manual Creation
 
@@ -120,18 +121,17 @@ cp -r agent-work/tasks/TASK-000-template agent-work/tasks/TASK-009
 3. Initialize empty files:
    - `notes.md` - For executor logging
    - `review.md` - For reviewer findings
-   - `patch.diff` - For change diff
 
 ## Publishing Tasks
 
-### Using Slash Command
+### Using task-manager Skill (Recommended)
 
 From CTO session:
-```
-/task-publish TASK-009
+```bash
+bash .claude/skills/task-manager/scripts/publish_task.sh TASK-009
 ```
 
-### Using Script
+### Using taskctl.sh Script
 
 From repository root:
 ```bash
@@ -155,16 +155,17 @@ This automatically:
 ./cto.sh
 
 # 2. Create task
-/task-create Implement user authentication
+python .claude/skills/task-manager/scripts/create_task.py
+# Fill TASK-009.yaml
 
 # 3. Publish task
-/task-publish TASK-009
+bash .claude/skills/task-manager/scripts/publish_task.sh TASK-009
 
 # 4. Delegate to executor
 "Delegate TASK-009 to executor agent for implementation"
 
 # 5. Monitor progress
-/task-status TASK-009
+python .claude/skills/task-manager/scripts/check_status.py TASK-009
 
 # 6. After executor completes, delegate to reviewer
 "Delegate TASK-009 to reviewer agent for validation"
@@ -180,8 +181,9 @@ This automatically:
 ```bash
 # 1. CTO creates and publishes task
 ./cto.sh
-/task-create Feature description
-/task-publish TASK-009
+python .claude/skills/task-manager/scripts/create_task.py
+# Fill TASK-009.yaml
+bash .claude/skills/task-manager/scripts/publish_task.sh TASK-009
 
 # 2. Executor works in worktree
 cd ../task-009-feature-name
@@ -195,7 +197,7 @@ cd ../task-009-feature-name
 
 # 4. CTO reviews and approves
 ./cto.sh
-/task-status TASK-009
+python .claude/skills/task-manager/scripts/check_status.py TASK-009
 "Review TASK-009 and update memory if needed"
 
 # 5. Human operator merges
@@ -208,18 +210,20 @@ cd ../task-009-feature-name
 ./cto.sh
 
 # Create multiple tasks
-/task-create Task 1 description
-/task-create Task 2 description
+python .claude/skills/task-manager/scripts/create_task.py
+# Fill TASK-009.yaml
+python .claude/skills/task-manager/scripts/create_task.py
+# Fill TASK-010.yaml
 
 # Publish both
-/task-publish TASK-009
-/task-publish TASK-010
+bash .claude/skills/task-manager/scripts/publish_task.sh TASK-009
+bash .claude/skills/task-manager/scripts/publish_task.sh TASK-010
 
 # Delegate both in parallel
 "Delegate TASK-009 and TASK-010 to executor agent in parallel"
 
 # Monitor both
-/task-status all
+python .claude/skills/task-manager/scripts/check_status.py all
 ```
 
 ## Executor Workflow
@@ -247,7 +251,6 @@ The executor agent will:
    - Fix any failures
 
 5. **Create Artifacts**
-   - Generate patch.diff: `git diff origin/main...HEAD > agent-work/tasks/TASK-###/patch.diff`
    - Update YAML requirement statuses
    - Add Outcome section to notes.md
 
@@ -264,7 +267,7 @@ The reviewer agent will:
 1. **Read Context**
    - Task brief
    - Executor's notes.md
-   - patch.diff
+   - Git changes via `git diff origin/main...HEAD`
 
 2. **Inspect Code**
    - Review changes for quality
@@ -308,14 +311,14 @@ The CTO agent will:
    - Create task briefs
 
 2. **Task Management**
-   - Use `/task-create` for new tasks
+   - Use task-manager Skill for new tasks
    - Define clear requirements
    - Set validation criteria
 
 3. **Coordination**
    - Delegate to executor for implementation
    - Delegate to reviewer for validation
-   - Monitor progress via `/task-status`
+   - Monitor progress via check_status.py script
 
 4. **Conflict Resolution**
    - Review both executor and reviewer perspectives
@@ -324,7 +327,7 @@ The CTO agent will:
 
 5. **Memory Curation**
    - Update memory.jsonl with insights
-   - Use `memory-curator` skill for assistance
+   - Use memory-curator Skill for assistance
    - Capture architectural decisions
 
 6. **Documentation**
@@ -365,8 +368,8 @@ The CTO agent will:
 ## Monitoring Progress
 
 ### Check Individual Task
-```
-/task-status TASK-009
+```bash
+python .claude/skills/task-manager/scripts/check_status.py TASK-009
 ```
 
 Shows:
@@ -377,8 +380,8 @@ Shows:
 - Review status
 
 ### Check All Tasks
-```
-/task-status all
+```bash
+python .claude/skills/task-manager/scripts/check_status.py all
 ```
 
 Shows summary table:
@@ -454,13 +457,13 @@ cat .github/pull_request_template.md  # if exists
    - Create clear, focused tasks
    - Review outcomes before merging
 
-2. **Use Slash Commands**
+2. **Use task-manager Skill**
    - Faster than manual operations
    - Consistent task creation
-   - Built-in validation
+   - Built-in validation via helper scripts
 
 3. **Monitor Progress**
-   - Check `/task-status` regularly
+   - Check status regularly via check_status.py
    - Review agent TodoWrite updates
    - Read notes.md and review.md
 
@@ -531,22 +534,23 @@ See `docs/claude-code-migration.md` for detailed migration guide.
 ### Start New Feature Work
 ```bash
 ./cto.sh
-/task-create New feature description
-/task-publish TASK-009
+python .claude/skills/task-manager/scripts/create_task.py
+# Fill TASK-009.yaml
+bash .claude/skills/task-manager/scripts/publish_task.sh TASK-009
 "Delegate TASK-009 to executor agent"
 ```
 
 ### Review Completed Work
 ```bash
 ./cto.sh
-/task-status TASK-009
+python .claude/skills/task-manager/scripts/check_status.py TASK-009
 "Delegate TASK-009 to reviewer agent"
 ```
 
 ### Check Project Status
 ```bash
 ./cto.sh
-/task-status all
+python .claude/skills/task-manager/scripts/check_status.py all
 "Review current backlog and identify next priorities"
 ```
 
