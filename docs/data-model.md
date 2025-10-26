@@ -218,3 +218,45 @@ ALTER TABLE activities DISABLE ROW LEVEL SECURITY;
 - Drop `generated_images` table after full application migration (TASK-TBD)
 - Add indexes for performance optimization (TASK-TBD)
 - Create `prompt_templates` table if prompt curation moves from files (TASK-TBD)
+
+---
+
+### TASK-012: Database Cleanup for Production Start (2025-10-25)
+
+**Completed**: Removed all hackathon test data from database to ensure clean production state.
+
+#### Cleanup Operation
+Executed single CASCADE truncate command to remove all user-generated test data:
+```sql
+TRUNCATE profiles CASCADE;
+```
+
+This cascaded to all dependent tables, removing:
+- 4 profiles
+- 35 profile_photos (formerly 35 source_photos)
+- 6 friend_edges (3 bidirectional friendships)
+- 24 generation_requests
+- 24 generation_assets
+- 55 generation_participants
+- 0 generated_images (legacy table already empty)
+
+**Retained**: `model_variants` table with 1 row (default Nano Banana model configuration)
+
+#### Validation Results
+Post-truncation row counts verified:
+- `profiles`: 0 rows
+- `profile_photos`: 0 rows
+- `friend_edges`: 0 rows
+- `generation_requests`: 0 rows
+- `generation_assets`: 0 rows
+- `generation_participants`: 0 rows
+- `model_variants`: 1 row (preserved system configuration)
+
+#### Rationale
+The existing data was from a hackathon prototype and is not needed for production launch. This cleanup:
+- Provides clean slate for API development (TASK-013, TASK-014)
+- Ensures no test data contamination in production
+- Validates data model integrity after TASK-011 migration
+- Confirms CASCADE constraints working correctly
+
+**Note**: This was a one-time cleanup operation, not a recurring database maintenance task. All RLS policies remain enabled and functional.
