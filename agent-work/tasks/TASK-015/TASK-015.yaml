@@ -1,0 +1,86 @@
+id: TASK-015
+title: Rename profile_photos to selfies and add themes table
+status: pending
+summary: |
+  Rename `profile_photos` table to `selfies` for semantic clarity and create `themes` table to replace dropped `activities` table. Current naming is misleading - these are temporary source photos users take for generation, not profile pictures. Themes enable seasonal/holiday-based generation workflows (Halloween, Christmas, etc.).
+
+  Context: During TASK-011 migration, activities table was dropped but no replacement for themed generation was created. Table name profile_photos suggests persistent profile pictures when they're actually ephemeral selfies.
+
+  Impact: Establishes clear semantics and enables themed generation feature per product requirements.
+
+  Alignment: Critical foundation for generation API endpoints (Phase 2) and frontend theme selection (Phase 3).
+
+requirements:
+  - id: R1
+    description: Create themes table with columns (id, name, slug, prompt_template, description, image_url, available_from, available_until, is_active, created_at, updated_at)
+    status: todo
+  - id: R2
+    description: Add theme_id column to generation_requests table (UUID foreign key to themes.id, nullable for backward compatibility)
+    status: todo
+  - id: R3
+    description: Rename profile_photos table to selfies across database schema (table, indexes, constraints, RLS policies)
+    status: todo
+  - id: R4
+    description: Rename profile-photos storage bucket to selfies (update bucket configuration and RLS policies)
+    status: todo
+  - id: R5
+    description: Update all TypeScript types in packages/types/src/database.types.ts to reflect schema changes
+    status: todo
+  - id: R6
+    description: Update all references in packages/core (supabase/utils.ts, storage/*, providers/NanoBananaProvider.ts) from profile_photos to selfies
+    status: todo
+  - id: R7
+    description: Seed themes table with initial data (Halloween, Christmas, Fall Activities) including prompt templates
+    status: todo
+  - id: R8
+    description: Update docs/data-model.md to document new themes table and renamed selfies table
+    status: todo
+
+deliverables:
+  - Database migration creating themes table and renaming profile_photos to selfies
+  - Database migration adding theme_id to generation_requests
+  - Renamed storage bucket from profile-photos to selfies
+  - Updated TypeScript types (packages/types/src/database.types.ts)
+  - Updated packages/core code (all references to profile_photos changed to selfies)
+  - Seeded themes table with 3+ initial themes
+  - Updated documentation (docs/data-model.md)
+
+implementation_notes:
+  - Use Supabase MCP tools (mcp__supabase__apply_migration) for schema changes
+  - Rename operations - Use ALTER TABLE RENAME for table, UPDATE for bucket references
+  - Ensure all RLS policies updated to reference selfies table
+  - Theme prompt_template examples - "carving pumpkins at a pumpkin patch", "decorating a Christmas tree", "picking apples in an orchard"
+  - StorageBucket enum in packages/core/src/storage/types.ts needs update
+  - Search codebase for all occurrences of "profile_photos", "profile-photos", "profilePhotos"
+  - After bucket rename, verify storage service tests still pass
+  - Theme availability dates allow seasonal activation (e.g., Halloween Oct 1-31)
+
+validation:
+  commands:
+    - pnpm --filter @fall-activities/types build
+    - pnpm --filter @fall-activities/core lint
+    - pnpm --filter @fall-activities/core test
+    - pnpm --filter @fall-activities/core build
+  manual_steps:
+    - Verify selfies table exists with correct schema
+    - Verify themes table has 3+ seeded rows
+    - Verify generation_requests.theme_id column exists
+    - Verify no references to profile_photos remain in codebase
+    - Check storage bucket renamed in Supabase dashboard
+    - Test storage service can upload/retrieve from selfies bucket
+
+resources:
+  docs:
+    - conventions.md
+    - docs/data-model.md
+    - docs/architecture-plan.md
+  code_paths:
+    - packages/types/src/database.types.ts
+    - packages/core/src/supabase/utils.ts
+    - packages/core/src/storage/types.ts
+    - packages/core/src/storage/purge-expired-photos.ts
+    - packages/core/src/storage/bucket-setup.sql
+    - packages/core/src/providers/NanoBananaProvider.ts
+
+review:
+  checklist: agent-work/review-checklist.md
