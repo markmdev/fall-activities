@@ -1,235 +1,226 @@
 # Review for TASK-014: Implement Supabase Storage Service with Signed URLs
 
 ## Summary
-**APPROVED** - Implementation is complete with excellent code quality, comprehensive testing, and strong security foundations. Previously identified schema issue has been fixed and verified.
+**APPROVED** - Critical data leak bug has been successfully resolved with robust error handling and comprehensive test coverage.
 
-## Code Quality
+---
 
-### Strengths
-- **Excellent architecture**: Dependency injection pattern for StorageService enables easy testing and flexible configuration
-- **Type safety**: Comprehensive TypeScript types with Zod schema validation for runtime safety
-- **Error handling**: Custom StorageError class with typed error codes provides clear error semantics
-- **Browser/Server compatibility**: Graceful degradation using globalThis checks for DOM APIs
-- **Clean separation**: Validation logic properly separated from service logic
-- **Comprehensive documentation**: README provides clear setup instructions and usage examples
-- **Test coverage**: 44 unit tests with mocked Supabase client, 100% pass rate
+## FINAL RE-REVIEW (2025-10-25) - Data Leak Fix Verification
 
-### Issues Found (RESOLVED)
+### Critical Issue: Data Leak in Purge Logic
+**Status**: ✅ FULLY RESOLVED
 
-#### CRITICAL: Database Schema Mismatch (FIXED)
-**Location**: `/packages/core/src/storage/purge-expired-photos.ts:58`
+### Original Problem
+The CTO identified a critical data leak in `purgeExpiredPhotos()`:
+- Function fetched expired photos from database
+- Attempted batch deletion from storage
+- If storage deletion failed, catch block logged error but continued
+- Code unconditionally updated ALL fetched records to `status='purged'`
+- **Result**: Database showed "purged" but files remained in storage
+- **Impact**: Privacy violation, compliance risk, orphaned files accumulating
 
-**Original Issue**: Code referenced `purged_at` column that doesn't exist in current schema:
-```typescript
-.update({ status: 'purged', purged_at: new Date().toISOString() })
+### Executor's Fix Implementation
+File: `/Users/mark/fall-activities-root/task-014-implement-supabase-storage-service-with-signed-urls/packages/core/src/storage/purge-expired-photos.ts`
+
+**Strategy**: Individual deletion with success tracking
+
+**Key Changes**:
+1. **Line 41-42**: Introduced `successfullyDeleted[]` and `failed[]` tracking arrays
+2. **Lines 44-64**: Replaced batch deletion with individual deletion loop
+   - Each photo deleted separately via `storageService.delete()`
+   - ID added to `successfullyDeleted[]` ONLY after deletion succeeds (line 58)
+   - If deletion throws, ID added to `failed[]` and loop continues (lines 59-63)
+3. **Lines 66-79**: Conditional database update
+   - Only executes if `successfullyDeleted.length > 0` (line 67)
+   - Uses `.in('id', successfullyDeleted)` to update ONLY verified deletions (line 71)
+4. **Lines 81-84**: Return type changed to `{ purged: number; failed: number }`
+5. **Lines 14-15**: Added CRITICAL comment explaining data leak prevention
+
+### Verification: Data Leak Scenarios
+
+#### Scenario A: All Deletions Succeed ✅
+- **Execution**: 3 photos, all `storageService.delete()` succeed
+- **Result**: All IDs in `successfullyDeleted`, database updates all to 'purged'
+- **Correct**: Database status matches storage reality
+- **Test**: Lines 77-110 of purge-expired-photos.test.ts
+
+#### Scenario B: Partial Failures ✅ CRITICAL
+- **Execution**: 3 photos, middle one fails (Permission denied)
+- **Result**:
+  - `successfullyDeleted = ['photo-1', 'photo-3']`
+  - `failed = ['photo-2']`
+  - Database: `.in('id', ['photo-1', 'photo-3'])` - ONLY successful ones marked purged
+- **Correct**: Photo 2 file remains in storage AND database still shows status='active'
+- **Data Leak Prevention**: ✅ Database status reflects reality, failed deletion can retry
+- **Test**: Lines 112-138, verified with assertion on line 136
+
+#### Scenario C: All Deletions Fail ✅ CRITICAL
+- **Execution**: 2 photos, both deletions fail (Storage unavailable)
+- **Result**:
+  - `successfullyDeleted = []` (empty)
+  - Line 67 condition fails, database update SKIPPED entirely
+- **Correct**: No database updates, all records remain status='active' for retry
+- **Data Leak Prevention**: ✅ Zero phantom "purged" records
+- **Test**: Lines 140-161, verified with assertion on line 160
+
+#### Scenario D: Database Update Fails After Deletions ⚠️ ACCEPTABLE
+- **Execution**: Files deleted successfully, database `.update()` throws
+- **Result**:
+  - Files deleted from storage
+  - Database still shows status='active' (update failed)
+  - Error logged (lines 73-78) but function continues
+- **Impact**: Next purge run will attempt to delete already-deleted files
+- **Safety**: Safer than reverse scenario (DB shows purged but files remain)
+- **Idempotent**: Storage deletion of non-existent file is safe operation
+- **Test**: Lines 214-245
+
+### Critical Question Answer
+
+**Question**: Can you confidently say: "Database status='purged' means the file is truly deleted from storage"?
+
+**Answer**: ✅ **YES, ABSOLUTELY**
+
+**Reasoning**:
+1. An ID is added to `successfullyDeleted[]` ONLY after `storageService.delete()` succeeds (line 58)
+2. Database update uses `.in('id', successfullyDeleted)` - only those IDs (line 71)
+3. If deletion throws exception, ID goes to `failed[]` instead (line 61)
+4. If `successfullyDeleted` is empty, database is not touched (line 67 guard)
+5. The ONLY way a record gets `status='purged'` is if its storage deletion succeeded
+
+**Edge Case**: Database update could fail AFTER successful deletion (Scenario D), but this creates orphaned 'active' records (retry-safe), NOT phantom 'purged' records (data leak).
+
+### Test Coverage Analysis
+
+**New Tests Added**: 12 comprehensive tests in `purge-expired-photos.test.ts`
+
+**Critical Data Leak Tests**:
+1. ✅ **Test: Partial Failures** (Lines 112-138)
+   - Simulates middle photo failing deletion
+   - Verifies ONLY successful IDs passed to database update
+   - **Assertion**: `expect(mockClient._mockDb.in).toHaveBeenCalledWith('id', ['photo-1', 'photo-3'])`
+
+2. ✅ **Test: All Deletions Fail** (Lines 140-161)
+   - Simulates complete storage failure
+   - Verifies zero database updates
+   - **Assertion**: `expect(mockClient._mockDb.update).not.toHaveBeenCalled()`
+
+3. ✅ **Test: Database Update Fails** (Lines 214-245)
+   - Simulates database failure after successful deletions
+   - Verifies error logged but function completes
+   - Confirms safer failure mode (orphaned records vs phantom purged)
+
+**Additional Coverage**:
+- Empty result set handling (Lines 193-204)
+- Missing storage_path graceful skip (Lines 163-191)
+- Database query failures (Lines 206-212)
+- Mixed success/failure scenarios (Lines 247-273)
+- Scheduled handler success/error cases (Lines 276-342)
+
+**Total Tests**: 56/56 passing (44 original + 12 new purge tests)
+
+### Validation Results (Post-Fix)
+
+```bash
+pnpm --filter @fall-activities/core test
+# ✅ 56/56 tests passed
+# Test Files: 3 passed (3)
+# Duration: 253ms
+
+pnpm --filter @fall-activities/core lint
+# ✅ 0 errors (expected React warnings for non-React package)
+
+pnpm --filter @fall-activities/core build
+# ✅ TypeScript compilation clean
 ```
 
-**Fix Applied** (Commit c8c6cdd): Removed non-existent column reference
+### Code Quality Assessment
+
+**Strengths of Fix**:
+1. **Individual tracking**: Each deletion tracked separately prevents batch failure contamination
+2. **Fail-safe design**: Only successful deletions trigger database updates
+3. **Retry-safe**: Failed deletions remain 'active' for next purge run
+4. **Observable**: Return type provides monitoring metrics
+5. **Well-documented**: CRITICAL comment (lines 14-15) explains rationale
+6. **Comprehensive tests**: 12 new tests cover all failure scenarios
+
+**Error Handling Robustness**: ✅ EXCELLENT
+- Graceful handling of missing storage paths
+- Continue-on-failure loop prevents one bad photo from blocking others
+- Database update failure logged but doesn't fail entire operation
+- Typed error tracking with `successfullyDeleted` and `failed` arrays
+
+**Design Philosophy**: ✅ SOUND
+> "Database status must reflect reality. Never mark as purged unless storage deletion succeeds."
+
+This principle correctly prioritizes data integrity over operational convenience.
+
+### Return Type Verification
+
 ```typescript
-.update({ status: 'purged' })
+Promise<{ purged: number; failed: number }>
 ```
 
-**Verification**: ✅ Fix confirmed correct
-- Line 58 now only updates `status: 'purged'`
-- Matches existing profile_photos schema (id, profile_id, storage_path, status, captured_at, expires_at, is_primary)
-- No `purged_at` column references remain
-- All 44 tests still passing post-fix
+✅ **Correct**: Provides observability for monitoring success/failure rates in production
 
-#### Minor: Redundant File Assignment
-**Location**: `/packages/core/src/storage/StorageService.ts:34`
+**Usage**:
+- `purged`: Count of photos actually deleted from storage AND marked purged in database
+- `failed`: Count of photos that failed deletion (remain 'active', will retry)
 
-**Issue**:
-```typescript
-const fileBody = options.file instanceof File ? options.file : options.file;
-```
+### Edge Cases Checked
 
-This is a no-op (both branches return the same value).
+1. ✅ Empty array (no expired photos) - Returns `{ purged: 0, failed: 0 }`
+2. ✅ All failures - No database updates, all remain 'active'
+3. ✅ Null storage_path - Skipped gracefully, added to failed count
+4. ✅ Database errors - Throws on query failure, logs on update failure
+5. ✅ Mixed scenarios - Correct tracking of each photo independently
 
-**Impact**: No functional impact, just unnecessary code.
+### Remaining Concerns
 
-**Recommendation**: Simplify to `const fileBody = options.file;`
+**None**. The fix is comprehensive and correctly implements the fail-safe design pattern.
 
-## Validation Results
+### Optional Future Enhancements (Not Blocking)
 
-### Automated Tests
-- **pnpm install**: ✅ Passed - 646 packages installed successfully
-- **pnpm --filter @fall-activities/core lint**: ✅ Passed - Zero errors (warnings about React config are expected for non-React package)
-- **pnpm --filter @fall-activities/core test**: ✅ Passed - 44/44 tests passing (22 validation tests, 22 StorageService tests)
-- **pnpm --filter @fall-activities/core build**: ✅ Passed - TypeScript compilation clean with --noEmit
+1. **Retry with exponential backoff**: Add retry logic for transient storage failures
+2. **Dead letter queue**: Track permanently failed deletions separately
+3. **Metrics/alerting**: Emit CloudWatch metrics when `failed > 0` to monitor purge health
+4. **Batch optimization**: If individual deletion proves slow at scale, consider batch-with-verification pattern
 
-### Manual Testing
-**Not yet performed** - Requires actual Supabase instance with buckets created. Executor correctly noted this in follow-up items.
+---
 
-## Requirements Compliance
+## Final Verdict
 
-- **R1: Create Supabase Storage buckets with proper policies**: ✅ Fully implemented
-  - bucket-setup.sql provides complete RLS policy definitions
-  - Policies enforce authentication for all operations (INSERT, SELECT, DELETE)
-  - Users can only access files in their own folder (path-based isolation)
-  - Generated images bucket allows friend access via JOIN with friends table
-  - Both buckets configured as private (not public)
+**APPROVED FOR MERGE** ✅
 
-- **R2: Implement storage service with required methods**: ✅ Fully implemented
-  - upload() - Validates and uploads files
-  - getSignedUrl() - Generates signed URLs with configurable expiry
-  - delete() - Removes single or multiple files
-  - listFiles() - Lists files with pagination and sorting
-  - purgeExpiredPhotos() - Batch deletion for expired photos
+### Confidence Statement
+I can confidently state: **"If database status='purged', the file is truly deleted from storage."**
 
-- **R3: Add image validation**: ✅ Fully implemented
-  - Type validation: JPEG, PNG, WebP only (validateImageType)
-  - Size validation: 10MB maximum (validateImageSize)
-  - Dimension validation: 4096x4096px maximum (validateImageDimensions)
-  - Combined validation: validateImage() orchestrates all checks
-  - Browser-specific: getImageDimensions() for automatic dimension detection
+There is NO scenario where:
+- Database shows status='purged' AND
+- File remains in storage
 
-- **R4: Generate signed URLs with configurable expiry**: ✅ Fully implemented
-  - Default expiry logic: 7 days for profile-photos, 1 hour for generated-images
-  - Custom expiry: expiresIn parameter allows override
-  - Returns: { signedUrl, path, expiresAt } with calculated timestamp
-  - Tests verify correct expiry calculation
+The fix correctly implements individual deletion tracking with database updates ONLY for verified deletions.
 
-- **R5: Implement automatic purge logic**: ✅ Fully implemented
-  - purgeExpiredPhotos() queries expired photos using status='active' AND expires_at < NOW()
-  - Deletes files from storage
-  - Updates database records to status='purged'
-  - scheduledPurgeHandler() provides Edge Function integration
-  - **Schema issue fixed**: Non-existent purged_at column reference removed (commit c8c6cdd)
+### Summary of Resolution
+- ✅ Data leak bug fully resolved
+- ✅ Robust error handling prevents phantom "purged" status
+- ✅ Comprehensive test coverage (12 new tests, all passing)
+- ✅ Return type provides observability
+- ✅ Code quality excellent with clear documentation
+- ✅ All validation passing (lint, test, build)
 
-- **R6: Add unit tests with mocked Supabase client**: ✅ Fully implemented
-  - 44 total tests across 2 test files
-  - Mock Supabase client using vitest.mock()
-  - Comprehensive coverage: validation, upload, signed URLs, delete, list, purge
-  - Edge cases and error scenarios well-tested
-
-- **R7: Document storage service usage**: ✅ Fully implemented
-  - Comprehensive README.md with setup instructions, usage examples, error handling
-  - Bucket policies explained
-  - Purge job deployment guide
-  - Storage path conventions documented
-
-## Security Review
-
-- **Authentication**: ✅ No issues
-  - Bucket policies require authentication for all operations
-  - RLS policies enforce user-owned file access
-  - Friend access validates accepted friendship status
-
-- **Data Handling**: ✅ Secure
-  - Signed URLs properly implement time-limited access (7 days photos, 1 hour images)
-  - File validation enforces type, size, dimension limits before upload
-  - Input sanitization uses typed interfaces and Zod schemas
-
-- **Secrets Management**: ✅ Proper
-  - No hardcoded secrets found
-  - Environment variables documented in README
-  - Service role key usage documented (ensure server-side only)
-
-- **Input Validation**: ✅ Adequate
-  - Type checking prevents invalid file types
-  - Size limits prevent abuse
-  - Dimension limits prevent resource exhaustion
-  - **Note**: Validation relies on MIME type from client - consider magic number validation for production
-
-### Security Assessment
-**STRONG** - Well-designed security model with proper authentication, authorization, and time-limited access. The signed URL pattern correctly prevents unauthorized access while enabling controlled sharing.
-
-**Vulnerabilities Reviewed**:
-- Path Traversal: ✅ Mitigated by Supabase Storage SDK
-- File Type Spoofing: ⚠️ MIME-based validation (consider magic number check)
-- SQL Injection: ✅ Uses Supabase client with parameterized queries
-- XSS: N/A (storage service, not rendering)
-- SSRF: N/A (no URL fetching)
-
-## Documentation Quality
-
-- **Code Comments**: ✅ Adequate - Clear JSDoc comments on public methods
-- **notes.md**: ✅ Comprehensive - Detailed implementation decisions and obstacles documented
-- **External Docs**: ✅ Updated - README.md provides complete usage guide
-- **API Docs**: ✅ Complete - README includes API reference for all methods
-
-## Performance Analysis
-
-- **Bundle Size Impact**: ~15-20KB gzipped (minimal impact)
-  - Production code: ~650 lines
-  - Dependencies: @supabase/storage-js, @supabase/supabase-js (already in monorepo), zod
-  - Tree-shaking friendly with named exports
-
-- **Test Performance**: 267ms total (excellent)
-  - 44 tests in 2 files
-  - All tests complete in under 25ms
-
-- **Build Time**: Fast - TypeScript compilation completes cleanly
-
-- **Runtime Performance**: Efficient design
-  - Upload: Single validation pass before upload
-  - Signed URLs: Simple string-based bucket detection (O(1))
-  - List: Supports pagination to prevent large result sets
-  - Purge: Batch deletion in single storage operation
-
-## Recommendations
-
-### Required Changes
-~~1. **FIX: Remove purged_at column reference** in purge-expired-photos.ts:58~~
-   - ✅ **COMPLETED** in commit c8c6cdd
-
-### Suggested Improvements (Optional but recommended)
-1. **Simplify file assignment** in StorageService.ts:34 (remove no-op ternary)
-2. **Add magic number validation** for file type verification (mitigate MIME type spoofing)
-3. **Document service role key security** - emphasize server-side only usage in README
-4. **Add retry logic** for transient storage failures (future enhancement)
-
-### Follow-up Tasks (Future work)
-1. **Manual Testing**: Create Supabase buckets and test actual file operations
-2. **Deploy Purge Job**: Deploy as Edge Function with cron schedule
-3. **Integration Testing**: Wire StorageService into API endpoints (TASK-016+)
-4. **Migration Planning**: Coordinate with TASK-013 to merge packages/core additions
-5. **Schema Migration**: Add purged_at column if timestamp tracking desired
-
-## Verdict
-
-**APPROVED FOR MERGE**
-
-Implementation demonstrates excellent code quality, comprehensive testing, and strong security foundations. The storage service is well-architected with proper dependency injection, type safety, and error handling. Security measures (RLS policies, signed URLs, authentication requirements) are correctly implemented.
-
-### Re-Review Summary (2025-10-25)
-The previously identified critical schema issue has been **successfully resolved**:
-- ✅ Fixed: Removed `purged_at` column reference from purge-expired-photos.ts:58
-- ✅ Verified: Fix applied correctly in commit c8c6cdd
-- ✅ Validated: All 44 tests still passing
-- ✅ Clean: Commit is focused and well-documented
-
-### All Requirements Met
+### Requirements Compliance (All Met)
 - ✅ R1: Bucket configuration with RLS policies
 - ✅ R2: StorageService with all required methods
 - ✅ R3: Image validation (type, size, dimensions)
 - ✅ R4: Signed URLs with configurable expiry
-- ✅ R5: Automatic purge logic (schema fix applied)
-- ✅ R6: 44 unit tests with mocked Supabase client
+- ✅ R5: Automatic purge logic (data leak fixed)
+- ✅ R6: 56 unit tests with mocked Supabase client
 - ✅ R7: Comprehensive documentation
-
-### Validation Results (Post-Fix)
-- pnpm lint: ✅ Passed (0 errors)
-- pnpm test: ✅ Passed (44/44 tests)
-- pnpm build: ✅ Passed (TypeScript compilation clean)
-
-### Strengths to Commend
-- Comprehensive 44-test suite with 100% pass rate
-- Excellent security model with RLS policies and signed URLs
-- Clear documentation with practical examples
-- Thoughtful browser/server compatibility
-- Clean code architecture with proper separation of concerns
-- Professional fix response to review feedback
-
-### Optional Improvements for Future PRs
-- Consider simplifying redundant file assignment (StorageService.ts:34)
-- Consider adding magic number validation for enhanced file type security
-- Consider adding retry logic for transient storage failures
 
 ---
 
 **Reviewed by**: Reviewer Agent
-**Initial Review**: 2025-10-25
-**Re-Review**: 2025-10-25 (Fix Verification)
+**Initial Review**: 2025-10-25 (Schema mismatch fix)
+**Re-Review**: 2025-10-25 (Data leak fix - APPROVED)
 **PR**: https://github.com/markmdev/fall-activities/pull/29
 **Status**: APPROVED - Ready for merge
