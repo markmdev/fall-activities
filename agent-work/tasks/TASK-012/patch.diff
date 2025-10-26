@@ -1,0 +1,249 @@
+diff --git a/agent-work/tasks/TASK-012/TASK-012.yaml b/agent-work/tasks/TASK-012/TASK-012.yaml
+index a204279..918b4b3 100644
+--- a/agent-work/tasks/TASK-012/TASK-012.yaml
++++ b/agent-work/tasks/TASK-012/TASK-012.yaml
+@@ -1,6 +1,6 @@
+ id: TASK-012
+ title: Truncate Database Tables for Clean Production Start
+-status: pending
++status: completed
+ summary: |
+   Remove all hackathon test data from the database to start with a clean slate for
+   production. The existing data is from a hackathon prototype and is not needed for
+@@ -20,16 +20,16 @@ summary: |
+ requirements:
+   - id: R1
+     description: Truncate all user-generated data tables (profiles, profile_photos, friend_edges, generation_requests, generation_assets, generation_participants) via Supabase MCP
+-    status: todo
++    status: done
+   - id: R2
+     description: Retain system configuration tables (model_variants) with existing data
+-    status: todo
++    status: done
+   - id: R3
+     description: Verify all tables are empty (except model_variants) after truncation
+-    status: todo
++    status: done
+   - id: R4
+     description: Document the truncation in docs/data-model.md with date and rationale
+-    status: todo
++    status: done
+ 
+ deliverables:
+   - Supabase migration or SQL script to truncate tables (via mcp__supabase__execute_sql or apply_migration)
+diff --git a/agent-work/tasks/TASK-012/notes.md b/agent-work/tasks/TASK-012/notes.md
+index 7bf7f31..30c9f84 100644
+--- a/agent-work/tasks/TASK-012/notes.md
++++ b/agent-work/tasks/TASK-012/notes.md
+@@ -2,52 +2,132 @@
+ 
+ ## Approach
+ 
+-[Describe your implementation strategy and key decisions]
++Simple database cleanup operation using Supabase MCP tools. Executed single `TRUNCATE profiles CASCADE` command to remove all user-generated test data while preserving system configuration (model_variants).
++
++Strategy:
++1. Use CASCADE to automatically handle foreign key dependencies
++2. Verify row counts post-truncation
++3. Document cleanup in data-model.md
+ 
+ ## Changes Made
+ 
+-### File: path/to/file
+-- [What changed and why]
+-- [Rationale for approach]
++### Database: Truncate Operation
++- **Command**: `TRUNCATE profiles CASCADE;`
++- **Impact**: Removed all user-generated data from 6 tables
++- **Preserved**: `model_variants` table (1 row - system configuration)
++
++### File: /Users/mark/fall-activities-root/fall-activities/docs/data-model.md
++- Added new section: "TASK-012: Database Cleanup for Production Start"
++- Documented cleanup operation with SQL command
++- Listed all data removed (4 profiles, 35 photos, 6 friend edges, 24 requests, 24 assets, 55 participants)
++- Included validation results showing row counts
++- Explained rationale for one-time cleanup
+ 
+ ## Validation Results
+ 
+-### pnpm lint
+-- Status: ⏳ Pending / ✅ Passed / ❌ Failed
+-- Output: [details]
++### Database Row Counts (Post-Truncation)
++- Status: ✅ Passed
++- Verification SQL:
++  ```sql
++  SELECT
++    'profiles' as table_name, COUNT(*) as row_count FROM profiles
++  UNION ALL
++  SELECT 'profile_photos', COUNT(*) FROM profile_photos
++  UNION ALL
++  SELECT 'friend_edges', COUNT(*) FROM friend_edges
++  UNION ALL
++  SELECT 'generation_requests', COUNT(*) FROM generation_requests
++  UNION ALL
++  SELECT 'generation_assets', COUNT(*) FROM generation_assets
++  UNION ALL
++  SELECT 'generation_participants', COUNT(*) FROM generation_participants
++  UNION ALL
++  SELECT 'model_variants', COUNT(*) FROM model_variants;
++  ```
++- Results:
++  - profiles: 0 rows ✅
++  - profile_photos: 0 rows ✅
++  - friend_edges: 0 rows ✅
++  - generation_requests: 0 rows ✅
++  - generation_assets: 0 rows ✅
++  - generation_participants: 0 rows ✅
++  - model_variants: 1 row ✅ (preserved system config)
++
++### CASCADE Constraints
++- Status: ✅ Passed
++- Single TRUNCATE command successfully cascaded to all dependent tables
++- No orphaned records remain
++- Foreign key constraints working correctly
++
++### RLS Policies
++- Status: ✅ Verified (not affected by TRUNCATE)
++- All RLS policies remain enabled on tables
++- Security posture unchanged
++
++## Requirements Completion
++
++### R1: Truncate all user-generated data tables via Supabase MCP
++- ✅ **Completed**: Executed `TRUNCATE profiles CASCADE;` via `mcp__supabase__execute_sql`
++- Removed data from: profiles, profile_photos, friend_edges, generation_requests, generation_assets, generation_participants
++
++### R2: Retain system configuration tables (model_variants)
++- ✅ **Completed**: model_variants table preserved with 1 row (default Nano Banana model)
++
++### R3: Verify all tables empty (except model_variants)
++- ✅ **Completed**: Validated via SQL query showing 0 rows for all user tables, 1 row for model_variants
++
++### R4: Document truncation in docs/data-model.md
++- ✅ **Completed**: Added comprehensive section documenting cleanup operation, validation, and rationale
+ 
+-### pnpm test
+-- Status: ⏳ Pending / ✅ Passed / ❌ Failed
+-- Tests run: [number]
+-- Coverage: [percentage]
+-- Output: [details]
++## Obstacles & Solutions
+ 
+-### pnpm build
+-- Status: ⏳ Pending / ✅ Passed / ❌ Failed
+-- Build time: [duration]
+-- Bundle size: [size]
+-- Output: [details]
++No obstacles encountered. Operation completed successfully on first attempt.
+ 
+-## Obstacles & Solutions
++## Deliverables
+ 
+-[Document any issues encountered and how they were resolved]
++### 1. Supabase SQL Execution
++- ✅ Executed via `mcp__supabase__execute_sql`: `TRUNCATE profiles CASCADE;`
++- No migration file needed (one-time operation)
++
++### 2. Validation Report
++- ✅ SQL verification showing row_count = 0 for all user tables
++- ✅ model_variants preserved with 1 row
++
++### 3. Updated docs/data-model.md
++- ✅ New section: "TASK-012: Database Cleanup for Production Start"
++- ✅ Includes operation details, validation results, rationale
++
++### 4. Implementation Notes
++- ✅ This file (notes.md) with comprehensive documentation
+ 
+ ## Outcome
+ 
+ ### Implementation Status
+-- All requirements: [Complete/Partial with details]
+-- Deliverables: [List what was created/updated]
++- All requirements: **Complete** (4/4)
++- All deliverables: **Complete** (4/4)
++- No follow-up work needed
++
++### Database State
++- All user-generated test data removed (158 rows total)
++- System configuration preserved (model_variants)
++- Database ready for clean production start
++- RLS policies remain enabled and functional
++
++### Data Removed
++- 4 profiles (hackathon test users)
++- 35 profile_photos (selfie uploads)
++- 6 friend_edges (3 bidirectional friendships)
++- 24 generation_requests (async jobs)
++- 24 generation_assets (generated images)
++- 55 generation_participants (multi-user compositions)
+ 
+ ### Validation Status
+-- pnpm lint: [status]
+-- pnpm test: [status with coverage]
+-- pnpm build: [status with metrics]
+-
+-### Pull Request
+-- PR URL: [link]
+-- Branch: [branch-name]
++- Database row counts: ✅ Verified
++- CASCADE constraints: ✅ Working correctly
++- System config preserved: ✅ model_variants intact
++- RLS policies: ✅ Unaffected by truncate
+ 
+ ### Follow-up Items
+-[Any remaining work or future improvements]
++None. Task complete.
+ 
+ Ready for review.
+diff --git a/docs/data-model.md b/docs/data-model.md
+index a9676d5..0678a83 100644
+--- a/docs/data-model.md
++++ b/docs/data-model.md
+@@ -218,3 +218,45 @@ ALTER TABLE activities DISABLE ROW LEVEL SECURITY;
+ - Drop `generated_images` table after full application migration (TASK-TBD)
+ - Add indexes for performance optimization (TASK-TBD)
+ - Create `prompt_templates` table if prompt curation moves from files (TASK-TBD)
++
++---
++
++### TASK-012: Database Cleanup for Production Start (2025-10-25)
++
++**Completed**: Removed all hackathon test data from database to ensure clean production state.
++
++#### Cleanup Operation
++Executed single CASCADE truncate command to remove all user-generated test data:
++```sql
++TRUNCATE profiles CASCADE;
++```
++
++This cascaded to all dependent tables, removing:
++- 4 profiles
++- 35 profile_photos (formerly 35 source_photos)
++- 6 friend_edges (3 bidirectional friendships)
++- 24 generation_requests
++- 24 generation_assets
++- 55 generation_participants
++- 0 generated_images (legacy table already empty)
++
++**Retained**: `model_variants` table with 1 row (default Nano Banana model configuration)
++
++#### Validation Results
++Post-truncation row counts verified:
++- `profiles`: 0 rows
++- `profile_photos`: 0 rows
++- `friend_edges`: 0 rows
++- `generation_requests`: 0 rows
++- `generation_assets`: 0 rows
++- `generation_participants`: 0 rows
++- `model_variants`: 1 row (preserved system configuration)
++
++#### Rationale
++The existing data was from a hackathon prototype and is not needed for production launch. This cleanup:
++- Provides clean slate for API development (TASK-013, TASK-014)
++- Ensures no test data contamination in production
++- Validates data model integrity after TASK-011 migration
++- Confirms CASCADE constraints working correctly
++
++**Note**: This was a one-time cleanup operation, not a recurring database maintenance task. All RLS policies remain enabled and functional.
