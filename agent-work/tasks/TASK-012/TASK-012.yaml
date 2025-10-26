@@ -1,6 +1,6 @@
 id: TASK-012
 title: Truncate Database Tables for Clean Production Start
-status: pending
+status: completed
 summary: |
   Remove all hackathon test data from the database to start with a clean slate for
   production. The existing data is from a hackathon prototype and is not needed for
@@ -20,16 +20,16 @@ summary: |
 requirements:
   - id: R1
     description: Truncate all user-generated data tables (profiles, profile_photos, friend_edges, generation_requests, generation_assets, generation_participants) via Supabase MCP
-    status: todo
+    status: done
   - id: R2
     description: Retain system configuration tables (model_variants) with existing data
-    status: todo
+    status: done
   - id: R3
     description: Verify all tables are empty (except model_variants) after truncation
-    status: todo
+    status: done
   - id: R4
     description: Document the truncation in docs/data-model.md with date and rationale
-    status: todo
+    status: done
 
 deliverables:
   - Supabase migration or SQL script to truncate tables (via mcp__supabase__execute_sql or apply_migration)
