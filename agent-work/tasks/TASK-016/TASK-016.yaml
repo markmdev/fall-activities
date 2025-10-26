@@ -1,0 +1,72 @@
+id: TASK-016
+title: Fix RLS policies and remove dead activityId code
+status: pending
+summary: |
+  Fix broken RLS policy in storage bucket configuration that references non-existent `friends` table (should be `friend_edges`) and remove dead `activityId` code that references the dropped `activities` table. These issues were introduced during TASK-011 migration and TASK-013 implementation.
+
+  Context: RLS policy at bucket-setup.sql:80 queries `public.friends` which doesn't exist - should be `public.friend_edges`. Additionally, `activityId` parameter exists in job types but references the dropped activities table and is unused.
+
+  Impact: RLS policy will FAIL at runtime, breaking friend access to generated images. Dead code creates confusion and maintenance burden.
+
+  Alignment: Fixes critical runtime bugs and removes technical debt from migration.
+
+requirements:
+  - id: R1
+    description: Fix bucket-setup.sql line 80 - change `public.friends` to `public.friend_edges`
+    status: todo
+  - id: R2
+    description: Update RLS policy to use correct friend_edges columns (user_id, friend_id, status)
+    status: todo
+  - id: R3
+    description: Remove activityId from SingleGenerationParamsSchema in packages/core/src/jobs/types.ts
+    status: todo
+  - id: R4
+    description: Remove activityId from CompositeGenerationParamsSchema in packages/core/src/jobs/types.ts
+    status: todo
+  - id: R5
+    description: Remove activityId logging from NanoBananaProvider.ts (line 61)
+    status: todo
+  - id: R6
+    description: Search codebase for any other references to activities table or activityId and remove them
+    status: todo
+  - id: R7
+    description: Apply fixed RLS policy to Supabase using MCP tools
+    status: todo
+
+deliverables:
+  - Updated bucket-setup.sql with correct friend_edges table reference
+  - RLS policy successfully applied to Supabase storage
+  - Removed activityId from all job type schemas
+  - Removed activityId logging from NanoBananaProvider
+  - Clean codebase with no references to dropped activities table
+
+implementation_notes:
+  - Search patterns - grep for "activityId", "activity_id", "activities"
+  - Verify RLS policy uses correct column names from friend_edges table
+  - After RLS fix, test that friends can actually access shared generated images
+  - Check that no TypeScript compilation errors after removing activityId
+  - Update tests if they reference activityId parameter
+
+validation:
+  commands:
+    - pnpm --filter @fall-activities/core lint
+    - pnpm --filter @fall-activities/core test
+    - pnpm --filter @fall-activities/core build
+    - grep -r "activityId" packages/core/src --exclude-dir=node_modules
+  manual_steps:
+    - Verify RLS policy applied successfully in Supabase
+    - Confirm friend_edges table is correctly referenced
+    - Ensure no TypeScript errors after removing activityId
+    - Test friend access to generated images works (manual Supabase query)
+
+resources:
+  docs:
+    - conventions.md
+    - docs/data-model.md
+  code_paths:
+    - packages/core/src/storage/bucket-setup.sql
+    - packages/core/src/jobs/types.ts
+    - packages/core/src/providers/NanoBananaProvider.ts
+
+review:
+  checklist: agent-work/review-checklist.md
