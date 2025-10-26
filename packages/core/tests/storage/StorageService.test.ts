@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { StorageService } from '../../src/storage/StorageService.js';
 import {
   StorageError,
-  StorageErrorType,
   StorageBucket,
   URL_EXPIRY
 } from '../../src/storage/types.js';

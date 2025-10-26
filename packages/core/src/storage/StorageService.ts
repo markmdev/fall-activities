@@ -188,7 +188,7 @@ export class StorageService {
         );
       }
 
-      const files: FileMetadata[] = data.map(file => ({
+      const files: FileMetadata[] = data.map((file) => ({
         name: file.name,
         id: file.id,
         updatedAt: file.updated_at,
