@@ -3,11 +3,11 @@ import { StorageService } from './StorageService.js';
 import { StorageBucket } from './types.js';
 
 /**
- * Purge expired profile photos from storage
+ * Purge expired selfies from storage
  * This should be called by a scheduled job (cron or Supabase edge function)
  *
  * Algorithm:
- * 1. Query profile_photos table for records where status='active' AND expires_at < NOW()
+ * 1. Query selfies table for records where status='active' AND expires_at < NOW()
  * 2. Delete files from storage individually, tracking successes
  * 3. ONLY update database records to status='purged' for successfully deleted files
  *
@@ -23,9 +23,9 @@ export async function purgeExpiredPhotos(supabase: SupabaseClient): Promise<{
 }> {
   const storageService = new StorageService(supabase);
 
-  // Query expired photos
+  // Query expired selfies
   const { data: expiredPhotos, error: queryError } = await supabase
-    .from('profile_photos')
+    .from('selfies')
     .select('id, storage_path')
     .eq('status', 'active')
     .lt('expires_at', new Date().toISOString());
@@ -52,7 +52,7 @@ export async function purgeExpiredPhotos(supabase: SupabaseClient): Promise<{
 
     try {
       await storageService.delete({
-        bucket: StorageBucket.PROFILE_PHOTOS,
+        bucket: StorageBucket.SELFIES,
         paths: [photo.storage_path]
       });
       successfullyDeleted.push(photo.id);
@@ -66,7 +66,7 @@ export async function purgeExpiredPhotos(supabase: SupabaseClient): Promise<{
   // ONLY update database for successfully deleted files
   if (successfullyDeleted.length > 0) {
     const { error: updateError } = await supabase
-      .from('profile_photos')
+      .from('selfies')
       .update({ status: 'purged' })
       .in('id', successfullyDeleted); // Only IDs that were actually deleted
 

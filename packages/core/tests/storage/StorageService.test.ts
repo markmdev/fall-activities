@@ -45,12 +45,12 @@ describe('StorageService', () => {
   describe('upload', () => {
     it('should upload a file successfully', async () => {
       const file = new File([new ArrayBuffer(1024)], 'test.jpg', { type: 'image/jpeg' });
-      const mockData = { path: 'user-id/test.jpg', fullPath: 'profile-photos/user-id/test.jpg' };
+      const mockData = { path: 'user-id/test.jpg', fullPath: 'selfies/user-id/test.jpg' };
 
       mockClient._mockStorage.upload.mockResolvedValue({ data: mockData, error: null });
 
       const result = await storageService.upload({
-        bucket: StorageBucket.PROFILE_PHOTOS,
+        bucket: StorageBucket.SELFIES,
         path: 'user-id/test.jpg',
         file
       });
@@ -59,7 +59,7 @@ describe('StorageService', () => {
         path: mockData.path,
         fullPath: mockData.fullPath
       });
-      expect(mockClient._mockStorage.from).toHaveBeenCalledWith(StorageBucket.PROFILE_PHOTOS);
+      expect(mockClient._mockStorage.from).toHaveBeenCalledWith(StorageBucket.SELFIES);
       expect(mockClient._mockStorage.upload).toHaveBeenCalledWith(
         'user-id/test.jpg',
         file,
@@ -76,7 +76,7 @@ describe('StorageService', () => {
 
       await expect(
         storageService.upload({
-          bucket: StorageBucket.PROFILE_PHOTOS,
+          bucket: StorageBucket.SELFIES,
           path: 'user-id/test.gif',
           file
         })
@@ -88,7 +88,7 @@ describe('StorageService', () => {
 
       await expect(
         storageService.upload({
-          bucket: StorageBucket.PROFILE_PHOTOS,
+          bucket: StorageBucket.SELFIES,
           path: 'user-id/test.jpg',
           file
         })
@@ -105,7 +105,7 @@ describe('StorageService', () => {
 
       await expect(
         storageService.upload({
-          bucket: StorageBucket.PROFILE_PHOTOS,
+          bucket: StorageBucket.SELFIES,
           path: 'user-id/test.jpg',
           file
         })
@@ -114,12 +114,12 @@ describe('StorageService', () => {
 
     it('should use custom content type for Buffer', async () => {
       const buffer = Buffer.alloc(1024);
-      const mockData = { path: 'user-id/test.jpg', fullPath: 'profile-photos/user-id/test.jpg' };
+      const mockData = { path: 'user-id/test.jpg', fullPath: 'selfies/user-id/test.jpg' };
 
       mockClient._mockStorage.upload.mockResolvedValue({ data: mockData, error: null });
 
       await storageService.upload({
-        bucket: StorageBucket.PROFILE_PHOTOS,
+        bucket: StorageBucket.SELFIES,
         path: 'user-id/test.jpg',
         file: buffer,
         contentType: 'image/jpeg'
@@ -136,12 +136,12 @@ describe('StorageService', () => {
 
     it('should support upsert option', async () => {
       const file = new File([new ArrayBuffer(1024)], 'test.jpg', { type: 'image/jpeg' });
-      const mockData = { path: 'user-id/test.jpg', fullPath: 'profile-photos/user-id/test.jpg' };
+      const mockData = { path: 'user-id/test.jpg', fullPath: 'selfies/user-id/test.jpg' };
 
       mockClient._mockStorage.upload.mockResolvedValue({ data: mockData, error: null });
 
       await storageService.upload({
-        bucket: StorageBucket.PROFILE_PHOTOS,
+        bucket: StorageBucket.SELFIES,
         path: 'user-id/test.jpg',
         file,
         upsert: true
@@ -158,13 +158,13 @@ describe('StorageService', () => {
   });
 
   describe('getSignedUrl', () => {
-    it('should generate signed URL for profile photo with 7-day expiry', async () => {
+    it('should generate signed URL for selfie with 7-day expiry', async () => {
       const mockData = { signedUrl: 'https://example.com/signed-url' };
 
       mockClient._mockStorage.createSignedUrl.mockResolvedValue({ data: mockData, error: null });
 
       const result = await storageService.getSignedUrl({
-        bucket: StorageBucket.PROFILE_PHOTOS,
+        bucket: StorageBucket.SELFIES,
         path: 'user-id/test.jpg'
       });
 
@@ -173,7 +173,7 @@ describe('StorageService', () => {
       expect(result.expiresAt).toBeInstanceOf(Date);
       expect(mockClient._mockStorage.createSignedUrl).toHaveBeenCalledWith(
         'user-id/test.jpg',
-        URL_EXPIRY.PROFILE_PHOTO
+        URL_EXPIRY.SELFIE
       );
     });
 
@@ -200,7 +200,7 @@ describe('StorageService', () => {
       mockClient._mockStorage.createSignedUrl.mockResolvedValue({ data: mockData, error: null });
 
       await storageService.getSignedUrl({
-        bucket: StorageBucket.PROFILE_PHOTOS,
+        bucket: StorageBucket.SELFIES,
         path: 'user-id/test.jpg',
         expiresIn: customExpiry
       });
@@ -219,7 +219,7 @@ describe('StorageService', () => {
 
       await expect(
         storageService.getSignedUrl({
-          bucket: StorageBucket.PROFILE_PHOTOS,
+          bucket: StorageBucket.SELFIES,
           path: 'user-id/test.jpg'
         })
       ).rejects.toThrow(StorageError);
@@ -233,7 +233,7 @@ describe('StorageService', () => {
       mockClient._mockStorage.createSignedUrl.mockResolvedValue({ data: mockData, error: null });
 
       const result = await storageService.getSignedUrl({
-        bucket: StorageBucket.PROFILE_PHOTOS,
+        bucket: StorageBucket.SELFIES,
         path: 'user-id/test.jpg',
         expiresIn
       });
@@ -255,11 +255,11 @@ describe('StorageService', () => {
       });
 
       await storageService.delete({
-        bucket: StorageBucket.PROFILE_PHOTOS,
+        bucket: StorageBucket.SELFIES,
         paths: ['user-id/test.jpg']
       });
 
-      expect(mockClient._mockStorage.from).toHaveBeenCalledWith(StorageBucket.PROFILE_PHOTOS);
+      expect(mockClient._mockStorage.from).toHaveBeenCalledWith(StorageBucket.SELFIES);
       expect(mockClient._mockStorage.remove).toHaveBeenCalledWith(['user-id/test.jpg']);
     });
 
@@ -272,7 +272,7 @@ describe('StorageService', () => {
       });
 
       await storageService.delete({
-        bucket: StorageBucket.PROFILE_PHOTOS,
+        bucket: StorageBucket.SELFIES,
         paths
       });
 
@@ -287,7 +287,7 @@ describe('StorageService', () => {
 
       await expect(
         storageService.delete({
-          bucket: StorageBucket.PROFILE_PHOTOS,
+          bucket: StorageBucket.SELFIES,
           paths: ['user-id/test.jpg']
         })
       ).rejects.toThrow(StorageError);
@@ -318,7 +318,7 @@ describe('StorageService', () => {
       mockClient._mockStorage.list.mockResolvedValue({ data: mockFiles, error: null });
 
       const result = await storageService.listFiles({
-        bucket: StorageBucket.PROFILE_PHOTOS
+        bucket: StorageBucket.SELFIES
       });
 
       expect(result.files).toHaveLength(2);
@@ -343,7 +343,7 @@ describe('StorageService', () => {
       mockClient._mockStorage.list.mockResolvedValue({ data: mockFiles, error: null });
 
       const result = await storageService.listFiles({
-        bucket: StorageBucket.PROFILE_PHOTOS,
+        bucket: StorageBucket.SELFIES,
         path: 'user-id',
         limit: 50,
         offset: 100
@@ -371,7 +371,7 @@ describe('StorageService', () => {
       mockClient._mockStorage.list.mockResolvedValue({ data: mockFiles, error: null });
 
       const result = await storageService.listFiles({
-        bucket: StorageBucket.PROFILE_PHOTOS,
+        bucket: StorageBucket.SELFIES,
         limit: 100
       });
 
@@ -386,7 +386,7 @@ describe('StorageService', () => {
 
       await expect(
         storageService.listFiles({
-          bucket: StorageBucket.PROFILE_PHOTOS
+          bucket: StorageBucket.SELFIES
         })
       ).rejects.toThrow(StorageError);
     });
@@ -395,7 +395,7 @@ describe('StorageService', () => {
       mockClient._mockStorage.list.mockResolvedValue({ data: [], error: null });
 
       await storageService.listFiles({
-        bucket: StorageBucket.PROFILE_PHOTOS,
+        bucket: StorageBucket.SELFIES,
         sortBy: { column: 'name', order: 'asc' }
       });
 
@@ -419,7 +419,7 @@ describe('StorageService', () => {
       const count = await storageService.purgeExpiredPhotos(paths);
 
       expect(count).toBe(2);
-      expect(mockClient._mockStorage.from).toHaveBeenCalledWith('profile-photos');
+      expect(mockClient._mockStorage.from).toHaveBeenCalledWith('selfies');
       expect(mockClient._mockStorage.remove).toHaveBeenCalledWith(paths);
     });
 

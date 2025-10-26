@@ -207,6 +207,7 @@ export type Database = {
           status:
             | Database["public"]["Enums"]["generation_request_status"]
             | null
+          theme_id: string | null
           updated_at: string | null
         }
         Insert: {
@@ -223,6 +224,7 @@ export type Database = {
           status?:
             | Database["public"]["Enums"]["generation_request_status"]
             | null
+          theme_id?: string | null
           updated_at?: string | null
         }
         Update: {
@@ -239,6 +241,7 @@ export type Database = {
           status?:
             | Database["public"]["Enums"]["generation_request_status"]
             | null
+          theme_id?: string | null
           updated_at?: string | null
         }
         Relationships: [
@@ -260,7 +263,14 @@ export type Database = {
             foreignKeyName: "generation_requests_primary_photo_id_fkey"
             columns: ["primary_photo_id"]
             isOneToOne: false
-            referencedRelation: "profile_photos"
+            referencedRelation: "selfies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "generation_requests_theme_id_fkey"
+            columns: ["theme_id"]
+            isOneToOne: false
+            referencedRelation: "themes"
             referencedColumns: ["id"]
           },
         ]
@@ -298,7 +308,40 @@ export type Database = {
         }
         Relationships: []
       }
-      profile_photos: {
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          bio: string | null
+          clerk_user_id: string
+          created_at: string
+          display_name: string
+          id: string
+          updated_at: string
+          username: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          bio?: string | null
+          clerk_user_id: string
+          created_at?: string
+          display_name: string
+          id?: string
+          updated_at?: string
+          username: string
+        }
+        Update: {
+          avatar_url?: string | null
+          bio?: string | null
+          clerk_user_id?: string
+          created_at?: string
+          display_name?: string
+          id?: string
+          updated_at?: string
+          username?: string
+        }
+        Relationships: []
+      }
+      selfies: {
         Row: {
           captured_at: string | null
           created_at: string | null
@@ -334,7 +377,7 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "profile_photos_profile_id_fkey"
+            foreignKeyName: "selfies_profile_id_fkey"
             columns: ["profile_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -342,36 +385,45 @@ export type Database = {
           },
         ]
       }
-      profiles: {
+      themes: {
         Row: {
-          avatar_url: string | null
-          bio: string | null
-          clerk_user_id: string
+          available_from: string | null
+          available_until: string | null
           created_at: string
-          display_name: string
+          description: string | null
           id: string
+          image_url: string | null
+          is_active: boolean | null
+          name: string
+          prompt_template: string
+          slug: string
           updated_at: string
-          username: string
         }
         Insert: {
-          avatar_url?: string | null
-          bio?: string | null
-          clerk_user_id: string
+          available_from?: string | null
+          available_until?: string | null
           created_at?: string
-          display_name: string
+          description?: string | null
           id?: string
+          image_url?: string | null
+          is_active?: boolean | null
+          name: string
+          prompt_template: string
+          slug: string
           updated_at?: string
-          username: string
         }
         Update: {
-          avatar_url?: string | null
-          bio?: string | null
-          clerk_user_id?: string
+          available_from?: string | null
+          available_until?: string | null
           created_at?: string
-          display_name?: string
+          description?: string | null
           id?: string
+          image_url?: string | null
+          is_active?: boolean | null
+          name?: string
+          prompt_template?: string
+          slug?: string
           updated_at?: string
-          username?: string
         }
         Relationships: []
       }

@@ -20,7 +20,7 @@ export const MAX_IMAGE_HEIGHT = 4096;
  * Storage bucket names
  */
 export enum StorageBucket {
-  PROFILE_PHOTOS = 'profile-photos',
+  SELFIES = 'selfies',
   GENERATED_IMAGES = 'generated-images'
 }
 
@@ -28,7 +28,7 @@ export enum StorageBucket {
  * Signed URL expiry durations in seconds
  */
 export const URL_EXPIRY = {
-  PROFILE_PHOTO: 7 * 24 * 60 * 60, // 7 days
+  SELFIE: 7 * 24 * 60 * 60, // 7 days
   GENERATED_IMAGE: 60 * 60 // 1 hour
 } as const;
 

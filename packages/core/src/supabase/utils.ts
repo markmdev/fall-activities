@@ -55,18 +55,18 @@ export async function getProfiles(
 }
 
 /**
- * Get primary profile photo for a user
+ * Get primary selfie photo for a user
  *
  * @param client - Supabase client
  * @param userId - User ID
- * @returns Profile photo storage path or null if not found
+ * @returns Selfie storage path or null if not found
  */
-export async function getPrimarySourcePhoto(
+export async function getPrimarySelfie(
   client: TypedSupabaseClient,
   userId: string
 ): Promise<string | null> {
   const { data, error } = await client
-    .from('profile_photos')
+    .from('selfies')
     .select('storage_path')
     .eq('profile_id', userId)
     .eq('is_primary', true)
@@ -74,7 +74,7 @@ export async function getPrimarySourcePhoto(
     .single()
 
   if (error) {
-    console.error('[Supabase] Failed to fetch primary profile photo:', error)
+    console.error('[Supabase] Failed to fetch primary selfie:', error)
     return null
   }
 

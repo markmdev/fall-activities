@@ -76,13 +76,13 @@ export class StorageService {
 
   /**
    * Generate a signed URL for secure file access
-   * Default expiry: 1 hour for generated images, 7 days for profile photos
+   * Default expiry: 1 hour for generated images, 7 days for selfies
    */
   async getSignedUrl(options: SignedUrlOptions): Promise<SignedUrlResult> {
     try {
       // Determine default expiry based on bucket
-      const defaultExpiry = options.bucket.includes('profile')
-        ? URL_EXPIRY.PROFILE_PHOTO
+      const defaultExpiry = options.bucket === StorageBucket.SELFIES
+        ? URL_EXPIRY.SELFIE
         : URL_EXPIRY.GENERATED_IMAGE;
 
       const expiresIn = options.expiresIn || defaultExpiry;
@@ -216,10 +216,10 @@ export class StorageService {
   }
 
   /**
-   * Purge expired profile photos from storage
+   * Purge expired selfies from storage
    * This should be called by a scheduled job (cron or edge function)
    *
-   * @param expiredPhotoPaths - Array of storage paths for photos marked as expired in DB
+   * @param expiredPhotoPaths - Array of storage paths for selfies marked as expired in DB
    * @returns Number of files successfully purged
    */
   async purgeExpiredPhotos(expiredPhotoPaths: string[]): Promise<number> {
@@ -229,7 +229,7 @@ export class StorageService {
 
     try {
       await this.delete({
-        bucket: StorageBucket.PROFILE_PHOTOS,
+        bucket: StorageBucket.SELFIES,
         paths: expiredPhotoPaths
       });
 
@@ -237,7 +237,7 @@ export class StorageService {
     } catch (error) {
       throw new StorageError(
         StorageErrorType.DELETE_ERROR,
-        'Failed to purge expired photos',
+        'Failed to purge expired selfies',
         error
       );
     }

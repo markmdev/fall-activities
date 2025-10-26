@@ -2,9 +2,10 @@
 
 ### Active Tables (Normalized Schema)
 - **profiles** — core identity table keyed by `id` (UUID). Stores Clerk linkage (`clerk_user_id` unique index), display metadata, timestamps. RLS enabled (owner-only access).
-- **profile_photos** — selfie uploads with lifecycle management. Enforces single primary photo per profile via unique partial index. Includes `status` (active/purged), `expires_at` for cleanup jobs, and RLS (owner-only).
+- **selfies** — ephemeral selfie uploads for generation (renamed from profile_photos for semantic clarity). Enforces single primary selfie per profile via unique partial index. Includes `status` (active/purged), `expires_at` for cleanup jobs, and RLS (owner-only). These are temporary source photos for generation, not permanent profile pictures.
+- **themes** — seasonal and holiday themes for generation workflows (replaces dropped activities table). Stores `name`, `slug`, `prompt_template`, `description`, `image_url`, `available_from`, `available_until`, `is_active`. Enables themed generation (Halloween, Christmas, Fall Activities, etc.). RLS allows all authenticated users to read active themes.
 - **friend_edges** — directed friendship edges with bidirectional enforcement for accepted status. Stores `owner_id`, `friend_id`, `status` (pending/accepted/blocked), `accepted_at`. RLS enabled (owner can view/manage their edges).
-- **generation_requests** — async job tracking for image generation. Includes `status` (queued/processing/failed/completed), `failure_reason`, `requested_at`, `completed_at`. Links to `creator_id`, `primary_photo_id`, `model_variant_id`. RLS enabled (creator-only access).
+- **generation_requests** — async job tracking for image generation. Includes `status` (queued/processing/failed/completed), `failure_reason`, `requested_at`, `completed_at`, `theme_id` (optional seasonal theme). Links to `creator_id`, `primary_photo_id`, `model_variant_id`. RLS enabled (creator-only access).
 - **generation_assets** — output artifacts from generation requests. Stores `storage_path`, `public_url`, `scene_snapshot` (JSONB with legacy metadata), `visibility` (private/shared). RLS enables creator + participant access for shared assets.
 - **generation_participants** — multi-user composition tracking. Maps profiles to generation requests with `role` (owner/friend). RLS allows creator to manage, participants to view.
 - **model_variants** — AI model versions for experimentation. Tracks `provider` (nano_banana/flux/imagen), `version`, `settings` (JSONB), `is_active`, `rollout_weight`. RLS allows all authenticated users to read.
@@ -18,12 +19,13 @@
 - `participant_role` = `owner | friend`
 
 ### Dropped Tables (Migrated)
-- ~~`source_photos`~~ → migrated to `profile_photos`
+- ~~`source_photos`~~ → migrated to `profile_photos` → renamed to `selfies` (TASK-015)
+- ~~`profile_photos`~~ → renamed to `selfies` (TASK-015 for semantic clarity)
 - ~~`friendships`~~ → migrated to `friend_edges`
 - ~~`image_participants`~~ → migrated to `generation_participants`
 - ~~`likes`~~ → deprecated (social feed feature removed)
 - ~~`comments`~~ → deprecated (social feed feature removed)
-- ~~`activities`~~ → deprecated (prompt catalog moved to config files)
+- ~~`activities`~~ → replaced by `themes` table (TASK-015)
 
 ### Dropped Enum Types
 - ~~`generation_type`~~ → replaced by `scene_snapshot` JSONB metadata
@@ -32,21 +34,22 @@
 | Table / Type | Action | Rationale |
 | --- | --- | --- |
 | `profiles` | **Keep** (add RLS + audit columns) | Core identity store tied to Clerk users and Supabase auth. |
-| `source_photos` | **Keep → rename `profile_photos`** | Still needed for selfie capture; enforce single primary + expiry. |
+| `source_photos` | **Keep → rename `selfies`** (via `profile_photos`) | Renamed for semantic clarity - these are ephemeral selfies for generation, not profile pictures. Enforce single primary + expiry. |
 | `friendships` | **Keep → rename `friend_edges`** | Align with mutual-friends plan; add mirror record enforcement & RLS. |
-| `activities` | **Retire** | Prompt catalog moving to curated files / `references`; better handled via config service. |
+| `activities` | **Retire → replace with `themes`** | Seasonal/holiday generation themes with availability windows. Better structure than static prompt catalog. |
 | `generated_images` | **Refactor** | Split generation request vs. artifacts, add job status, scene metadata normalization. |
 | `image_participants` | **Keep → rename `generation_participants`** | Required for multi-person compositions. |
 | `likes`, `comments` | **Drop** | Feed/engagement features being removed per roadmap. |
 | Enums | **Update** | Replace `generation_type` with explicit `generation_method` values; add enums for request state & model variants. |
 
-### Proposed Target Schema (MVP)
+### Proposed Target Schema (MVP) - UPDATED TASK-015
 | Table | Key Columns | Notes |
 | --- | --- | --- |
 | `profiles` | `id PK`, `clerk_user_id UNIQUE`, `username`, `display_name`, `avatar_url`, `metadata JSONB`, timestamps | Add `last_seen_at`, enable RLS (owner can read/update self). |
-| `profile_photos` | `id PK`, `profile_id FK`, `storage_path`, `status ENUM('active','purged')`, `captured_at`, `expires_at`, `is_primary` (unique partial index) | Replace `url` with signed URL generation; purge job guided by `expires_at`. |
+| `selfies` | `id PK`, `profile_id FK`, `storage_path`, `status ENUM('active','purged')`, `captured_at`, `expires_at`, `is_primary` (unique partial index) | Renamed from `profile_photos` for clarity. Replace `url` with signed URL generation; purge job guided by `expires_at`. |
+| `themes` | `id PK`, `name`, `slug UNIQUE`, `prompt_template`, `description`, `image_url`, `available_from DATE`, `available_until DATE`, `is_active` | Seasonal/holiday generation themes. Replaces `activities` table. |
 | `friend_edges` | `id PK`, `owner_id`, `friend_id`, `status ENUM('pending','accepted','blocked')`, `accepted_at` | Store a single directed edge; create materialized mutual view or enforce reciprocity via trigger. |
-| `generation_requests` | `id PK`, `creator_id`, `primary_photo_id`, `prompt_template_id` (nullable), `custom_prompt`, `model_variant_id`, `status ENUM('queued','processing','failed','completed')`, `failure_reason`, `requested_at`, `completed_at` | Represents the async job; each request can yield multiple assets. |
+| `generation_requests` | `id PK`, `creator_id`, `primary_photo_id`, `theme_id` (nullable), `prompt_template_id` (nullable), `custom_prompt`, `model_variant_id`, `status ENUM('queued','processing','failed','completed')`, `failure_reason`, `requested_at`, `completed_at` | Represents the async job; each request can yield multiple assets. Now includes optional `theme_id` for seasonal generation. |
 | `generation_assets` | `id PK`, `request_id FK`, `storage_path`, `public_url`, `scene_snapshot JSONB`, `visibility ENUM('private','shared')`, `created_at` | Supersedes current `generated_images`; remove public feed flags. |
 | `generation_participants` | `id PK`, `request_id FK`, `profile_id FK`, `role ENUM('owner','friend')`, `added_at` | Tracks everyone appearing in the composite, keyed on `(request_id, profile_id)`. |
 | `model_variants` | `id PK`, `provider` (`'nano_banana'`, `'flux'`, etc.), `version`, `settings JSONB`, `is_active`, `rollout_weight` | Enables experimentation and analytics. |
@@ -260,3 +263,66 @@ The existing data was from a hackathon prototype and is not needed for productio
 - Confirms CASCADE constraints working correctly
 
 **Note**: This was a one-time cleanup operation, not a recurring database maintenance task. All RLS policies remain enabled and functional.
+
+---
+
+### TASK-015: Rename profile_photos to selfies and add themes table (2025-10-26)
+
+**Completed**: Renamed profile_photos to selfies for semantic clarity and added themes table to replace dropped activities table.
+
+#### Migrations Applied
+1. **create_themes_table_and_add_theme_id_to_generation_requests** - Created themes table and linked to generation_requests:
+   - Created `themes` table with columns: id, name, slug (unique), prompt_template, description, image_url, available_from, available_until, is_active, timestamps
+   - Added `theme_id` column to `generation_requests` (nullable UUID foreign key to themes.id)
+   - Created indexes: slug, is_active, availability window
+   - Enabled RLS with policies for authenticated read access and service role management
+   - Seeded with 3 initial themes: Halloween, Christmas, Fall Activities
+
+2. **rename_profile_photos_table_to_selfies** - Renamed table and updated references:
+   - Renamed `profile_photos` table to `selfies`
+   - Updated table comment to reflect new semantic meaning
+   - Renamed primary key index: `profile_photos_pkey` → `selfies_pkey`
+   - Renamed foreign key constraint: `profile_photos_profile_id_fkey` → `selfies_profile_id_fkey`
+   - Updated RLS policies to use "selfies" naming
+   - Updated foreign key in `generation_requests.primary_photo_id` to reference `selfies.id`
+
+3. **rename_storage_bucket_to_selfies_with_objects** - Migrated storage bucket:
+   - Created new `selfies` bucket with same configuration as `source-photos`
+   - Migrated 34 objects from `source-photos` to `selfies` bucket
+   - Deleted old `source-photos` bucket
+   - Created new RLS policies for `selfies` bucket on storage.objects
+
+#### Data Integrity Validation
+All validation checks passed:
+- Themes table has 3 seeded rows (Halloween, Christmas, Fall Activities)
+- Selfies table exists with correct schema (renamed from profile_photos)
+- Storage bucket renamed: source-photos → selfies (34 objects migrated)
+- All foreign key references updated
+- RLS policies active on all tables
+
+#### Code Updates
+TypeScript types and code references updated:
+- `packages/types/src/database.types.ts` - Regenerated with new schema
+- `packages/core/src/storage/types.ts` - Updated StorageBucket enum and URL_EXPIRY constants
+- `packages/core/src/storage/StorageService.ts` - Updated bucket references and comments
+- `packages/core/src/storage/purge-expired-photos.ts` - Updated table and bucket references
+- `packages/core/src/storage/bucket-setup.sql` - Updated documentation and policies
+- `packages/core/src/supabase/utils.ts` - Renamed getPrimarySourcePhoto → getPrimarySelfie
+- `packages/core/tests/storage/StorageService.test.ts` - Updated all test cases
+
+#### Rationale
+**Why rename profile_photos to selfies:**
+- Current name is misleading - these are ephemeral source photos for generation, not permanent profile pictures
+- "Selfies" better communicates their temporary, generation-specific nature
+- Aligns terminology with user-facing language (users take selfies, not "profile photos")
+
+**Why add themes table:**
+- Replaces dropped `activities` table with better structure
+- Enables seasonal/holiday generation workflows (Halloween, Christmas, etc.)
+- Supports availability windows (available_from, available_until) for automatic theme activation
+- Provides foundation for Phase 2 generation API endpoints and Phase 3 theme selection UI
+
+#### Future Work
+- Update apps/web code to use new table/bucket names when API integration begins
+- Add more themes as product features expand
+- Consider theme categories or tags for better organization
