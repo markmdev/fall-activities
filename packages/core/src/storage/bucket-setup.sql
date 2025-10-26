@@ -70,6 +70,7 @@ USING (
 
 -- Policy: Users can read friends' generated images
 -- Bucket: generated-images
+-- SECURITY: Parentheses ensure status='accepted' applies to BOTH OR branches
 CREATE POLICY "Users can read friends generated images"
 ON storage.objects FOR SELECT
 TO authenticated
@@ -77,9 +78,12 @@ USING (
   bucket_id = 'generated-images' AND
   EXISTS (
     SELECT 1 FROM public.friends
-    WHERE (user_id = auth.uid() AND friend_id = (storage.foldername(name))[1]::uuid)
-       OR (friend_id = auth.uid() AND user_id = (storage.foldername(name))[1]::uuid)
-       AND status = 'accepted'
+    WHERE (
+      (user_id = auth.uid() AND friend_id = (storage.foldername(name))[1]::uuid)
+      OR
+      (friend_id = auth.uid() AND user_id = (storage.foldername(name))[1]::uuid)
+    )
+    AND status = 'accepted'
   )
 );
 

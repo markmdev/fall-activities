@@ -270,9 +270,26 @@ const tempPath = `${userId}/temp/${uuid}.jpg`;
 The included RLS policies ensure:
 
 1. Users can only upload/read/delete their own files
-2. Friends can read each other's generated images
+2. **Accepted friends** can read each other's generated images (status='accepted' required)
 3. All operations require authentication
 4. Files are organized by user ID for proper isolation
+
+**Security Note**: The friends policy uses parentheses to ensure proper SQL operator precedence:
+
+```sql
+-- CORRECT: status='accepted' applies to BOTH OR branches
+WHERE (
+  (user_id = auth.uid() AND friend_id = target)
+  OR
+  (friend_id = auth.uid() AND user_id = target)
+)
+AND status = 'accepted'
+
+-- WRONG: status='accepted' only applies to second branch
+WHERE user_id = auth.uid() AND friend_id = target
+   OR friend_id = auth.uid() AND user_id = target
+   AND status = 'accepted'
+```
 
 See `packages/core/src/storage/bucket-setup.sql` for complete policy definitions.
 

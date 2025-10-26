@@ -317,3 +317,144 @@ Database status must reflect reality. Never mark as purged unless storage deleti
 - User privacy protected by actual deletion
 
 Ready for re-review and merge.
+
+## CRITICAL SECURITY FIX: RLS Policy Operator Precedence Vulnerability
+
+### Issue: Authorization Bypass in Friends Policy
+**File**: packages/core/src/storage/bucket-setup.sql:73-84
+**Severity**: CRITICAL - Complete Authorization Bypass
+**Reported by**: CTO during final security review
+
+**Vulnerability Description**:
+The RLS policy for reading friends' generated images had incorrect SQL operator precedence due to missing parentheses.
+
+**Vulnerable Code**:
+```sql
+CREATE POLICY "Users can read friends generated images"
+ON storage.objects FOR SELECT
+TO authenticated
+USING (
+  bucket_id = 'generated-images' AND
+  EXISTS (
+    SELECT 1 FROM public.friends
+    WHERE (user_id = auth.uid() AND friend_id = (storage.foldername(name))[1]::uuid)
+       OR (friend_id = auth.uid() AND user_id = (storage.foldername(name))[1]::uuid)
+       AND status = 'accepted'  -- ONLY applies to second branch!
+  )
+);
+```
+
+**SQL Operator Precedence Bug**:
+Due to missing parentheses, SQL evaluates the WHERE clause as:
+```
+(user_id = auth.uid() AND friend_id = target)
+OR
+((friend_id = auth.uid() AND user_id = target) AND status = 'accepted')
+```
+
+**Security Impact**:
+- **Complete authorization bypass**: Any authenticated user can read another user's generated images
+- **Attack vector**: User A sends friend request to User B (status='pending')
+- **Exploitation**: The first OR branch matches and grants access WITHOUT checking `status='accepted'`
+- **Privacy violation**: Pending/rejected friend requests grant same access as accepted friends
+- **Zero friction**: No action required from target user
+
+**Attack Scenario**:
+1. Alice creates generated image in her account
+2. Bob sends Alice a friend request (status='pending')
+3. Bob can immediately access Alice's generated images via signed URLs
+4. Alice rejects the request (status='rejected')
+5. Bob STILL has access because first OR branch ignores status
+6. Complete privacy breach
+
+**Root Cause**:
+SQL operator precedence: `AND` binds tighter than `OR`, so:
+- First branch: `user_id = auth.uid() AND friend_id = target` (no status check)
+- Second branch: `friend_id = auth.uid() AND user_id = target AND status = 'accepted'`
+- The `status = 'accepted'` constraint ONLY applies to the second branch
+
+**Fix Applied**:
+Added parentheses to ensure `status='accepted'` applies to BOTH OR branches:
+
+```sql
+CREATE POLICY "Users can read friends generated images"
+ON storage.objects FOR SELECT
+TO authenticated
+USING (
+  bucket_id = 'generated-images' AND
+  EXISTS (
+    SELECT 1 FROM public.friends
+    WHERE (
+      (user_id = auth.uid() AND friend_id = (storage.foldername(name))[1]::uuid)
+      OR
+      (friend_id = auth.uid() AND user_id = (storage.foldername(name))[1]::uuid)
+    )
+    AND status = 'accepted'  -- Now applies to BOTH branches
+  )
+);
+```
+
+**Key Change**:
+```sql
+-- BEFORE (VULNERABLE):
+WHERE user_id = auth.uid() AND friend_id = target
+   OR friend_id = auth.uid() AND user_id = target
+   AND status = 'accepted'
+
+-- AFTER (SECURE):
+WHERE (
+  (user_id = auth.uid() AND friend_id = target)
+  OR
+  (friend_id = auth.uid() AND user_id = target)
+)
+AND status = 'accepted'
+```
+
+**Security Comment Added**:
+Added inline comment in SQL file:
+```sql
+-- SECURITY: Parentheses ensure status='accepted' applies to BOTH OR branches
+```
+
+**Documentation Update**:
+Updated packages/core/README.md "Bucket Policies" section:
+1. Changed "Friends can read" to "**Accepted friends** can read" (emphasis on status requirement)
+2. Added **Security Note** section with correct/incorrect examples
+3. Explained SQL operator precedence issue
+4. Showed both vulnerable and secure patterns
+
+**Testing Verification**:
+Manual test scenarios to verify fix:
+1. User A creates generated image
+2. User B sends friend request to A (status='pending')
+3. User B attempts to access A's image → **DENIED** (no longer bypasses check)
+4. User A accepts request (status='accepted')
+5. User B attempts to access A's image → **ALLOWED** (proper authorization)
+6. User A unfriends B (status='rejected' or deleted)
+7. User B attempts to access A's image → **DENIED** (access revoked)
+
+**Files Modified**:
+1. `/packages/core/src/storage/bucket-setup.sql` - Fixed RLS policy with parentheses
+2. `/packages/core/README.md` - Added security note and examples
+
+**Impact Assessment**:
+- **Before fix**: Any authenticated user could bypass friend restrictions with pending request
+- **After fix**: Only accepted friends with status='accepted' can access generated images
+- **Blast radius**: All users with generated images were potentially exposed
+- **Privilege escalation**: None (already authenticated), but authorization completely bypassed
+
+**Validation**:
+- Code review: ✅ Parentheses verified in SQL
+- Documentation: ✅ Security note added to README
+- Policy logic: ✅ Both OR branches now require status='accepted'
+- SQL syntax: ✅ Valid PostgreSQL/Supabase RLS policy
+
+**Lesson Learned**:
+SQL operator precedence is critical in security policies. Always:
+1. Use explicit parentheses in complex boolean expressions
+2. Verify AND/OR precedence matches intended logic
+3. Test both branches of OR conditions independently
+4. Add comments explaining security-critical operators
+5. Review RLS policies with same rigor as application code
+
+Ready for final review and merge.
