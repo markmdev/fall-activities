@@ -55,58 +55,34 @@ export async function getProfiles(
 }
 
 /**
- * Get activity by ID
- *
- * @param client - Supabase client
- * @param activityId - Activity ID
- * @returns Activity or null if not found
- */
-export async function getActivity(
-  client: TypedSupabaseClient,
-  activityId: string
-): Promise<Tables<'activities'> | null> {
-  const { data, error } = await client
-    .from('activities')
-    .select('*')
-    .eq('id', activityId)
-    .single()
-
-  if (error) {
-    console.error('[Supabase] Failed to fetch activity:', error)
-    return null
-  }
-
-  return data
-}
-
-/**
- * Get primary source photo for a user
+ * Get primary profile photo for a user
  *
  * @param client - Supabase client
  * @param userId - User ID
- * @returns Source photo URL or null if not found
+ * @returns Profile photo storage path or null if not found
  */
 export async function getPrimarySourcePhoto(
   client: TypedSupabaseClient,
   userId: string
 ): Promise<string | null> {
   const { data, error } = await client
-    .from('source_photos')
-    .select('url')
+    .from('profile_photos')
+    .select('storage_path')
     .eq('profile_id', userId)
     .eq('is_primary', true)
+    .eq('status', 'active')
     .single()
 
   if (error) {
-    console.error('[Supabase] Failed to fetch primary source photo:', error)
+    console.error('[Supabase] Failed to fetch primary profile photo:', error)
     return null
   }
 
-  return data?.url || null
+  return data?.storage_path || null
 }
 
 /**
- * Create a generation request record
+ * Create a generation request record (async job tracking)
  *
  * @param client - Supabase client
  * @param params - Generation request parameters
@@ -116,20 +92,20 @@ export async function createGenerationRequest(
   client: TypedSupabaseClient,
   params: {
     creatorId: string
-    activityId: string
-    status: 'pending' | 'processing' | 'completed' | 'failed'
-    jobId?: string
+    primaryPhotoId?: string
+    customPrompt?: string
+    modelVariantId?: string
   }
-): Promise<Tables<'generated_images'> | null> {
+): Promise<Tables<'generation_requests'> | null> {
   const { data, error } = await client
-    .from('generated_images')
+    .from('generation_requests')
     .insert({
       creator_id: params.creatorId,
-      activity_id: params.activityId,
-      image_url: '', // Will be updated when generation completes
-      prompt: '', // Will be updated when generation completes
-      generation_type: 'manual',
-      is_public: true,
+      primary_photo_id: params.primaryPhotoId || null,
+      custom_prompt: params.customPrompt || null,
+      model_variant_id: params.modelVariantId || null,
+      status: 'queued',
+      requested_at: new Date().toISOString(),
     })
     .select()
     .single()
@@ -143,36 +119,36 @@ export async function createGenerationRequest(
 }
 
 /**
- * Update generated image record with result
+ * Create a generation asset (output artifact)
  *
  * @param client - Supabase client
- * @param imageId - Generated image ID
- * @param updates - Fields to update
- * @returns Updated image record or null on error
+ * @param params - Generation asset parameters
+ * @returns Created generation asset or null on error
  */
-export async function updateGeneratedImage(
+export async function createGenerationAsset(
   client: TypedSupabaseClient,
-  imageId: string,
-  updates: {
-    imageUrl?: string
-    prompt?: string
-    status?: string
+  params: {
+    requestId: string
+    storagePath: string
+    publicUrl: string
+    sceneSnapshot?: Record<string, unknown> | null
+    visibility?: 'private' | 'shared'
   }
-): Promise<Tables<'generated_images'> | null> {
-  const updateData: Partial<Tables<'generated_images'>> = {}
-
-  if (updates.imageUrl) updateData.image_url = updates.imageUrl
-  if (updates.prompt) updateData.prompt = updates.prompt
-
+): Promise<Tables<'generation_assets'> | null> {
   const { data, error } = await client
-    .from('generated_images')
-    .update(updateData)
-    .eq('id', imageId)
+    .from('generation_assets')
+    .insert({
+      request_id: params.requestId,
+      storage_path: params.storagePath,
+      public_url: params.publicUrl,
+      scene_snapshot: params.sceneSnapshot ? JSON.parse(JSON.stringify(params.sceneSnapshot)) : null,
+      visibility: params.visibility || 'private',
+    })
     .select()
     .single()
 
   if (error) {
-    console.error('[Supabase] Failed to update generated image:', error)
+    console.error('[Supabase] Failed to create generation asset:', error)
     return null
   }
 
@@ -180,33 +156,78 @@ export async function updateGeneratedImage(
 }
 
 /**
- * Link participants to a generated image
+ * Update generation request status
  *
  * @param client - Supabase client
- * @param imageId - Generated image ID
+ * @param requestId - Generation request ID
+ * @param status - New status
+ * @param failureReason - Optional failure reason
+ * @returns Updated request record or null on error
+ */
+export async function updateGenerationRequestStatus(
+  client: TypedSupabaseClient,
+  requestId: string,
+  status: 'queued' | 'processing' | 'failed' | 'completed',
+  failureReason?: string
+): Promise<Tables<'generation_requests'> | null> {
+  const updates: Partial<Tables<'generation_requests'>> = {
+    status,
+  }
+
+  if (status === 'completed' || status === 'failed') {
+    updates.completed_at = new Date().toISOString()
+  }
+
+  if (failureReason) {
+    updates.failure_reason = failureReason
+  }
+
+  const { data, error } = await client
+    .from('generation_requests')
+    .update(updates)
+    .eq('id', requestId)
+    .select()
+    .single()
+
+  if (error) {
+    console.error('[Supabase] Failed to update generation request:', error)
+    return null
+  }
+
+  return data
+}
+
+/**
+ * Link participants to a generation request
+ *
+ * @param client - Supabase client
+ * @param requestId - Generation request ID
  * @param participantIds - Array of participant user IDs
+ * @param ownerId - Owner user ID (to distinguish owner from friends)
  * @returns Success boolean
  */
-export async function linkImageParticipants(
+export async function linkGenerationParticipants(
   client: TypedSupabaseClient,
-  imageId: string,
-  participantIds: string[]
+  requestId: string,
+  participantIds: string[],
+  ownerId: string
 ): Promise<boolean> {
   if (participantIds.length === 0) {
     return true
   }
 
   const participantRecords = participantIds.map((profileId) => ({
-    image_id: imageId,
+    request_id: requestId,
     profile_id: profileId,
+    role: profileId === ownerId ? ('owner' as const) : ('friend' as const),
   }))
 
   const { error } = await client
-    .from('image_participants')
+    .from('generation_participants')
     .insert(participantRecords)
 
   if (error) {
-    console.error('[Supabase] Failed to link image participants:', error)
+    console.error('[Supabase] Failed to link generation participants:', error)
     return false
   }
 
