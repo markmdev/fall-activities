@@ -1,13 +1,14 @@
 import { GoogleGenAI } from '@google/genai'
-import type { ImageGenerationProvider } from './ImageGenerationProvider'
+import type { Tables } from '@fall-activities/types'
+import type { ImageGenerationProvider } from './ImageGenerationProvider.js'
 import type {
   SingleGenerationParams,
   CompositeGenerationParams,
   GenerationJob,
   GenerationStatus,
   JobStatusType,
-} from '../jobs/types'
-import { JobStatus } from '../jobs/types'
+} from '../jobs/types.js'
+import { JobStatus } from '../jobs/types.js'
 import {
   createServiceClient,
   getProfiles,
@@ -18,7 +19,7 @@ import {
   linkGenerationParticipants,
   urlToBase64,
   uploadGeneratedImage,
-} from '../supabase'
+} from '../supabase/index.js'
 
 /**
  * NanoBananaProvider implements ImageGenerationProvider using Google's Gemini
@@ -52,6 +53,8 @@ export class NanoBananaProvider implements ImageGenerationProvider {
   async generateSingle(params: SingleGenerationParams): Promise<GenerationJob> {
     const jobId = this.generateJobId()
     const startTime = Date.now()
+    const supabase = createServiceClient()
+    let generationRequest: Tables<'generation_requests'> | null = null
 
     console.log(`[${this.name}] Starting single-stage generation:`, {
       jobId,
@@ -63,7 +66,6 @@ export class NanoBananaProvider implements ImageGenerationProvider {
     this.updateJobStatus(jobId, JobStatus.PROCESSING)
 
     try {
-      const supabase = createServiceClient()
 
       // Fetch participant profiles
       const participants = await getProfiles(supabase, params.participantIds)
@@ -167,14 +169,14 @@ export class NanoBananaProvider implements ImageGenerationProvider {
       const fileName = `${activityName.toLowerCase().replace(/\s+/g, '-')}-${participantNames
         .toLowerCase()
         .replace(/\s+/g, '-')}`
-      const imageUrl = await uploadGeneratedImage(
+      const uploadResult = await uploadGeneratedImage(
         supabase,
         generatedImageBase64,
         fileName
       )
 
       // Create generation request record
-      const generationRequest = await createGenerationRequest(supabase, {
+      generationRequest = await createGenerationRequest(supabase, {
         creatorId: params.creatorId,
         customPrompt: prompt,
       })
@@ -186,8 +188,8 @@ export class NanoBananaProvider implements ImageGenerationProvider {
       // Create generation asset record
       const asset = await createGenerationAsset(supabase, {
         requestId: generationRequest.id,
-        storagePath: fileName,
-        publicUrl: imageUrl,
+        storagePath: uploadResult.storagePath,
+        publicUrl: uploadResult.publicUrl,
         sceneSnapshot: {
           activityName,
           participantNames,
@@ -218,12 +220,12 @@ export class NanoBananaProvider implements ImageGenerationProvider {
       const elapsedTime = ((Date.now() - startTime) / 1000).toFixed(2)
       console.log(`[${this.name}] Single-stage generation completed in ${elapsedTime}s`)
 
-      this.updateJobStatus(jobId, JobStatus.COMPLETED, imageUrl)
+      this.updateJobStatus(jobId, JobStatus.COMPLETED, uploadResult.publicUrl)
 
       return {
         jobId,
         status: JobStatus.COMPLETED,
-        imageUrl,
+        imageUrl: uploadResult.publicUrl,
         metadata: {
           prompt,
           modelId: 'gemini-2.5-flash-image',
@@ -237,6 +239,16 @@ export class NanoBananaProvider implements ImageGenerationProvider {
       console.error(`[${this.name}] Single-stage generation failed:`, errorMessage)
 
       this.updateJobStatus(jobId, JobStatus.FAILED, undefined, errorMessage)
+
+      // Update database record if it was created
+      if (generationRequest?.id) {
+        await updateGenerationRequestStatus(
+          supabase,
+          generationRequest.id,
+          'failed',
+          errorMessage
+        )
+      }
 
       return {
         jobId,
@@ -254,6 +266,8 @@ export class NanoBananaProvider implements ImageGenerationProvider {
   ): Promise<GenerationJob> {
     const jobId = this.generateJobId()
     const startTime = Date.now()
+    const supabase = createServiceClient()
+    let generationRequest: Tables<'generation_requests'> | null = null
 
     console.log(`[${this.name}] Starting composite generation:`, {
       jobId,
@@ -264,7 +278,6 @@ export class NanoBananaProvider implements ImageGenerationProvider {
     this.updateJobStatus(jobId, JobStatus.PROCESSING)
 
     try {
-      const supabase = createServiceClient()
 
       // Load multi-user insertion prompt (TODO: make this configurable)
       const multiUserPrompt = `Composite these people into the scene naturally. Preserve their facial features and ensure they look like they're actually in the environment. The lighting should match the scene. Make it photorealistic.`
@@ -317,14 +330,14 @@ export class NanoBananaProvider implements ImageGenerationProvider {
 
       // Upload to storage
       const fileName = `composite-${params.activityName.toLowerCase().replace(/\s+/g, '-')}`
-      const imageUrl = await uploadGeneratedImage(
+      const uploadResult = await uploadGeneratedImage(
         supabase,
         generatedImageBase64,
         fileName
       )
 
       // Create generation request record
-      const generationRequest = await createGenerationRequest(supabase, {
+      generationRequest = await createGenerationRequest(supabase, {
         creatorId: params.creatorId,
         customPrompt: multiUserPrompt,
       })
@@ -336,8 +349,8 @@ export class NanoBananaProvider implements ImageGenerationProvider {
       // Create generation asset record
       const asset = await createGenerationAsset(supabase, {
         requestId: generationRequest.id,
-        storagePath: fileName,
-        publicUrl: imageUrl,
+        storagePath: uploadResult.storagePath,
+        publicUrl: uploadResult.publicUrl,
         sceneSnapshot: {
           activityName: params.activityName,
           participantCount: params.participantCount,
@@ -369,12 +382,12 @@ export class NanoBananaProvider implements ImageGenerationProvider {
       const elapsedTime = ((Date.now() - startTime) / 1000).toFixed(2)
       console.log(`[${this.name}] Composite generation completed in ${elapsedTime}s`)
 
-      this.updateJobStatus(jobId, JobStatus.COMPLETED, imageUrl)
+      this.updateJobStatus(jobId, JobStatus.COMPLETED, uploadResult.publicUrl)
 
       return {
         jobId,
         status: JobStatus.COMPLETED,
-        imageUrl,
+        imageUrl: uploadResult.publicUrl,
         metadata: {
           prompt: multiUserPrompt,
           modelId: 'gemini-2.5-flash-image',
@@ -388,6 +401,16 @@ export class NanoBananaProvider implements ImageGenerationProvider {
       console.error(`[${this.name}] Composite generation failed:`, errorMessage)
 
       this.updateJobStatus(jobId, JobStatus.FAILED, undefined, errorMessage)
+
+      // Update database record if it was created
+      if (generationRequest?.id) {
+        await updateGenerationRequestStatus(
+          supabase,
+          generationRequest.id,
+          'failed',
+          errorMessage
+        )
+      }
 
       return {
         jobId,

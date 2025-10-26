@@ -1,2 +1,2 @@
-export * from './ImageGenerationProvider'
-export * from './NanoBananaProvider'
+export * from './ImageGenerationProvider.js'
+export * from './NanoBananaProvider.js'

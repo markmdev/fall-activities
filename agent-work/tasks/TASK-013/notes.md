@@ -182,6 +182,60 @@ scene_snapshot: params.sceneSnapshot ? JSON.parse(JSON.stringify(params.sceneSna
 **Rationale**: This task is scoped to packages/core only; web app updates require separate task
 **Follow-up**: Create task to update web app activities endpoint or remove feature
 
+## Critical Bug Fix - Database Consistency (2025-10-25)
+
+### Issue Identified
+CTO identified critical error-handling bug during final review:
+- `generateSingle()` and `generateComposite()` create `generation_requests` row early in flow
+- If ANY step after that throws (asset insert, participant linking, upload failures)
+- Catch block only updates in-memory job state
+- Database record remains in 'queued' status with no failure reason
+- **Result**: Orphaned database records - downstream workers see jobs that never finish
+
+### Root Cause
+- Supabase client and generation request variable scoped inside try block
+- Catch block couldn't access these to update database state
+- Database state diverged from reality on failures
+
+### Solution Applied
+Fixed BOTH `generateSingle()` and `generateComposite()` methods:
+
+1. **Hoisted supabase client** to outer scope (accessible in catch)
+2. **Tracked generation request** with `let generationRequest: Tables<'generation_requests'> | null = null`
+3. **Added database update in catch block**:
+   ```typescript
+   // Update database record if it was created
+   if (generationRequest?.id) {
+     await updateGenerationRequestStatus(
+       supabase,
+       generationRequest.id,
+       'failed',
+       errorMessage
+     )
+   }
+   ```
+4. **Added Tables import**: `import type { Tables } from '@fall-activities/types'`
+
+### Files Modified
+- `/Users/mark/fall-activities-root/fall-activities/packages/core/src/providers/NanoBananaProvider.ts`
+  - Lines 1-2: Added Tables import
+  - Lines 55-56: Hoisted supabase client and generationRequest variable (generateSingle)
+  - Line 178: Changed `const generationRequest` to `generationRequest =`
+  - Lines 243-250: Added database update in catch block (generateSingle)
+  - Lines 268-269: Hoisted supabase client and generationRequest variable (generateComposite)
+  - Line 339: Changed `const generationRequest` to `generationRequest =`
+  - Lines 405-412: Added database update in catch block (generateComposite)
+
+### Validation After Fix
+- **pnpm --filter @fall-activities/core lint**: ✅ PASSED
+- **pnpm --filter @fall-activities/core build**: ✅ PASSED (TypeScript clean)
+
+### Impact
+- **Database consistency**: Failed generations now properly marked as 'failed' with error message
+- **No orphaned records**: All generation requests have definitive terminal state
+- **Better debugging**: Failure reasons captured in database for investigation
+- **Worker reliability**: Background workers won't get stuck on incomplete jobs
+
 ## Outcome
 
 ### Implementation Status
@@ -230,7 +284,333 @@ scene_snapshot: params.sceneSnapshot ? JSON.parse(JSON.stringify(params.sceneSna
 
 ### Pull Request
 - **Branch**: task-013-create-packages-core-with-model-provider-interface
-- **PR URL**: To be created
-- **Status**: Ready for review after PR creation
+- **PR URL**: https://github.com/markmdev/fall-activities/pull/30
+- **Commits**: 7 (including critical error-handling fix)
+- **Status**: Updated with database consistency fix, ready for final review
+
+## Critical Bug Fix - Storage Path Mismatch (2025-10-25)
+
+### Issue Identified
+CTO identified critical data integrity bug during final review:
+- `uploadGeneratedImage()` generates unique filename with timestamp: `generated/pumpkin-carving-jane-doe-1698312345678.png`
+- But `generateSingle()` and `generateComposite()` stored only the base filename: `pumpkin-carving-jane-doe`
+- **Result**: Database `storagePath` field doesn't match actual file location in storage
+- **Impact**: Any code trying to fetch or delete assets via stored path will fail
+
+### Root Cause
+- `uploadGeneratedImage()` in utils.ts:
+  - Adds `generated/` prefix
+  - Appends timestamp to filename
+  - Returns only `publicUrl` (not the actual storage path)
+- NanoBananaProvider methods:
+  - Store `storagePath: fileName` (WITHOUT prefix or timestamp)
+  - This creates database records pointing to non-existent paths
+
+### Example of Mismatch
+```typescript
+// What was stored in DB:
+storagePath: "pumpkin-carving-jane-doe"
+
+// Where file actually is:
+"generated/pumpkin-carving-jane-doe-1698312345678.png"
+```
+
+### Solution Applied (Option 1 - Recommended)
+Modified `uploadGeneratedImage()` to return both public URL and actual storage path from Supabase response:
+
+**File: packages/core/src/supabase/utils.ts**
+```typescript
+// Before: Only returned string
+export async function uploadGeneratedImage(
+  client: TypedSupabaseClient,
+  imageBase64: string,
+  fileName: string
+): Promise<string> {
+  // ... upload logic ...
+  return publicUrlData.publicUrl
+}
+
+// After: Returns object with both values
+export async function uploadGeneratedImage(
+  client: TypedSupabaseClient,
+  imageBase64: string,
+  fileName: string
+): Promise<{ publicUrl: string; storagePath: string }> {
+  // ... upload logic ...
+  return {
+    publicUrl: publicUrlData.publicUrl,
+    storagePath: data.path,  // Actual path from Supabase
+  }
+}
+```
+
+**File: packages/core/src/providers/NanoBananaProvider.ts**
+
+Updated both `generateSingle()` and `generateComposite()` to use the returned storage path:
+
+```typescript
+// Before:
+const imageUrl = await uploadGeneratedImage(supabase, generatedImageBase64, fileName)
+const asset = await createGenerationAsset(supabase, {
+  requestId: generationRequest.id,
+  storagePath: fileName,  // WRONG - missing prefix and timestamp
+  publicUrl: imageUrl,
+  // ...
+})
+
+// After:
+const uploadResult = await uploadGeneratedImage(supabase, generatedImageBase64, fileName)
+const asset = await createGenerationAsset(supabase, {
+  requestId: generationRequest.id,
+  storagePath: uploadResult.storagePath,  // CORRECT - actual path
+  publicUrl: uploadResult.publicUrl,
+  // ...
+})
+```
+
+### Changes Applied
+
+**Modified Files:**
+1. `/Users/mark/fall-activities-root/fall-activities/packages/core/src/supabase/utils.ts`
+   - Line 266: Changed return type from `Promise<string>` to `Promise<{ publicUrl: string; storagePath: string }>`
+   - Lines 292-295: Return object with both publicUrl and storagePath (from `data.path`)
+
+2. `/Users/mark/fall-activities-root/fall-activities/packages/core/src/providers/NanoBananaProvider.ts`
+   - **generateSingle()** method:
+     - Line 172: Changed `const imageUrl` to `const uploadResult`
+     - Line 191: Use `uploadResult.storagePath` instead of `fileName`
+     - Line 192: Use `uploadResult.publicUrl` instead of `imageUrl`
+     - Line 223: Use `uploadResult.publicUrl` for job status
+     - Line 228: Use `uploadResult.publicUrl` for return value
+
+   - **generateComposite()** method:
+     - Line 333: Changed `const imageUrl` to `const uploadResult`
+     - Line 352: Use `uploadResult.storagePath` instead of `fileName`
+     - Line 353: Use `uploadResult.publicUrl` instead of `imageUrl`
+     - Line 385: Use `uploadResult.publicUrl` for job status
+     - Line 390: Use `uploadResult.publicUrl` for return value
+
+### Validation After Fix
+- **pnpm --filter @fall-activities/core lint**: ✅ PASSED
+- **pnpm --filter @fall-activities/core build**: ✅ PASSED (TypeScript clean)
+
+### Impact
+- **Data Integrity**: Database now stores actual storage paths matching file locations
+- **Asset Retrieval**: Future code can fetch assets using stored paths
+- **Asset Deletion**: Cleanup operations will target correct file paths
+- **Debugging**: Storage paths in DB accurately reflect where files exist
+
+### Why This Was Critical
+Without this fix:
+- Any asset fetch operation would fail (file not found at stored path)
+- Storage cleanup would leave orphaned files
+- Asset management endpoints would be broken
+- Data inconsistency between DB and storage layer
+
+With this fix:
+- `generation_assets.storage_path` accurately references file location
+- All CRUD operations on assets will work correctly
+- Storage and database stay in sync
+
+### Final Status
+All requirements complete with both critical bug fixes applied:
+1. Database consistency fix - Failed generations properly marked with error reasons
+2. Storage path fix - Database records reference actual file locations
 
 Ready for review.
+
+## Critical Packaging Fix - Export Compiled JavaScript (2025-10-25)
+
+### Issue Identified
+CTO identified critical packaging bug during final review:
+- `package.json` exports pointed to raw TypeScript source files
+- No JavaScript compilation configured
+- **Result**: Package completely unusable at runtime - Node cannot execute TypeScript syntax
+
+### Root Cause
+**packages/core/package.json** exported source files directly:
+```json
+{
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./providers": "./src/providers/index.ts",
+    // ...
+  }
+}
+```
+
+**Problem**: When another package imports `@fall-activities/core`, Node tries to execute raw TypeScript, which fails with syntax errors.
+
+### Solution Applied
+
+#### 1. Configure TypeScript Compilation
+**File: packages/core/tsconfig.json**
+
+Changed module resolution from `bundler` to `NodeNext`:
+```json
+{
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist", "tests"]
+}
+```
+
+**Key Changes:**
+- Removed `"allowImportingTsExtensions": true` (prevents JS emission)
+- Set `"module": "NodeNext"` and `"moduleResolution": "NodeNext"` (requires .js extensions in imports)
+- Added `"rootDir": "./src"` (preserve directory structure)
+- Exclude tests from compilation
+
+#### 2. Update All Import Statements
+Added `.js` extensions to all relative imports for NodeNext compatibility:
+
+**Files Modified:**
+- `src/index.ts`: `export * from './providers/index.js'`
+- `src/providers/index.ts`: `export * from './NanoBananaProvider.js'`
+- `src/providers/NanoBananaProvider.ts`: `from '../supabase/index.js'`
+- `src/providers/ImageGenerationProvider.ts`: `from '../jobs/types.js'`
+- `src/supabase/index.ts`: `export * from './client.js'`
+- `src/supabase/utils.ts`: `from './client.js'`
+- `src/jobs/index.ts`: `export * from './types.js'`
+
+**Rationale:** NodeNext/Node16 module resolution requires explicit .js extensions in ESM imports (even in .ts source files)
+
+#### 3. Update package.json Exports
+**File: packages/core/package.json**
+
+```json
+{
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./providers": {
+      "types": "./dist/providers/index.d.ts",
+      "import": "./dist/providers/index.js"
+    },
+    "./supabase": {
+      "types": "./dist/supabase/index.d.ts",
+      "import": "./dist/supabase/index.js"
+    },
+    "./jobs": {
+      "types": "./dist/jobs/index.d.ts",
+      "import": "./dist/jobs/index.js"
+    },
+    "./storage": {
+      "types": "./dist/storage/index.d.ts",
+      "import": "./dist/storage/index.js"
+    }
+  },
+  "files": ["dist", "README.md"],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "clean": "rm -rf dist",
+    "typecheck": "tsc --noEmit"
+  }
+}
+```
+
+**Key Changes:**
+- All exports point to `./dist/**/*.js` (compiled JavaScript)
+- `"types"` field for each export points to `.d.ts` files
+- `"files": ["dist", "README.md"]` - Only publish compiled artifacts
+- `"build": "tsc"` - Compile TypeScript to JavaScript
+- Added `"clean"` and `"dev"` scripts
+
+#### 4. Add .gitignore
+**File: packages/core/.gitignore**
+```
+dist/
+*.tsbuildinfo
+```
+
+Prevents committing compiled artifacts to git.
+
+#### 5. Build and Verify
+
+**Build output:**
+```bash
+$ pnpm --filter @fall-activities/core build
+> tsc
+
+$ ls packages/core/dist/
+index.js  index.d.ts  index.js.map  index.d.ts.map
+providers/  supabase/  jobs/  storage/
+```
+
+**Import test verified:**
+```javascript
+import { NanoBananaProvider } from './dist/providers/index.js'
+import { createServiceClient, createAnonClient } from './dist/supabase/index.js'
+
+console.log('✅ All imports work correctly - package exports valid JavaScript!')
+```
+
+**Result:** ✅ Package imports successfully execute in Node.js
+
+### Validation After Fix
+- **pnpm --filter @fall-activities/core build**: ✅ PASSED (emits dist/ folder)
+- **pnpm --filter @fall-activities/core lint**: ✅ PASSED
+- **Import test**: ✅ All exports executable by Node.js
+
+### Impact
+**Before Fix:**
+- Package exported raw .ts files
+- Importing package in Node.js threw syntax errors
+- Package was 100% unusable at runtime
+
+**After Fix:**
+- Package exports compiled .js and .d.ts files
+- All imports work correctly in Node.js
+- Package is fully consumable by other workspace packages and production runtime
+
+### Files Modified
+1. `/Users/mark/fall-activities-root/task-013-create-packages-core-with-model-provider-interface/packages/core/tsconfig.json`
+   - Changed module resolution to NodeNext
+   - Added rootDir and proper compilation settings
+
+2. `/Users/mark/fall-activities-root/task-013-create-packages-core-with-model-provider-interface/packages/core/package.json`
+   - Updated all exports to point to dist/ artifacts
+   - Changed build script to compile TypeScript
+   - Added files field to only publish dist/
+
+3. All source files in `packages/core/src/`:
+   - Added .js extensions to all relative imports
+
+4. `/Users/mark/fall-activities-root/task-013-create-packages-core-with-model-provider-interface/packages/core/.gitignore`
+   - Created to exclude dist/ from git
+
+### Why This Was Critical
+Without this fix, the entire @fall-activities/core package was **completely unusable**:
+- No other package could import from it
+- Production builds would fail
+- Runtime execution impossible
+- All work on the package would be wasted
+
+With this fix:
+- Package exports valid JavaScript artifacts
+- Type definitions available for TypeScript consumers
+- Package can be imported and used by apps/api, apps/web, etc.
+- Production deployment viable
+
+### Outcome
+Package now properly compiles TypeScript to JavaScript and exports consumable artifacts. All three critical bugs fixed:
+1. Database consistency - Failed generations properly tracked
+2. Storage path integrity - Database records match actual file locations
+3. Package compilation - Exports executable JavaScript instead of raw TypeScript
+
+**Status**: Ready for final review and merge to PR #30
