@@ -1,6 +1,6 @@
 id: TASK-010
 title: Implement Clerk Authentication & Supabase RLS Policies
-status: pending
+status: completed
 summary: |
   Establish secure authentication and authorization foundation for the Hono API by
   completing Clerk session verification middleware and implementing Row Level Security
