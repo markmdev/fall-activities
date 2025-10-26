@@ -127,6 +127,10 @@ No obstacles encountered. Operation completed successfully on first attempt.
 - System config preserved: ✅ model_variants intact
 - RLS policies: ✅ Unaffected by truncate
 
+### Pull Request
+- PR URL: https://github.com/markmdev/fall-activities/pull/28
+- Branch: task-012-truncate-database-tables-for-clean-production-start
+
 ### Follow-up Items
 None. Task complete.
 
