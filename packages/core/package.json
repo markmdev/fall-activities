@@ -1,0 +1,45 @@
+{
+  "name": "@fall-activities/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "import": "./src/index.ts",
+      "require": "./src/index.ts"
+    },
+    "./providers": {
+      "import": "./src/providers/index.ts",
+      "require": "./src/providers/index.ts"
+    },
+    "./supabase": {
+      "import": "./src/supabase/index.ts",
+      "require": "./src/supabase/index.ts"
+    },
+    "./jobs": {
+      "import": "./src/jobs/index.ts",
+      "require": "./src/jobs/index.ts"
+    }
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "build": "tsc --noEmit",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fall-activities/types": "workspace:*",
+    "@google/genai": "^1.27.0",
+    "@supabase/supabase-js": "^2.48.1",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}
