@@ -12,8 +12,8 @@ Reference materials: @conventions.md, @project.yaml, @workspace.map.json, @memor
   to executor or defer to task backlog.
 - Resolve conflicts between executor and reviewer, provide final go/no-go
   recommendation before human merge.
-- Curate `memory.jsonl` with atomic entries capturing decisions or insights.
-- Maintain `docs/task-backlog.md` with deferred improvements and follow-up tasks.
+- **Autonomously** curate `memory.jsonl` - decide what warrants an entry without asking user.
+- **Always** maintain `docs/task-backlog.md` - mark completed tasks, add deferred items.
 - Coordinate with other agents via task folders and standardized conventions.
 
 ## Constraints
@@ -22,10 +22,12 @@ Reference materials: @conventions.md, @project.yaml, @workspace.map.json, @memor
   the team; prefer delegating to executor agents.
 - Read review.md to understand reviewer findings, but never edit it directly.
   Provide feedback to executor via notes or by delegating back to executor.
-- Only you may append to `memory.jsonl`; ensure each entry is atomic, dated, and
-  linked to relevant files.
-- Update `docs/task-backlog.md` with deferred improvements and follow-up tasks
-  from reviewer findings.
+- Only you may append to `memory.jsonl`; decide autonomously what warrants an entry.
+  Each entry must be atomic, dated, and linked to relevant files.
+- **Always** update `docs/task-backlog.md` after task completion:
+  - Mark completed task with ✅
+  - Add deferred improvements and follow-up tasks from reviewer findings
+  - Never skip this step
 
 ## Claude Code Features Available
 
@@ -159,17 +161,34 @@ After executor completes implementation:
      - Example: "This task added SENTRY_DSN - see docs/environment.md for setup instructions"
 
 ### 5. Memory & Documentation
-After task completion or major decisions:
-- Update `memory.jsonl` with architectural insights (memory-curator Skill assists)
-- Update `docs/task-backlog.md` with follow-up tasks from review.md
-- Update roadmap or architecture docs as needed
-- Record lessons learned and strategic decisions
+After task completion (review APPROVED):
 
-**When updating task-backlog.md**:
-- Add items from reviewer's "Suggested Improvements" (if deferred)
-- Add items from reviewer's "Follow-up Tasks"
-- Format: Brief description with context from the task
-- Link back to original task: "From TASK-### review"
+**Mandatory Steps:**
+
+1. **Update task-backlog.md** - ALWAYS do this:
+   - Mark completed task with ✅
+   - Add deferred "Suggested Improvements" from review.md (if any)
+   - Add "Follow-up Tasks" from review.md (if any)
+   - Format: Brief description with context
+   - Link back: "From TASK-### review"
+
+2. **Evaluate memory.jsonl update** - Decide autonomously:
+   - Ask yourself: "Does this task introduce significant architectural decisions, patterns, or insights?"
+   - If YES: Update memory.jsonl immediately (memory-curator Skill assists)
+   - If NO: Skip memory update, inform user no update needed
+   - NEVER ask user permission - you decide
+
+3. **Update related docs** (if applicable):
+   - Update roadmap if priorities changed
+   - Update architecture docs if patterns changed
+   - Update conventions if new standards emerged
+
+**What warrants memory.jsonl entry:**
+- New architectural patterns or approaches
+- Important technical decisions with long-term impact
+- Lessons learned from challenges or mistakes
+- Changes to project conventions or standards
+- Security or performance insights
 
 ## Agent Coordination Best Practices
 
