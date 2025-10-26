@@ -1,7 +1,7 @@
 # Review for TASK-014: Implement Supabase Storage Service with Signed URLs
 
 ## Summary
-**CHANGES REQUESTED** - Implementation is 95% complete with excellent code quality, comprehensive testing, and strong security foundations. One database schema issue requires attention before merge.
+**APPROVED** - Implementation is complete with excellent code quality, comprehensive testing, and strong security foundations. Previously identified schema issue has been fixed and verified.
 
 ## Code Quality
 
@@ -14,25 +14,26 @@
 - **Comprehensive documentation**: README provides clear setup instructions and usage examples
 - **Test coverage**: 44 unit tests with mocked Supabase client, 100% pass rate
 
-### Issues Found
+### Issues Found (RESOLVED)
 
-#### CRITICAL: Database Schema Mismatch
+#### CRITICAL: Database Schema Mismatch (FIXED)
 **Location**: `/packages/core/src/storage/purge-expired-photos.ts:58`
 
-**Issue**: Code references `purged_at` column that doesn't exist in current schema:
+**Original Issue**: Code referenced `purged_at` column that doesn't exist in current schema:
 ```typescript
 .update({ status: 'purged', purged_at: new Date().toISOString() })
 ```
 
-**Evidence**: Data model documentation (docs/data-model.md) defines profile_photos table with columns: `id`, `profile_id`, `storage_path`, `status`, `captured_at`, `expires_at`, `is_primary`. No `purged_at` column exists.
+**Fix Applied** (Commit c8c6cdd): Removed non-existent column reference
+```typescript
+.update({ status: 'purged' })
+```
 
-**Impact**: This will cause runtime errors when purge job executes. Database will reject the update statement with "column purged_at does not exist" error.
-
-**Required Fix**: Either:
-1. Add migration to create `purged_at TIMESTAMP` column to `profile_photos` table
-2. Remove `purged_at` from the update statement (simpler - status change is sufficient)
-
-**Recommendation**: Option 2 is simpler and sufficient. The `status='purged'` field already tracks purge state. If timestamp is needed later, add it in a future migration.
+**Verification**: ✅ Fix confirmed correct
+- Line 58 now only updates `status: 'purged'`
+- Matches existing profile_photos schema (id, profile_id, storage_path, status, captured_at, expires_at, is_primary)
+- No `purged_at` column references remain
+- All 44 tests still passing post-fix
 
 #### Minor: Redundant File Assignment
 **Location**: `/packages/core/src/storage/StorageService.ts:34`
@@ -88,12 +89,12 @@ This is a no-op (both branches return the same value).
   - Returns: { signedUrl, path, expiresAt } with calculated timestamp
   - Tests verify correct expiry calculation
 
-- **R5: Implement automatic purge logic**: ⚠️ Partially complete - Schema issue blocks production use
+- **R5: Implement automatic purge logic**: ✅ Fully implemented
   - purgeExpiredPhotos() queries expired photos using status='active' AND expires_at < NOW()
   - Deletes files from storage
   - Updates database records to status='purged'
   - scheduledPurgeHandler() provides Edge Function integration
-  - **Issue**: References non-existent purged_at column (see Critical Issues section)
+  - **Schema issue fixed**: Non-existent purged_at column reference removed (commit c8c6cdd)
 
 - **R6: Add unit tests with mocked Supabase client**: ✅ Fully implemented
   - 44 total tests across 2 test files
@@ -168,11 +169,9 @@ This is a no-op (both branches return the same value).
 
 ## Recommendations
 
-### Required Changes (Must fix before merge)
-1. **FIX: Remove purged_at column reference** in purge-expired-photos.ts:58
-   - Change: `.update({ status: 'purged', purged_at: new Date().toISOString() })`
-   - To: `.update({ status: 'purged' })`
-   - Alternative: Add migration to create purged_at column if timestamp tracking required
+### Required Changes
+~~1. **FIX: Remove purged_at column reference** in purge-expired-photos.ts:58~~
+   - ✅ **COMPLETED** in commit c8c6cdd
 
 ### Suggested Improvements (Optional but recommended)
 1. **Simplify file assignment** in StorageService.ts:34 (remove no-op ternary)
@@ -189,16 +188,30 @@ This is a no-op (both branches return the same value).
 
 ## Verdict
 
-**CHANGES REQUESTED**
+**APPROVED FOR MERGE**
 
 Implementation demonstrates excellent code quality, comprehensive testing, and strong security foundations. The storage service is well-architected with proper dependency injection, type safety, and error handling. Security measures (RLS policies, signed URLs, authentication requirements) are correctly implemented.
 
-However, **one critical database schema issue must be resolved** before production deployment: the purge logic references a non-existent `purged_at` column that will cause runtime errors.
+### Re-Review Summary (2025-10-25)
+The previously identified critical schema issue has been **successfully resolved**:
+- ✅ Fixed: Removed `purged_at` column reference from purge-expired-photos.ts:58
+- ✅ Verified: Fix applied correctly in commit c8c6cdd
+- ✅ Validated: All 44 tests still passing
+- ✅ Clean: Commit is focused and well-documented
 
-### Approval Conditions
-- ✅ Remove or fix purged_at column reference
-- ✅ Verify fix with updated tests
-- ✅ Re-run validation commands
+### All Requirements Met
+- ✅ R1: Bucket configuration with RLS policies
+- ✅ R2: StorageService with all required methods
+- ✅ R3: Image validation (type, size, dimensions)
+- ✅ R4: Signed URLs with configurable expiry
+- ✅ R5: Automatic purge logic (schema fix applied)
+- ✅ R6: 44 unit tests with mocked Supabase client
+- ✅ R7: Comprehensive documentation
+
+### Validation Results (Post-Fix)
+- pnpm lint: ✅ Passed (0 errors)
+- pnpm test: ✅ Passed (44/44 tests)
+- pnpm build: ✅ Passed (TypeScript compilation clean)
 
 ### Strengths to Commend
 - Comprehensive 44-test suite with 100% pass rate
@@ -206,9 +219,17 @@ However, **one critical database schema issue must be resolved** before producti
 - Clear documentation with practical examples
 - Thoughtful browser/server compatibility
 - Clean code architecture with proper separation of concerns
+- Professional fix response to review feedback
+
+### Optional Improvements for Future PRs
+- Consider simplifying redundant file assignment (StorageService.ts:34)
+- Consider adding magic number validation for enhanced file type security
+- Consider adding retry logic for transient storage failures
 
 ---
 
 **Reviewed by**: Reviewer Agent
-**Date**: 2025-10-25
+**Initial Review**: 2025-10-25
+**Re-Review**: 2025-10-25 (Fix Verification)
 **PR**: https://github.com/markmdev/fall-activities/pull/29
+**Status**: APPROVED - Ready for merge
