@@ -55,7 +55,7 @@ export async function purgeExpiredPhotos(supabase: SupabaseClient): Promise<{
   const photoIds = expiredPhotos.map(photo => photo.id);
   const { error: updateError } = await supabase
     .from('profile_photos')
-    .update({ status: 'purged', purged_at: new Date().toISOString() })
+    .update({ status: 'purged' })
     .in('id', photoIds);
 
   if (updateError) {

@@ -184,4 +184,17 @@ All deliverables created:
 4. Future enhancement: Add image optimization (resize/compress) capability
 5. Coordinate with TASK-013 to merge core package additions
 
-Ready for review.
+## Post-Review Fix
+
+### Issue: Schema Column Mismatch
+**File**: packages/core/src/storage/purge-expired-photos.ts:58
+**Problem**: Code referenced non-existent `purged_at` column in update statement
+**Fix**: Removed `purged_at` reference, keeping only `status: 'purged'` update
+**Rationale**: The `profile_photos` table schema only includes `status` column. Status change to 'purged' is sufficient to track purged photos.
+
+### Validation Results (Post-Fix)
+- pnpm lint: ✅ Passed (0 errors, expected warnings)
+- pnpm test: ✅ Passed (44/44 tests)
+- pnpm build: ✅ Passed (TypeScript compilation clean)
+
+Ready for approval and merge.
