@@ -1,0 +1,80 @@
+id: TASK-010
+title: Implement Clerk Authentication & Supabase RLS Policies
+status: pending
+summary: |
+  Establish secure authentication and authorization foundation for the Hono API by
+  completing Clerk session verification middleware and implementing Row Level Security
+  (RLS) policies in Supabase. This enables the API to verify user identity from Clerk
+  tokens and enforce data access controls at the database level, unblocking all future
+  authenticated endpoint development.
+
+  Context: TASK-009 scaffolded the API structure with auth middleware hooks but did not
+  implement the actual verification logic. This task completes that foundation before
+  building generation/friend endpoints.
+
+  Impact: Critical path blocker for all user-facing API endpoints. Without proper auth,
+  we cannot safely expose data or operations. Aligns with architecture-plan.md security
+  principles and enables frontend integration.
+
+requirements:
+  - id: R1
+    description: Complete Clerk session verification in auth middleware - validate JWT tokens, extract user claims, attach user context to request
+    status: todo
+  - id: R2
+    description: Implement Supabase RLS policies for profiles, source_photos, friendships, and generated_images tables
+    status: todo
+  - id: R3
+    description: Create a protected test endpoint (e.g., GET /v1/me) that requires authentication and returns current user profile
+    status: todo
+  - id: R4
+    description: Add integration tests covering auth success, failure (invalid token), and RLS enforcement
+    status: todo
+  - id: R5
+    description: Document authentication flow, environment variables, and RLS policy rationale in API README or docs/
+    status: todo
+
+deliverables:
+  - apps/api/src/middleware/auth.ts - Complete Clerk JWT verification with error handling
+  - supabase/migrations/YYYYMMDDHHMMSS_enable_rls_policies.sql - RLS policies for core tables
+  - apps/api/src/routes/v1/me.ts - Protected endpoint returning authenticated user data
+  - apps/api/tests/auth.test.ts - Comprehensive auth flow tests (valid/invalid tokens, RLS checks)
+  - apps/api/README.md or docs/api-auth.md - Authentication architecture documentation
+
+implementation_notes:
+  - Use @clerk/backend package (already installed) for verifyToken() - see Clerk Node.js docs
+  - Extract userId from verified token, attach to request context (c.set('userId', ...))
+  - RLS policies should enforce owner-only access for profiles/photos, mutual friends for friendships, creator/participant for generated_images
+  - Use Supabase MCP tools (mcp__supabase__apply_migration) to create RLS migration
+  - Test endpoint should use Supabase client with authenticated user's service token (or RLS context)
+  - Consider rate limiting for auth endpoints (out of scope but note in docs)
+  - Reference docs/data-model.md for table structure and relationships
+  - Follow security requirements from conventions.md (input validation, proper error messages)
+
+validation:
+  commands:
+    - pnpm install
+    - pnpm --filter api lint
+    - pnpm --filter api test:ci
+    - pnpm --filter api build
+  manual_steps:
+    - Start API with pnpm --filter api dev
+    - Test /v1/me endpoint with valid Clerk token (use Clerk dashboard test user)
+    - Test /v1/me endpoint with invalid/missing token (should return 401)
+    - Verify Supabase RLS policies via Supabase dashboard or direct SQL queries
+    - Test that users can only access their own profiles/photos via API
+
+resources:
+  docs:
+    - docs/architecture-plan.md (security section)
+    - docs/data-model.md (table structure and RLS requirements)
+    - docs/environment.md (CLERK_SECRET_KEY, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
+    - https://clerk.com/docs/backend-requests/handling/nodejs (Clerk verification)
+    - https://supabase.com/docs/guides/auth/row-level-security (Supabase RLS guide)
+  code_paths:
+    - apps/api/src/middleware/auth.ts (existing stub)
+    - apps/api/src/lib/supabase.ts (client setup)
+    - apps/api/src/routes/v1/index.ts (v1 router registration)
+    - apps/api/tests/auth.test.ts (existing basic test)
+
+review:
+  checklist: agent-work/review-checklist.md
