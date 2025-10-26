@@ -125,8 +125,8 @@ Fixed broken RLS policy in storage bucket configuration and removed dead `activi
 - These issues should be addressed in a separate task focused on storage layer completion
 
 ### Pull Request
-- Branch: task-016-fix-rls-dead-code
-- PR URL: [To be created]
-- Commits include: RLS fix, activityId removal, test updates, lint fixes
+- Commit: 3a34bb6 - "TASK-016 Fix RLS policies and remove dead activityId code"
+- Pushed directly to main branch (per project workflow)
+- Changes include: RLS fix, activityId removal, test updates, lint fixes
 
 Ready for review.
