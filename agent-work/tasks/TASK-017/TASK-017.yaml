@@ -1,0 +1,158 @@
+id: TASK-017
+title: Refactor NanoBananaProvider to pure business logic
+status: pending
+summary: |
+  Refactor NanoBananaProvider from fake async orchestration to pure synchronous business logic. Current implementation mixes concerns - it generates jobIds, creates database records, fetches data, and tracks status. This violates clean architecture where packages/core should contain ONLY pure business logic execution.
+
+  Context: TASK-013 executor cargo-culted synchronous Next.js patterns without adapting to new architecture. Result - fake async (jobIds that complete immediately), backwards request creation (after work completes), mixed responsibilities (orchestration + execution).
+
+  Impact: Establishes proper layer separation. Core = pure functions, API = job creation/tracking, Worker = orchestration. Enables true background processing in future.
+
+  Alignment: Critical architectural foundation before implementing API endpoints (Phase 2) and background workers.
+
+requirements:
+  - id: R1
+    description: Remove jobId generation and in-memory tracking from generateSingle() and generateComposite()
+    status: todo
+  - id: R2
+    description: Change method signatures to accept photos as base64 parameters (not fetch from database)
+    status: todo
+  - id: R3
+    description: Remove all database writes (createGenerationRequest, createGenerationAsset, linkGenerationParticipants, updateGenerationRequestStatus)
+    status: todo
+  - id: R4
+    description: Return pure GenerationResult object - { imageBase64, prompt, modelId, metadata }
+    status: todo
+  - id: R5
+    description: Make generateSingle() and generateComposite() consistent - same parameter/return pattern
+    status: todo
+  - id: R6
+    description: Update job types (packages/core/src/jobs/types.ts) to match new pure function signatures
+    status: todo
+  - id: R7
+    description: Add architectural documentation explaining layer separation (core=execution, API=orchestration, worker=glue)
+    status: todo
+  - id: R8
+    description: Update tests to reflect pure function behavior (no mocked database calls)
+    status: todo
+
+deliverables:
+  - Refactored NanoBananaProvider.ts with pure generate() method
+  - Updated ImageGenerationProvider.ts interface
+  - Updated job types in packages/core/src/jobs/types.ts
+  - Removed database utility imports from NanoBananaProvider
+  - Updated tests (packages/core/tests/provider.test.ts)
+  - Architectural comments in code explaining separation of concerns
+
+implementation_notes:
+  - CRITICAL - Read conventions.md section "Avoid Legacy Code Cargo-Culting" before starting
+  - Reference the 3-layer architecture below (approved by CTO)
+  - packages/core is Layer 1 - Pure business logic, synchronous execution
+  - DO NOT add job orchestration, status tracking, or database operations
+  - Accept ALL inputs as parameters (selfie base64, participant photos base64, themeName)
+  - Return ONLY the generation result (image base64, prompt, metadata)
+  - Orchestration (creating requests, tracking status) belongs in API/worker layers
+  - Make method truly synchronous - caller waits for result, no fake async patterns
+  - Remove supabase client imports, remove database utility function imports
+  - Focus on pure function - input params → call Gemini API → return result
+
+  "REFERENCE ARCHITECTURE (3 Layers):"
+
+  "Layer 1 - packages/core (Pure Business Logic):"
+  ```typescript
+  export interface ImageGenerationProvider {
+    readonly name: string
+    generate(params: GenerationParams): Promise<GenerationResult>
+  }
+
+  export interface GenerationParams {
+    themeName: string  // "Halloween", "Christmas", etc.
+    creatorPhotoBase64: string  // Fresh selfie from request
+    participantPhotosBase64: string[]  // Friend avatars
+    customPrompt?: string
+  }
+
+  export interface GenerationResult {
+    imageBase64: string  // Generated image
+    prompt: string  // Final prompt used
+    modelId: string  // Model identifier
+    metadata?: Record<string, any>
+  }
+
+  export class NanoBananaProvider implements ImageGenerationProvider {
+    async generate(params: GenerationParams): Promise<GenerationResult> {
+      // 1. Build prompt from themeName
+      const prompt = this.buildPrompt(params)
+
+      // 2. Prepare Gemini API content parts
+      const contentParts = [
+        ...params.participantPhotosBase64.map(base64 => ({
+          inlineData: { mimeType: 'image/png', data: base64 }
+        })),
+        { text: prompt }
+      ]
+
+      // 3. Call Gemini API
+      const response = await this.client.models.generateContent({
+        model: 'gemini-2.5-flash-image',
+        contents: contentParts,
+        config: { imageConfig: { aspectRatio: '4:3' } }
+      })
+
+      // 4. Extract result
+      const imageBase64 = this.extractImage(response)
+
+      // 5. Return pure result (NO database, NO job tracking)
+      return {
+        imageBase64,
+        prompt,
+        modelId: 'gemini-2.5-flash-image',
+        metadata: { generatedAt: new Date().toISOString() }
+      }
+    }
+
+    private buildPrompt(params: GenerationParams): string {
+      const peopleCount = params.participantPhotosBase64.length
+      const peopleWord = peopleCount === 1 ? 'person' : `${peopleCount} friends`
+
+      return params.customPrompt ||
+        `Create photorealistic image of ${peopleWord} ${params.themeName}.` +
+        `${peopleCount > 1 ? 'Ensure all faces clearly visible. ' : ''}` +
+        `Cozy fall atmosphere, warm lighting, natural, authentic. Square composition.`
+    }
+  }
+  ```
+
+  "Layer 2 - apps/api (Job Creation - NOT in this task):"
+  "POST /v1/generations - Creates generation_request (status=queued), enqueues job, returns 202"
+
+  "Layer 3 - worker (Orchestration - NOT in this task):"
+  "Fetches theme/selfies/profiles → Calls core.generate() → Uploads result → Updates request"
+
+validation:
+  commands:
+    - pnpm --filter @fall-activities/core lint
+    - pnpm --filter @fall-activities/core test
+    - pnpm --filter @fall-activities/core build
+    - grep -r "createGenerationRequest\|jobId\|JobStatus" packages/core/src/providers --exclude-dir=node_modules
+  manual_steps:
+    - Verify NanoBananaProvider has NO database imports
+    - Verify generate() method accepts all inputs as parameters
+    - Verify generate() returns pure GenerationResult
+    - Verify NO job tracking or status management in core package
+    - Check tests don't mock database operations
+    - Confirm architectural comments explain layer separation
+
+resources:
+  docs:
+    - conventions.md (section - Avoid Legacy Code Cargo-Culting)
+    - docs/architecture-plan.md
+    - docs/data-model.md
+  code_paths:
+    - packages/core/src/providers/ImageGenerationProvider.ts
+    - packages/core/src/providers/NanoBananaProvider.ts
+    - packages/core/src/jobs/types.ts
+    - packages/core/tests/provider.test.ts
+
+review:
+  checklist: agent-work/review-checklist.md
