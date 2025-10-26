@@ -1,6 +1,6 @@
 id: TASK-009
 title: Scaffold Hono API Backend
-status: pending
+status: completed
 summary: |
   Create the foundational Hono API backend (apps/api) to enable server-side
   operations for friends, generations, and asset management. This establishes
@@ -10,28 +10,28 @@ summary: |
 requirements:
   - id: R1
     description: Create apps/api workspace package with Hono framework, package.json, and tsconfig.json for Node.js runtime.
-    status: todo
+    status: done
   - id: R2
     description: Implement base middleware stack (logger, error handler, CORS, request ID, secure headers).
-    status: todo
+    status: done
   - id: R3
     description: Add Clerk JWT authentication middleware that verifies tokens and attaches user context.
-    status: todo
+    status: done
   - id: R4
     description: Integrate Supabase client using service role key for backend database operations.
-    status: todo
+    status: done
   - id: R5
     description: Set up @hono/zod-openapi for type-safe routes with automatic OpenAPI schema generation.
-    status: todo
+    status: done
   - id: R6
     description: Create initial route structure (/health, /api/v1 prefix) with health check endpoint returning service status.
-    status: todo
+    status: done
   - id: R7
     description: Add integration tests using Vitest and Supertest covering health endpoint and auth middleware.
-    status: todo
+    status: done
   - id: R8
     description: Document API setup, dev commands, environment variables, and testing approach in apps/api/README.md.
-    status: todo
+    status: done
 
 deliverables:
   - apps/api/package.json with Hono, Clerk, Supabase, Zod, Vitest dependencies
