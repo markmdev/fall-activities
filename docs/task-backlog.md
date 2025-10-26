@@ -43,7 +43,7 @@
 
 ### API Endpoints (CRITICAL - unblocks frontend migration)
 - [ ] Implement `/v1/generations` endpoints:
-  - POST /v1/generations - Create generation request (returns job ID, queues background work)
+  - POST /v1/generations - Create generation request with selfie upload (multipart/form-data), returns job ID, queues background work
   - GET /v1/generations - List user's generation requests with status/pagination
   - GET /v1/generations/:id - Get specific generation with status/results
 - [ ] Implement `/v1/friends` endpoints:
@@ -60,9 +60,7 @@
   - GET /v1/models/:id - Get specific model configuration
 - [ ] Implement `/v1/profile` endpoints:
   - GET /v1/profile - Get current user profile
-  - PUT /v1/profile - Update profile fields
-  - POST /v1/profile/photos - Upload profile photo
-  - DELETE /v1/profile/photos/:id - Delete profile photo
+  - PUT /v1/profile - Update profile fields (username, display_name, avatar_url)
 
 ### Background Processing (CRITICAL - needed for async generation)
 - [ ] Integrate queue worker (QStash or Supabase Queues) for asynchronous model execution.
@@ -99,8 +97,8 @@
 ### Migrate Generation Flow (HIGH - core feature)
 - [ ] Replace direct Supabase calls in `/generate` with API client using `/v1/generations`.
 - [ ] Refactor generator flow into multi-step wizard with shared state machine (React Hook Form/XState).
-- [ ] Update to use async job pattern: submit → poll status → show result.
-- [ ] Migrate image upload to use API `/v1/profile/photos` endpoint.
+- [ ] Update to use async job pattern: selfie upload → submit → poll status → show result.
+- [ ] Implement selfie capture/upload as part of POST /v1/generations request (multipart/form-data).
 - [ ] Remove server actions, use client-side API calls with TanStack Query.
 
 ### Migrate Gallery (HIGH - core feature)
@@ -117,7 +115,7 @@
 
 ### Migrate Profile (MEDIUM)
 - [ ] Update `/profile` page to use `/v1/profile` API endpoints.
-- [ ] Migrate photo management to API endpoints.
+- [ ] Implement profile field editing (username, display_name, avatar_url).
 - [ ] Replace server actions with API client calls.
 
 ### Remove Legacy Code (MEDIUM - cleanup)
