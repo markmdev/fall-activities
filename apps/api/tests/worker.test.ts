@@ -16,15 +16,15 @@ vi.mock("../src/middleware/qstash-verify.js", () => ({
 }))
 
 describe("Worker /process-generation", () => {
-  let mockSupabase: any
-  let mockProvider: any
+  let mockSupabase: ReturnType<typeof vi.fn>
+  let mockProvider: ReturnType<typeof vi.fn>
 
   beforeEach(async () => {
     vi.clearAllMocks()
 
     // Setup mock Supabase client
     mockSupabase = {
-      from: vi.fn((table: string) => ({
+      from: vi.fn((_table: string) => ({
         select: vi.fn(() => ({
           eq: vi.fn(() => ({
             single: vi.fn(() => ({ data: null, error: null })),
@@ -36,7 +36,7 @@ describe("Worker /process-generation", () => {
         insert: vi.fn(() => ({ error: null })),
       })),
       storage: {
-        from: vi.fn((bucket: string) => ({
+        from: vi.fn((_bucket: string) => ({
           download: vi.fn(() => ({ data: null, error: null })),
           upload: vi.fn(() => ({ data: { path: "test-path" }, error: null })),
           getPublicUrl: vi.fn(() => ({

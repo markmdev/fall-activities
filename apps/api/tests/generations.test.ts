@@ -17,15 +17,11 @@ vi.mock("../src/lib/qstash.js", () => ({
 }))
 
 describe("Generations API", () => {
-  let mockSupabase: any
-  let mockAuth: any
+  let mockSupabase: ReturnType<typeof vi.fn>
   let app: OpenAPIHono
 
   beforeEach(async () => {
     vi.clearAllMocks()
-
-    // Setup mock auth user
-    mockAuth = { userId: "user_123" }
 
     // Set required env var
     process.env.CLERK_SECRET_KEY = "test_secret_key"
@@ -49,7 +45,7 @@ describe("Generations API", () => {
 
     // Setup mock Supabase client
     mockSupabase = {
-      from: vi.fn((table: string) => ({
+      from: vi.fn((_table: string) => ({
         select: vi.fn(() => ({
           eq: vi.fn(() => ({
             eq: vi.fn(() => ({
@@ -73,7 +69,7 @@ describe("Generations API", () => {
         })),
       })),
       storage: {
-        from: vi.fn((bucket: string) => ({
+        from: vi.fn((_bucket: string) => ({
           upload: vi.fn(() => ({ data: { path: "test-path" }, error: null })),
           download: vi.fn(() => ({ data: null, error: null })),
           createSignedUrl: vi.fn(() => ({
@@ -785,7 +781,7 @@ describe("Generations API", () => {
 
           return {
             select: vi.fn(() => ({
-              eq: vi.fn((field: string) => {
+              eq: vi.fn((_field: string) => {
                 const chain = {
                   eq: vi.fn(() => chain),
                   order: vi.fn(() => chain),
@@ -818,9 +814,11 @@ describe("Generations API", () => {
 
       expect(res.status).toBe(200)
       const data = await res.json()
-      expect(data.data.every((item: any) => item.status === "completed")).toBe(
-        true
-      )
+      expect(
+        data.data.every(
+          (item: { status: string }) => item.status === "completed"
+        )
+      ).toBe(true)
     })
 
     it("should return empty array when no generations", async () => {
