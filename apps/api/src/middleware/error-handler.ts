@@ -1,5 +1,6 @@
 import { Context } from "hono"
 import { HTTPException } from "hono/http-exception"
+import { ZodError } from "zod"
 import type { ErrorResponse } from "../types/index.js"
 
 /**
@@ -8,6 +9,17 @@ import type { ErrorResponse } from "../types/index.js"
  */
 export function errorHandler(err: Error, c: Context) {
   console.error("Error:", err)
+
+  // Handle Zod validation errors
+  if (err instanceof ZodError) {
+    const response: ErrorResponse = {
+      error: "ValidationError",
+      message: "Invalid request data",
+      status: 400,
+      details: err.flatten(),
+    }
+    return c.json(response, 400)
+  }
 
   // Handle Hono HTTP exceptions
   if (err instanceof HTTPException) {

@@ -2,6 +2,7 @@ import { OpenAPIHono } from "@hono/zod-openapi"
 import { clerkAuth } from "../../middleware/auth.js"
 import { registerMeRoutes } from "./me.js"
 import { generationsRouter } from "./generations.js"
+import { profileRouter } from "./profile.js"
 
 /**
  * API v1 routes
@@ -9,6 +10,7 @@ import { generationsRouter } from "./generations.js"
  *
  * Current routes:
  * - /api/v1/me - Get authenticated user profile
+ * - /api/v1/profile - User profile management
  * - /api/v1/generations - Image generation operations
  *
  * Future routes:
@@ -24,6 +26,9 @@ export function registerV1Routes(app: OpenAPIHono) {
 
   // Register /me endpoint
   registerMeRoutes(v1)
+
+  // Register /profile endpoints
+  v1.route("/profile", profileRouter)
 
   // Register /generations endpoints
   v1.route("/generations", generationsRouter)
