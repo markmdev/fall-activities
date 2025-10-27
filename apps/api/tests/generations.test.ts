@@ -3,7 +3,7 @@ import { OpenAPIHono } from "@hono/zod-openapi"
 import { generationsRouter } from "../src/routes/v1/generations.js"
 import { clerkAuth } from "../src/middleware/auth.js"
 
-// Mock dependencies - define mocks inline to avoid hoisting issues
+// Mock dependencies
 vi.mock("@clerk/backend/jwt", () => ({
   verifyJwt: vi.fn(),
 }))
@@ -19,12 +19,33 @@ vi.mock("../src/lib/qstash.js", () => ({
 describe("Generations API", () => {
   let mockSupabase: any
   let mockAuth: any
+  let app: OpenAPIHono
 
   beforeEach(async () => {
     vi.clearAllMocks()
 
     // Setup mock auth user
     mockAuth = { userId: "user_123" }
+
+    // Set required env var
+    process.env.CLERK_SECRET_KEY = "test_secret_key"
+
+    // Configure default JWT mock BEFORE creating app
+    const { verifyJwt } = await import("@clerk/backend/jwt")
+    vi.mocked(verifyJwt).mockResolvedValue({
+      sub: "user_123",
+      sid: "sess_456",
+      iss: "https://clerk.test",
+      aud: "test",
+      exp: Date.now() / 1000 + 3600,
+      iat: Date.now() / 1000,
+      nbf: Date.now() / 1000,
+    })
+
+    // Create test app (AFTER configuring default mock)
+    app = new OpenAPIHono()
+    app.use("*", clerkAuth())
+    app.route("/v1/generations", generationsRouter)
 
     // Setup mock Supabase client
     mockSupabase = {
@@ -90,7 +111,7 @@ describe("Generations API", () => {
                 eq: vi.fn(() => ({
                   single: vi.fn(() => ({
                     data: {
-                      id: "theme-123",
+                      id: "550e8400-e29b-41d4-a716-446655440001",
                       name: "Halloween",
                       slug: "halloween",
                       prompt_template: "Create a Halloween scene",
@@ -106,7 +127,7 @@ describe("Generations API", () => {
           return {
             select: vi.fn(() => ({
               in: vi.fn(() => ({
-                data: [{ id: "friend-123" }],
+                data: [{ id: "550e8400-e29b-41d4-a716-446655440002" }],
                 error: null,
               })),
             })),
@@ -133,7 +154,7 @@ describe("Generations API", () => {
             insert: vi.fn(() => ({
               select: vi.fn(() => ({
                 single: vi.fn(() => ({
-                  data: { id: "selfie-123" },
+                  data: { id: "550e8400-e29b-41d4-a716-446655440004" },
                   error: null,
                 })),
               })),
@@ -145,7 +166,7 @@ describe("Generations API", () => {
             insert: vi.fn(() => ({
               select: vi.fn(() => ({
                 single: vi.fn(() => ({
-                  data: { id: "gen-req-123" },
+                  data: { id: "550e8400-e29b-41d4-a716-446655440003" },
                   error: null,
                 })),
               })),
@@ -164,21 +185,14 @@ describe("Generations API", () => {
       const { publishGenerationJob } = await import("../src/lib/qstash.js")
       vi.mocked(publishGenerationJob).mockResolvedValueOnce()
 
-      // Create test app
-      const app = new OpenAPIHono()
-      app.use("*", clerkAuth())
-      app.route("/v1/generations", generationsRouter)
-
       // Create form data
       const formData = new FormData()
       formData.append(
         "selfie",
         new File([new Uint8Array(100)], "selfie.jpg", { type: "image/jpeg" })
       )
-      formData.append("themeId", "theme-123")
-      formData.append("participantIds", JSON.stringify(["friend-123"]))
-
-      process.env.CLERK_SECRET_KEY = "test_secret_key"
+      formData.append("themeId", "550e8400-e29b-41d4-a716-446655440001")
+      formData.append("participantIds", JSON.stringify(["550e8400-e29b-41d4-a716-446655440002"]))
 
       const res = await app.request("/v1/generations", {
         method: "POST",
@@ -208,14 +222,8 @@ describe("Generations API", () => {
         nbf: Date.now() / 1000,
       })
 
-      const app = new OpenAPIHono()
-      app.use("*", clerkAuth())
-      app.route("/v1/generations", generationsRouter)
-
       const formData = new FormData()
-      formData.append("themeId", "theme-123")
-
-      process.env.CLERK_SECRET_KEY = "test_secret_key"
+      formData.append("themeId", "550e8400-e29b-41d4-a716-446655440001")
 
       const res = await app.request("/v1/generations", {
         method: "POST",
@@ -244,10 +252,6 @@ describe("Generations API", () => {
         nbf: Date.now() / 1000,
       })
 
-      const app = new OpenAPIHono()
-      app.use("*", clerkAuth())
-      app.route("/v1/generations", generationsRouter)
-
       const formData = new FormData()
       // Create 11MB file
       formData.append(
@@ -256,9 +260,7 @@ describe("Generations API", () => {
           type: "image/jpeg",
         })
       )
-      formData.append("themeId", "theme-123")
-
-      process.env.CLERK_SECRET_KEY = "test_secret_key"
+      formData.append("themeId", "550e8400-e29b-41d4-a716-446655440001")
 
       const res = await app.request("/v1/generations", {
         method: "POST",
@@ -287,18 +289,12 @@ describe("Generations API", () => {
         nbf: Date.now() / 1000,
       })
 
-      const app = new OpenAPIHono()
-      app.use("*", clerkAuth())
-      app.route("/v1/generations", generationsRouter)
-
       const formData = new FormData()
       formData.append(
         "selfie",
         new File([new Uint8Array(100)], "selfie.gif", { type: "image/gif" })
       )
-      formData.append("themeId", "theme-123")
-
-      process.env.CLERK_SECRET_KEY = "test_secret_key"
+      formData.append("themeId", "550e8400-e29b-41d4-a716-446655440001")
 
       const res = await app.request("/v1/generations", {
         method: "POST",
@@ -345,16 +341,12 @@ describe("Generations API", () => {
         return mockSupabase.from(table)
       })
 
-      const app = new OpenAPIHono()
-      app.use("*", clerkAuth())
-      app.route("/v1/generations", generationsRouter)
-
       const formData = new FormData()
       formData.append(
         "selfie",
         new File([new Uint8Array(100)], "selfie.jpg", { type: "image/jpeg" })
       )
-      formData.append("themeId", "invalid-theme-id")
+      formData.append("themeId", "999e8400-e29b-41d4-a716-446655440999")
 
       process.env.CLERK_SECRET_KEY = "test_secret_key"
 
@@ -393,7 +385,7 @@ describe("Generations API", () => {
                 eq: vi.fn(() => ({
                   single: vi.fn(() => ({
                     data: {
-                      id: "theme-123",
+                      id: "550e8400-e29b-41d4-a716-446655440001",
                       name: "Halloween",
                       slug: "halloween",
                       prompt_template: "Create a Halloween scene",
@@ -409,7 +401,7 @@ describe("Generations API", () => {
           return {
             select: vi.fn(() => ({
               in: vi.fn(() => ({
-                data: [{ id: "friend-123" }],
+                data: [{ id: "550e8400-e29b-41d4-a716-446655440002" }],
                 error: null,
               })),
             })),
@@ -434,19 +426,13 @@ describe("Generations API", () => {
         return mockSupabase.from(table)
       })
 
-      const app = new OpenAPIHono()
-      app.use("*", clerkAuth())
-      app.route("/v1/generations", generationsRouter)
-
       const formData = new FormData()
       formData.append(
         "selfie",
         new File([new Uint8Array(100)], "selfie.jpg", { type: "image/jpeg" })
       )
-      formData.append("themeId", "theme-123")
-      formData.append("participantIds", JSON.stringify(["friend-123"]))
-
-      process.env.CLERK_SECRET_KEY = "test_secret_key"
+      formData.append("themeId", "550e8400-e29b-41d4-a716-446655440001")
+      formData.append("participantIds", JSON.stringify(["550e8400-e29b-41d4-a716-446655440002"]))
 
       const res = await app.request("/v1/generations", {
         method: "POST",
@@ -484,14 +470,14 @@ describe("Generations API", () => {
               eq: vi.fn(() => ({
                 single: vi.fn(() => ({
                   data: {
-                    id: "gen-req-123",
+                    id: "550e8400-e29b-41d4-a716-446655440003",
                     status: "processing",
                     requested_at: "2025-01-01T00:00:00Z",
                     completed_at: null,
                     failure_reason: null,
                     creator_id: "user_123",
                     theme: {
-                      id: "theme-123",
+                      id: "550e8400-e29b-41d4-a716-446655440001",
                       name: "Halloween",
                       slug: "halloween",
                       description: "Spooky theme",
@@ -506,13 +492,7 @@ describe("Generations API", () => {
         return mockSupabase.from(table)
       })
 
-      const app = new OpenAPIHono()
-      app.use("*", clerkAuth())
-      app.route("/v1/generations", generationsRouter)
-
-      process.env.CLERK_SECRET_KEY = "test_secret_key"
-
-      const res = await app.request("/v1/generations/gen-req-123", {
+      const res = await app.request("/v1/generations/550e8400-e29b-41d4-a716-446655440003", {
         method: "GET",
         headers: {
           Authorization: "Bearer valid_token",
@@ -521,7 +501,7 @@ describe("Generations API", () => {
 
       expect(res.status).toBe(200)
       const data = await res.json()
-      expect(data.id).toBe("gen-req-123")
+      expect(data.id).toBe("550e8400-e29b-41d4-a716-446655440003")
       expect(data.status).toBe("processing")
       expect(data.theme.name).toBe("Halloween")
     })
@@ -546,14 +526,14 @@ describe("Generations API", () => {
               eq: vi.fn(() => ({
                 single: vi.fn(() => ({
                   data: {
-                    id: "gen-req-123",
+                    id: "550e8400-e29b-41d4-a716-446655440003",
                     status: "completed",
                     requested_at: "2025-01-01T00:00:00Z",
                     completed_at: "2025-01-01T00:05:00Z",
                     failure_reason: null,
                     creator_id: "user_123",
                     theme: {
-                      id: "theme-123",
+                      id: "550e8400-e29b-41d4-a716-446655440001",
                       name: "Halloween",
                       slug: "halloween",
                       description: "Spooky theme",
@@ -571,8 +551,8 @@ describe("Generations API", () => {
               eq: vi.fn(() => ({
                 data: [
                   {
-                    id: "asset-123",
-                    storage_path: "user_123/gen-req-123.png",
+                    id: "550e8400-e29b-41d4-a716-446655440005",
+                    storage_path: "user_123/550e8400-e29b-41d4-a716-446655440003.png",
                     created_at: "2025-01-01T00:05:00Z",
                   },
                 ],
@@ -584,13 +564,7 @@ describe("Generations API", () => {
         return mockSupabase.from(table)
       })
 
-      const app = new OpenAPIHono()
-      app.use("*", clerkAuth())
-      app.route("/v1/generations", generationsRouter)
-
-      process.env.CLERK_SECRET_KEY = "test_secret_key"
-
-      const res = await app.request("/v1/generations/gen-req-123", {
+      const res = await app.request("/v1/generations/550e8400-e29b-41d4-a716-446655440003", {
         method: "GET",
         headers: {
           Authorization: "Bearer valid_token",
@@ -606,9 +580,9 @@ describe("Generations API", () => {
     })
 
     it("should return 403 for unauthorized users", async () => {
-      // Mock JWT verification
+      // Mock JWT verification for different user
       const { verifyJwt } = await import("@clerk/backend/jwt")
-      vi.mocked(verifyJwt).mockResolvedValueOnce({
+      vi.mocked(verifyJwt).mockReset().mockResolvedValue({
         sub: "user_456", // Different user
         sid: "sess_456",
         iss: "https://clerk.test",
@@ -625,14 +599,14 @@ describe("Generations API", () => {
               eq: vi.fn(() => ({
                 single: vi.fn(() => ({
                   data: {
-                    id: "gen-req-123",
+                    id: "550e8400-e29b-41d4-a716-446655440003",
                     status: "completed",
                     requested_at: "2025-01-01T00:00:00Z",
                     completed_at: "2025-01-01T00:05:00Z",
                     failure_reason: null,
                     creator_id: "user_123", // Different user
                     theme: {
-                      id: "theme-123",
+                      id: "550e8400-e29b-41d4-a716-446655440001",
                       name: "Halloween",
                       slug: "halloween",
                       description: "Spooky theme",
@@ -644,16 +618,17 @@ describe("Generations API", () => {
             })),
           }
         }
-        return mockSupabase.from(table)
+        // Return empty mock for unknown tables
+        return {
+          select: vi.fn(() => ({
+            eq: vi.fn(() => ({
+              single: vi.fn(() => ({ data: null, error: null })),
+            })),
+          })),
+        }
       })
 
-      const app = new OpenAPIHono()
-      app.use("*", clerkAuth())
-      app.route("/v1/generations", generationsRouter)
-
-      process.env.CLERK_SECRET_KEY = "test_secret_key"
-
-      const res = await app.request("/v1/generations/gen-req-123", {
+      const res = await app.request("/v1/generations/550e8400-e29b-41d4-a716-446655440003", {
         method: "GET",
         headers: {
           Authorization: "Bearer valid_token",
@@ -694,13 +669,7 @@ describe("Generations API", () => {
         return mockSupabase.from(table)
       })
 
-      const app = new OpenAPIHono()
-      app.use("*", clerkAuth())
-      app.route("/v1/generations", generationsRouter)
-
-      process.env.CLERK_SECRET_KEY = "test_secret_key"
-
-      const res = await app.request("/v1/generations/invalid-id", {
+      const res = await app.request("/v1/generations/999e8400-e29b-41d4-a716-446655440888", {
         method: "GET",
         headers: {
           Authorization: "Bearer valid_token",
@@ -736,21 +705,21 @@ describe("Generations API", () => {
                   range: vi.fn(() => ({
                     data: [
                       {
-                        id: "gen-1",
+                        id: "550e8400-e29b-41d4-a716-446655440011",
                         status: "completed",
                         requested_at: "2025-01-01T00:00:00Z",
                         theme: {
-                          id: "theme-123",
+                          id: "550e8400-e29b-41d4-a716-446655440001",
                           name: "Halloween",
                           slug: "halloween",
                         },
                       },
                       {
-                        id: "gen-2",
+                        id: "550e8400-e29b-41d4-a716-446655440012",
                         status: "processing",
                         requested_at: "2025-01-01T01:00:00Z",
                         theme: {
-                          id: "theme-456",
+                          id: "550e8400-e29b-41d4-a716-446655440002",
                           name: "Christmas",
                           slug: "christmas",
                         },
@@ -766,12 +735,6 @@ describe("Generations API", () => {
         }
         return mockSupabase.from(table)
       })
-
-      const app = new OpenAPIHono()
-      app.use("*", clerkAuth())
-      app.route("/v1/generations", generationsRouter)
-
-      process.env.CLERK_SECRET_KEY = "test_secret_key"
 
       const res = await app.request("/v1/generations?limit=20&offset=0", {
         method: "GET",
@@ -803,61 +766,48 @@ describe("Generations API", () => {
 
       mockSupabase.from = vi.fn((table: string) => {
         if (table === "generation_requests") {
+          const finalResult = {
+            data: [
+              {
+                id: "550e8400-e29b-41d4-a716-446655440011",
+                status: "completed",
+                requested_at: "2025-01-01T00:00:00Z",
+                theme: {
+                  id: "550e8400-e29b-41d4-a716-446655440001",
+                  name: "Halloween",
+                  slug: "halloween",
+                },
+              },
+            ],
+            error: null,
+            count: 1,
+          }
+
           return {
             select: vi.fn(() => ({
-              eq: vi.fn((field: string, value: string) => {
-                if (field === "status") {
-                  return {
-                    order: vi.fn(() => ({
-                      range: vi.fn(() => ({
-                        data: [
-                          {
-                            id: "gen-1",
-                            status: "completed",
-                            requested_at: "2025-01-01T00:00:00Z",
-                            theme: {
-                              id: "theme-123",
-                              name: "Halloween",
-                              slug: "halloween",
-                            },
-                          },
-                        ],
-                        error: null,
-                        count: 1,
-                      })),
-                    })),
-                  }
-                }
-                return {
-                  eq: vi.fn(() => ({
-                    order: vi.fn(() => ({
-                      range: vi.fn(() => ({
-                        data: [],
-                        error: null,
-                        count: 0,
-                      })),
-                    })),
-                  })),
-                  order: vi.fn(() => ({
-                    range: vi.fn(() => ({
-                      data: [],
-                      error: null,
-                      count: 0,
-                    })),
+              eq: vi.fn((field: string) => {
+                const chain = {
+                  eq: vi.fn(() => chain),
+                  order: vi.fn(() => chain),
+                  range: vi.fn(() => ({
+                    ...finalResult,
+                    eq: vi.fn(() => finalResult),
                   })),
                 }
+                return chain
               }),
             })),
           }
         }
-        return mockSupabase.from(table)
+        // Return empty mock for unknown tables
+        return {
+          select: vi.fn(() => ({
+            eq: vi.fn(() => ({
+              single: vi.fn(() => ({ data: null, error: null })),
+            })),
+          })),
+        }
       })
-
-      const app = new OpenAPIHono()
-      app.use("*", clerkAuth())
-      app.route("/v1/generations", generationsRouter)
-
-      process.env.CLERK_SECRET_KEY = "test_secret_key"
 
       const res = await app.request("/v1/generations?status=completed", {
         method: "GET",
@@ -904,12 +854,6 @@ describe("Generations API", () => {
         }
         return mockSupabase.from(table)
       })
-
-      const app = new OpenAPIHono()
-      app.use("*", clerkAuth())
-      app.route("/v1/generations", generationsRouter)
-
-      process.env.CLERK_SECRET_KEY = "test_secret_key"
 
       const res = await app.request("/v1/generations", {
         method: "GET",
