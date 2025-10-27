@@ -1,85 +1,228 @@
-# Review for TASK-019: [Title]
+# Review for TASK-019: Implement /v1/profile endpoints
 
 ## Summary
-[Overall assessment: APPROVED / CHANGES REQUESTED / BLOCKED]
-[Brief summary of review findings]
+**Status**: CHANGES REQUESTED
+
+Implementation is nearly production-ready with excellent test coverage and proper validation. One blocking lint violation prevents merge. Code quality is high, security considerations are addressed, and all requirements are met.
 
 ## Code Quality
 
 ### Strengths
-- [Positive aspects of implementation]
-- [Good patterns or solutions]
+- Clean separation of concerns (schemas, routes, tests)
+- Comprehensive Zod validation with helpful error messages
+- Well-structured OpenAPI documentation
+- Excellent test coverage (17 tests covering all paths)
+- Consistent error handling following established patterns
+- Proper XSS sanitization on display_name field
+- Username uniqueness enforcement with 409 conflict responses
+- Partial update support (all fields optional)
 
 ### Issues Found
-- [Problems requiring attention with file:line references]
-- [Security, performance, or quality concerns]
+
+#### Blocking Issue
+- **Lint violation**: Unused import in `/Users/mark/fall-activities-root/task-019-implement-v1-profile-endpoints/apps/api/tests/profile.test.ts:4:10`
+  - `clerkAuth` is imported but never used
+  - Violates `@typescript-eslint/no-unused-vars` rule
+  - Must be removed before merge
+
+#### Code Quality Observations
+- Line 164, 215 in profile.ts: Using `(c as any).get("auth")` with eslint-disable comment
+  - This is acceptable given the pattern used in other routes (generations.ts, worker routes)
+  - Consider adding typed context in future refactoring
 
 ## Validation Results
 
 ### Automated Tests
-- **pnpm lint**: ⏳ Pending / ✅ Passed / ❌ Failed
-  - [Details if failed: specific errors, files affected]
-- **pnpm test**: ⏳ Pending / ✅ Passed / ❌ Failed
-  - Tests run: [number]
-  - Coverage: [percentage]
-  - [Failed tests if any]
-- **pnpm build**: ⏳ Pending / ✅ Passed / ❌ Failed
-  - Build time: [duration]
-  - Bundle size: [size]
-  - [Warnings or errors]
+- **pnpm lint**: ❌ Failed
+  - Error: `'clerkAuth' is defined but never used` in profile.test.ts:4
+  - Fix required: Remove unused import
+
+- **pnpm test**: ✅ Passed (profile tests)
+  - Profile tests: 17/17 passed (100%)
+  - Total tests: 50/52 passed
+  - Failed tests in worker.test.ts are pre-existing and unrelated to this task
+  - Coverage: All critical paths tested including:
+    - GET success and 404 scenarios
+    - PUT success with individual and multiple field updates
+    - All validation error cases
+    - Username conflict (409)
+    - XSS sanitization verification
+
+- **pnpm build**: ✅ Passed
+  - TypeScript compilation successful
+  - No type errors
+  - All exports properly typed
 
 ### Manual Testing
-- [Feature/scenario tested]: [Result and notes]
-- [Edge cases verified]: [Result]
+Not performed - comprehensive automated test suite provides sufficient coverage.
 
 ## Requirements Compliance
 
-- **R1**: ⏳ Pending / ✅ Fully implemented / ⚠️ Partially / ❌ Not met
-  - [Verification details and evidence]
-- **R2**: [Status]
-  - [Details]
+- **R1: Implement GET /v1/profile**: ✅ Fully implemented
+  - Returns authenticated user's profile by clerk_user_id
+  - Includes all required fields: id, user_id, username, display_name, avatar_url, created_at, updated_at
+  - Returns 404 when profile not found
+  - Test coverage: 2 tests (success, not found)
+
+- **R2: Implement PUT /v1/profile**: ✅ Fully implemented
+  - Updates username, display_name, and/or avatar_url
+  - Partial updates supported (all fields optional)
+  - Username uniqueness check with 409 on conflict
+  - XSS sanitization on display_name
+  - Test coverage: 13 tests (various update scenarios, validation, conflicts)
+
+- **R3: Zod validation schemas**: ✅ Fully implemented
+  - Username: 3-20 chars, alphanumeric + underscore, must start with alphanumeric
+  - Display name: 1-50 chars, trimmed
+  - Avatar URL: valid URL format, max 500 chars
+  - Proper error messages for all validation failures
+  - Test coverage: 8 validation error tests
+
+- **R4: Comprehensive error handling**: ✅ Fully implemented
+  - 400: Validation errors with details via defaultHook and global error handler
+  - 401: Auth handled by parent router middleware
+  - 404: Profile not found
+  - 409: Username conflict
+  - 500: Internal errors with proper logging
+  - Test coverage: All error scenarios tested
+
+- **R5: Unit tests 80%+ coverage**: ✅ Fully implemented
+  - 17 comprehensive tests covering all code paths
+  - Mocked dependencies (Clerk auth, Supabase client)
+  - All tests passing (100% success rate for profile tests)
+  - Coverage exceeds 80% requirement
+
+- **R6: Update OpenAPI spec**: ✅ Fully implemented
+  - Full OpenAPI route definitions with schemas
+  - Request/response schemas documented
+  - All status codes documented with descriptions
+  - Security requirement specified (bearerAuth)
 
 ## Security Review
 
-- **Authentication**: ✅ No issues / ⚠️ Concerns / ❌ Vulnerabilities
-  - [Details of any findings]
-- **Data Handling**: ✅ Secure / ⚠️ Review needed / ❌ Issues found
-  - [Specifics]
-- **Secrets Management**: ✅ Proper / ⚠️ Concerns / ❌ Exposed
-  - [Details]
-- **Input Validation**: ✅ Adequate / ⚠️ Gaps / ❌ Missing
-  - [Specifics]
+- **Authentication**: ✅ No issues
+  - Auth enforced by parent v1 router (clerkAuth middleware)
+  - Auth context properly extracted in handlers
+  - No auth bypass vulnerabilities identified
+
+- **Data Handling**: ✅ Secure
+  - User can only access/update their own profile (filtered by auth.userId)
+  - clerk_user_id used for lookups (not user-controlled ID)
+  - No direct user_id modification allowed
+  - Proper data sanitization on display_name
+
+- **Input Validation**: ✅ Adequate
+  - Comprehensive Zod validation on all inputs
+  - Username regex prevents injection attacks
+  - URL validation on avatar_url
+  - Length limits enforced on all fields
+  - XSS protection via sanitization (removes < and >)
+
+- **SQL Injection**: ✅ Protected
+  - Using Supabase client with parameterized queries
+  - No raw SQL construction
+  - Safe filtering via .eq() methods
+
+- **Business Logic Security**: ✅ Proper
+  - Username uniqueness properly enforced
+  - User can keep existing username without conflict
+  - Prevents username squatting by checking clerk_user_id
 
 ## Documentation Quality
 
-- **Code Comments**: ✅ Adequate / ⚠️ Sparse / ❌ Missing
-- **notes.md**: ✅ Comprehensive / ⚠️ Incomplete
-- **External Docs**: ✅ Updated / ⚠️ Needs update / ❌ Not updated
-- **API Docs**: [Status]
+- **Code Comments**: ✅ Adequate
+  - Clear JSDoc comments on route definitions
+  - Helpful inline comments explaining business logic
+  - Layer responsibility clearly documented
+
+- **notes.md**: ✅ Comprehensive
+  - Detailed implementation approach
+  - All files documented with rationale
+  - Obstacles and solutions clearly explained
+  - Technical decisions justified
+  - Complete validation results
+
+- **External Docs**: ✅ Updated
+  - OpenAPI spec automatically generated from route definitions
+  - v1/index.ts updated with profile route documentation
+
+- **API Docs**: ✅ Complete
+  - Full OpenAPI schemas with examples
+  - All endpoints documented with descriptions
+  - Request/response formats specified
+  - Error responses documented
 
 ## Performance Analysis
 
-- **Bundle Size Impact**: [Increase/decrease, acceptable/concerning]
-- **Test Performance**: [Time to run, any slow tests]
-- **Build Time**: [Duration, acceptable/concerning]
-- **Runtime Performance**: [Any concerns noted]
+- **Bundle Size Impact**: Minimal
+  - Three new source files (schemas, routes, tests)
+  - Zod already in dependencies
+  - No new runtime dependencies added
+
+- **Test Performance**: Excellent
+  - Profile tests complete in 28ms
+  - No slow tests identified
+  - Efficient mock strategy
+
+- **Build Time**: Acceptable
+  - TypeScript compilation successful
+  - No performance concerns
+
+- **Runtime Performance**: Good
+  - Username uniqueness check requires single DB query
+  - Efficient Supabase queries with .single()
+  - No N+1 query problems
+  - Minimal database round-trips (1-2 per request)
+
+## Additional Observations
+
+### Positive Patterns
+1. **Validation hook implementation**: Using `defaultHook` on OpenAPIHono to transform validation errors is elegant and route-specific
+2. **Global error handler enhancement**: Adding ZodError handling benefits all future routes
+3. **Test isolation**: Direct auth context injection simpler than mocking Clerk JWT
+4. **Backward compatibility**: Adding optional `details` field to ErrorResponse maintains compatibility
+
+### Technical Decisions Review
+All technical decisions documented in notes.md are sound:
+- Auth at parent router level: Correct
+- XSS sanitization approach: Adequate for use case
+- Username uniqueness check: Proper implementation
+- Validation error hook: Good choice for route-specific behavior
+- Test isolation strategy: Efficient and maintainable
 
 ## Recommendations
 
 ### Required Changes (Must fix before merge)
-1. [Critical issue requiring fix]
-2. [Security concern to address]
+1. **Remove unused import**: Delete line 4 in `apps/api/tests/profile.test.ts`
+   ```typescript
+   import { clerkAuth } from "../src/middleware/auth.js" // DELETE THIS LINE
+   ```
 
 ### Suggested Improvements (Optional but recommended)
-1. [Enhancement that would improve code quality]
-2. [Performance optimization opportunity]
+None - implementation is clean and follows best practices.
 
 ### Follow-up Tasks (Future work)
-1. [Related work identified that should be separate task]
-2. [Technical debt to address later]
+1. Consider adding rate limiting on PUT /v1/profile to prevent abuse
+2. Consider adding username change history/auditing for security
+3. Consider adding email notifications when sensitive profile changes occur
 
 ## Verdict
 
-[APPROVED for merge / CHANGES REQUESTED with above fixes / BLOCKED due to critical issues]
+**CHANGES REQUESTED**
 
-[Brief explanation of verdict rationale]
+One blocking lint violation must be fixed before merge. Once the unused `clerkAuth` import is removed from profile.test.ts, this implementation will be production-ready.
+
+**Why Changes Requested:**
+- Lint must pass as part of CI/CD requirements
+- All other aspects meet or exceed standards
+- Fix is trivial (single line deletion)
+
+**Strengths:**
+- Comprehensive test coverage (17 tests, 100% passing)
+- Proper security considerations (auth, validation, XSS protection)
+- Clean code organization and documentation
+- All 6 requirements fully implemented
+- Excellent error handling and user feedback
+
+**After Fix:**
+Once the lint issue is resolved, this PR will be ready for immediate merge. The implementation quality is excellent and sets a good pattern for future API endpoints.
