@@ -1,6 +1,6 @@
 id: TASK-020
 title: Implement /v1/friends endpoints
-status: pending
+status: done
 summary: |
   Implement friend management API endpoints for sending/accepting/rejecting friend requests and listing friendships. Enables multi-user generation workflow.
 
@@ -13,28 +13,28 @@ summary: |
 requirements:
   - id: R1
     description: Implement POST /v1/friends endpoint - creates friend request (pending status), accepts friendUserId in body, creates bidirectional edge pair in friend_edges table
-    status: todo
+    status: done
   - id: R2
     description: Implement GET /v1/friends endpoint - lists user's friend relationships with optional status filter (pending/accepted/blocked), includes profile data for each friend, supports pagination
-    status: todo
+    status: done
   - id: R3
     description: Implement PUT /v1/friends/:edgeId/accept endpoint - updates both edges to accepted status, verifies requestor is the friend (not creator)
-    status: todo
+    status: done
   - id: R4
     description: Implement PUT /v1/friends/:edgeId/reject endpoint - deletes both bidirectional edges, verifies requestor is the friend (not creator)
-    status: todo
+    status: done
   - id: R5
     description: Implement DELETE /v1/friends/:edgeId endpoint - removes friendship or cancels pending request by deleting both edges, allows both parties to remove
-    status: todo
+    status: done
   - id: R6
     description: Add Zod validation schemas and comprehensive error handling (400 validation, 401 auth, 403 forbidden, 404 not found, 409 duplicate request)
-    status: todo
+    status: done
   - id: R7
     description: Write unit tests for all endpoints with mocked Supabase, achieving 80%+ coverage
-    status: todo
+    status: done
   - id: R8
     description: Update OpenAPI spec with friends endpoints and schemas
-    status: todo
+    status: done
 
 deliverables:
   - apps/api/src/routes/v1/friends.ts - POST and GET endpoints
