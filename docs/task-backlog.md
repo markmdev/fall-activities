@@ -65,7 +65,7 @@
 ### Background Processing (CRITICAL - needed for async generation)
 - [x] Integrate queue worker (QStash or Supabase Queues) for asynchronous model execution. (TASK-018)
 - [x] Implement job processor that consumes generation requests and calls model provider. (TASK-018)
-- [x] Add job status tracking and webhook updates to `generation_requests` table. (TASK-018)
+- [x] Add job status tracking with database updates to `generation_requests` table. (TASK-018)
 - [x] Implement retry logic and failure handling for model API calls. (TASK-018)
 
 ### API Client Generation (HIGH - unblocks frontend integration)
