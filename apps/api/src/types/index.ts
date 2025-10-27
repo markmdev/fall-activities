@@ -35,3 +35,13 @@ export interface Env {
   SUPABASE_URL: string
   SUPABASE_SERVICE_ROLE_KEY: string
 }
+
+/**
+ * Extend Hono's ContextVariableMap to add our custom context variables
+ */
+declare module "hono" {
+  interface ContextVariableMap {
+    auth: AuthContext
+    requestBody: unknown
+  }
+}

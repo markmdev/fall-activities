@@ -13,11 +13,13 @@
   },
   "dependencies": {
     "@clerk/backend": "^1.17.4",
+    "@fall-activities/core": "workspace:*",
     "@fall-activities/types": "workspace:*",
     "@hono/node-server": "^1.13.7",
     "@hono/swagger-ui": "^0.5.2",
     "@hono/zod-openapi": "^0.19.10",
     "@supabase/supabase-js": "^2.46.1",
+    "@upstash/qstash": "^2.8.4",
     "hono": "^4.6.14",
     "zod": "^3.23.8"
   },
