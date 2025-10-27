@@ -42,7 +42,7 @@
 - [x] Separate orchestration concerns into API/worker layers per clean architecture. (TASK-017)
 
 ### API Endpoints (CRITICAL - unblocks frontend migration)
-- [ ] Implement `/v1/generations` endpoints:
+- [x] Implement `/v1/generations` endpoints: (TASK-018)
   - POST /v1/generations - Create generation request with selfie upload (multipart/form-data), returns job ID, queues background work
   - GET /v1/generations - List user's generation requests with status/pagination
   - GET /v1/generations/:id - Get specific generation with status/results
@@ -63,10 +63,10 @@
   - PUT /v1/profile - Update profile fields (username, display_name, avatar_url)
 
 ### Background Processing (CRITICAL - needed for async generation)
-- [ ] Integrate queue worker (QStash or Supabase Queues) for asynchronous model execution.
-- [ ] Implement job processor that consumes generation requests and calls model provider.
-- [ ] Add job status tracking and webhook updates to `generation_requests` table.
-- [ ] Implement retry logic and failure handling for model API calls.
+- [x] Integrate queue worker (QStash or Supabase Queues) for asynchronous model execution. (TASK-018)
+- [x] Implement job processor that consumes generation requests and calls model provider. (TASK-018)
+- [x] Add job status tracking and webhook updates to `generation_requests` table. (TASK-018)
+- [x] Implement retry logic and failure handling for model API calls. (TASK-018)
 
 ### API Client Generation (HIGH - unblocks frontend integration)
 - [ ] Generate TypeScript client from OpenAPI spec for frontend consumption.
