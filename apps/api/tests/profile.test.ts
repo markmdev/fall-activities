@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from "vitest"
 import { OpenAPIHono } from "@hono/zod-openapi"
 import { profileRouter } from "../src/routes/v1/profile.js"
-import { clerkAuth } from "../src/middleware/auth.js"
 
 // Mock dependencies
 vi.mock("@clerk/backend/jwt", () => ({
