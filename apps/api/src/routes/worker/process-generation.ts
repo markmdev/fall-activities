@@ -118,10 +118,25 @@ app.post("/", verifyQStashSignature, async (c) => {
     }
 
     // Update status to processing
-    await supabase
+    const { data: updatedRequests, error: statusUpdateError } = await supabase
       .from("generation_requests")
       .update({ status: "processing" })
       .eq("id", requestId)
+      .eq("status", "queued")
+      .select("id")
+
+    if (statusUpdateError) {
+      throw new Error(
+        `Failed to transition request to processing: ${statusUpdateError.message}`
+      )
+    }
+
+    if (!updatedRequests || updatedRequests.length === 0) {
+      console.log(
+        `[Worker] Request ${requestId} no longer queued, skipping processing`
+      )
+      return c.json({ message: "Already processed" }, 200)
+    }
 
     console.log(`[Worker] Updated request ${requestId} to processing`)
 
