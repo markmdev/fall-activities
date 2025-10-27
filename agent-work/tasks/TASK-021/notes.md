@@ -126,6 +126,10 @@ StorageService Integration:
 - pnpm --filter api build: ✅ Passed
 - pnpm --filter @fall-activities/core build: ✅ Passed
 
+### Pull Request
+- PR URL: https://github.com/markmdev/fall-activities/pull/33
+- Branch: task-021-implement-v1-images-endpoints
+
 ### Follow-up Items
 - Fix 2 authorization test mock issues (non-blocking, implementation is correct)
 - Consider adding integration tests for full authorization flow
