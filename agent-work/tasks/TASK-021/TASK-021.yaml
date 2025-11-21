@@ -1,6 +1,6 @@
 id: TASK-021
 title: Implement /v1/images endpoints
-status: pending
+status: completed
 summary: |
   Implement image retrieval API endpoints for accessing generated images with signed URLs and participant metadata. Completes the API layer for gallery functionality.
 
@@ -13,25 +13,25 @@ summary: |
 requirements:
   - id: R1
     description: Implement GET /v1/images/:assetId endpoint - fetches generation_asset by ID, verifies user has access (is creator or participant), generates signed URL (1 hour expiry), returns { id, requestId, imageUrl signedUrl, assetType, createdAt }
-    status: todo
+    status: done
   - id: R2
     description: Implement GET /v1/images/:assetId/participants endpoint - fetches generation_participants for the request, includes profile data for each participant with role (creator/participant), returns array of { profile Profile, role string }
-    status: todo
+    status: done
   - id: R3
     description: Add authorization checks - verify user is creator OR participant in generation_request linked to asset, return 403 if unauthorized
-    status: todo
+    status: done
   - id: R4
     description: Integrate with StorageService from packages/core to generate signed URLs with configurable expiry
-    status: todo
+    status: done
   - id: R5
     description: Add comprehensive error handling (401 auth, 403 forbidden, 404 not found, 500 storage errors)
-    status: todo
+    status: done
   - id: R6
     description: Write unit tests with mocked storage service, achieving 80%+ coverage
-    status: todo
+    status: done
   - id: R7
     description: Update OpenAPI spec with images endpoints
-    status: todo
+    status: done
 
 deliverables:
   - apps/api/src/routes/v1/images/[id]/index.ts - GET image with signed URL
