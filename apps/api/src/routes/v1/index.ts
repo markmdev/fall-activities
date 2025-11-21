@@ -4,6 +4,7 @@ import { registerMeRoutes } from "./me.js"
 import { generationsRouter } from "./generations.js"
 import { imageRouter } from "./images/[id]/index.js"
 import { participantsRouter } from "./images/[id]/participants.js"
+import { profileRouter } from "./profile.js"
 
 /**
  * API v1 routes
@@ -11,6 +12,7 @@ import { participantsRouter } from "./images/[id]/participants.js"
  *
  * Current routes:
  * - /api/v1/me - Get authenticated user profile
+ * - /api/v1/profile - User profile management
  * - /api/v1/generations - Image generation operations
  * - /api/v1/images - Image retrieval with signed URLs
  *
@@ -26,6 +28,9 @@ export function registerV1Routes(app: OpenAPIHono) {
 
   // Register /me endpoint
   registerMeRoutes(v1)
+
+  // Register /profile endpoints
+  v1.route("/profile", profileRouter)
 
   // Register /generations endpoints
   v1.route("/generations", generationsRouter)
