@@ -16,7 +16,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Fall Activities",
-  description: "Discover and plan your fall activities",
+  description:
+    "Take a selfie, get photos of your jetsetter lifestyle. No actual travel required.",
 };
 
 export default function RootLayout({

@@ -150,13 +150,13 @@ export function ProfileEditForm({ profile, onUpdate }: ProfileEditFormProps) {
                 setFormData({ ...formData, bio: e.target.value })
               }
               className="w-full px-3 py-2 rounded bg-white/5 border border-white/20 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-transparent resize-none text-sm"
-              placeholder="Tell us about yourself..."
+              placeholder="share what your fall is about (or keep it mysterious)"
               rows={3}
               maxLength={500}
             />
           ) : (
             <p className="text-white/80 text-sm">
-              {profile.bio || "No bio yet"}
+              {profile.bio || "share what your fall is about (or keep it mysterious)"}
             </p>
           )}
         </div>

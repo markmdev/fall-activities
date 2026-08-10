@@ -31,9 +31,9 @@ export function FriendSelector({ friends, selectedIds, onChange }: FriendSelecto
     return (
       <div className="text-center py-12">
         <div className="text-6xl mb-4">👥</div>
-        <h3 className="text-xl font-semibold text-white mb-2">No friends yet</h3>
+        <h3 className="text-xl font-semibold text-white mb-2">find your friends</h3>
         <p className="text-white/70 mb-6">
-          Add friends first to include them in your generated images
+          autumn is better together. add friends to bring them into your adventures.
         </p>
         <Link
           href="/friends"

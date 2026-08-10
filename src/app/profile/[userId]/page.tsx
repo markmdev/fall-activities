@@ -158,7 +158,7 @@ export default function UserProfilePage() {
               {/* Info */}
               <div className="flex-1 text-center sm:text-left">
                 <h2 className="text-xl font-semibold text-white">
-                  {userProfile.display_name}
+                  {userProfile.display_name}&apos;s autumn
                 </h2>
                 <p className="text-white/70 text-sm">@{userProfile.username}</p>
                 {userProfile.bio && (
@@ -191,7 +191,7 @@ export default function UserProfilePage() {
             <div className="relative rounded-lg border border-white/20 bg-gradient-to-br from-white/5 to-transparent backdrop-blur-sm p-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-white/60 text-xs">Images Generated</p>
+                  <p className="text-white/60 text-xs">experiences</p>
                   <p className="text-2xl font-semibold text-white">{imagesCount}</p>
                 </div>
                 <div className="text-white/40">
@@ -203,7 +203,7 @@ export default function UserProfilePage() {
             <div className="relative rounded-lg border border-white/20 bg-gradient-to-br from-white/5 to-transparent backdrop-blur-sm p-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-white/60 text-xs">Friendship</p>
+                  <p className="text-white/60 text-xs">friend status</p>
                   <p className="text-lg font-semibold text-white">
                     {isOwnProfile
                       ? "You"

@@ -105,9 +105,9 @@ export default function ProfilePage() {
           {/* Page title */}
           <div>
             <h1 className="text-4xl sm:text-5xl font-bold bg-gradient-to-r from-orange-400 via-yellow-400 to-red-400 bg-clip-text text-transparent">
-              My Profile
+              your fall season
             </h1>
-            <p className="text-white/80 mt-2">Manage your account and preferences</p>
+            <p className="text-white/80 mt-2">share what your fall is about (or keep it mysterious)</p>
           </div>
 
           {/* Profile Header with Avatar */}

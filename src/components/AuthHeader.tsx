@@ -27,9 +27,9 @@ export default function AuthHeader() {
         {/* Logo */}
         <Link
           href="/"
-          className="text-white font-bold text-xl hover:opacity-80 transition-opacity"
+          className="text-white font-semibold uppercase tracking-[0.2em] text-xs sm:text-sm hover:opacity-80 transition-opacity"
         >
-          {/* Fall Activities */}
+          fall activities
         </Link>
 
         {/* Desktop Navigation */}

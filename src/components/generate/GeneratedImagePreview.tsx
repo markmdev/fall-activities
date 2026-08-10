@@ -8,12 +8,14 @@ interface GeneratedImagePreviewProps {
   imageUrl: string;
   imageId: string;
   onStartOver: () => void;
+  locationLabel?: string;
 }
 
 export function GeneratedImagePreview({
   imageUrl,
   imageId,
   onStartOver,
+  locationLabel,
 }: GeneratedImagePreviewProps) {
   return (
     <div className="relative rounded-2xl border border-white/20 bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl p-8">
@@ -21,10 +23,10 @@ export function GeneratedImagePreview({
         {/* Success message */}
         <div className="text-center">
           <div className="text-6xl mb-4">🎉</div>
-          <h2 className="text-3xl font-bold text-white mb-2">Image Generated!</h2>
-          <p className="text-white/80">
-            Your AI-generated fall memory is ready
-          </p>
+          <h2 className="text-3xl font-bold text-white mb-2">
+            {locationLabel ? `welcome to ${locationLabel}` : "your moment is ready"}
+          </h2>
+          <p className="text-white/80">swipe for more adventures</p>
         </div>
 
         {/* Image preview */}
@@ -42,9 +44,9 @@ export function GeneratedImagePreview({
         <div className="flex flex-col sm:flex-row gap-3">
           <Link href={`/image/${imageId}`} className="flex-1">
             <Button className="w-full bg-gradient-to-r from-orange-500 to-yellow-500 hover:from-orange-600 hover:to-yellow-600 text-white">
-              View in Feed
-            </Button>
-          </Link>
+            post to spice up your feed
+          </Button>
+        </Link>
 
           <Link href="/feed" className="flex-1">
             <Button
@@ -60,15 +62,13 @@ export function GeneratedImagePreview({
             variant="outline"
             className="flex-1 bg-white/10 border-white/20 text-white hover:bg-white/20"
           >
-            Generate Another
+            start another adventure
           </Button>
         </div>
 
         {/* Share tip */}
         <div className="text-center">
-          <p className="text-white/60 text-sm">
-            💡 Your image is now public and visible in the feed
-          </p>
+          <p className="text-white/60 text-sm">💡 share this moment (your story needs this)</p>
         </div>
       </div>
     </div>

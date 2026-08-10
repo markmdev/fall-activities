@@ -28,9 +28,9 @@ export function LikeButton({ imageId }: LikeButtonProps) {
       </Button>
 
       <p className="text-center text-white/70 text-sm">
-        {likeCount === 0 && "Be the first to like this!"}
-        {likeCount === 1 && "1 person likes this"}
-        {likeCount > 1 && `${likeCount} people like this`}
+        {likeCount === 0 && "friends will love this"}
+        {likeCount === 1 && "1 person is loving this"}
+        {likeCount > 1 && `${likeCount} people are loving this`}
       </p>
     </div>
   );

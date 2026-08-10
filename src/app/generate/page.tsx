@@ -56,10 +56,10 @@ export default function GeneratePage() {
           {/* Header */}
           <div>
             <h1 className="text-4xl sm:text-5xl font-bold bg-gradient-to-r from-orange-400 via-yellow-400 to-red-400 bg-clip-text text-transparent">
-              Generate Image
+              take a selfie
             </h1>
             <p className="text-white/80 mt-2 text-lg">
-              Create amazing fall memories with your friends
+              we&apos;ll transport you
             </p>
           </div>
 
