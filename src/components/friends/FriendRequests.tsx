@@ -55,10 +55,10 @@ export function FriendRequests({ requests, sentRequests, loading }: FriendReques
           <Mail className="w-full h-full" />
         </div>
         <h3 className="text-xl font-semibold text-white mb-2">
-          No pending requests
+          all quiet
         </h3>
         <p className="text-white/70">
-          You're all caught up! No friend requests at the moment.
+          post something to get the conversation started
         </p>
       </div>
     );

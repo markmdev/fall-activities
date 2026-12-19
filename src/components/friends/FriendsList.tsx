@@ -45,9 +45,9 @@ export function FriendsList({ friends, loading }: FriendsListProps) {
         <div className="w-16 h-16 mx-auto mb-4 text-white/40">
           <Users className="w-full h-full" />
         </div>
-        <h3 className="text-xl font-semibold text-white mb-2">No friends yet</h3>
+        <h3 className="text-xl font-semibold text-white mb-2">find your friends</h3>
         <p className="text-white/70 mb-6">
-          Start building your network by finding and adding friends
+          autumn is better together — start inviting people into your fall.
         </p>
       </div>
     );

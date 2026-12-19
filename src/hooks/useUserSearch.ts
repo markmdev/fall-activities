@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useRef } from 'react'
 
 /**
  * User search result with friendship status
@@ -55,10 +55,14 @@ export function useUserSearch(options: UseUserSearchOptions = {}) {
   const [error, setError] = useState<string | null>(null)
   const [lastQuery, setLastQuery] = useState<string>('')
 
+  const latestRequest = useRef(0)
+
   const search = useCallback(async (query: string) => {
+    const request = ++latestRequest.current
     // Clear results if query is too short
     if (!query || query.trim().length < 2) {
       setResults([])
+      setLoading(false)
       setLastQuery('')
       setError(null)
       return
@@ -82,17 +86,21 @@ export function useUserSearch(options: UseUserSearchOptions = {}) {
       }
 
       const data = await response.json()
+      if (request !== latestRequest.current) return
       setResults(data.users)
       setError(null)
     } catch (err) {
+      if (request !== latestRequest.current) return
       setError(err instanceof Error ? err.message : 'Unknown error')
       setResults([])
     } finally {
-      setLoading(false)
+      if (request === latestRequest.current) setLoading(false)
     }
   }, [limit, excludeFriends])
 
   const clear = useCallback(() => {
+    ++latestRequest.current
+    setLoading(false)
     setResults([])
     setLastQuery('')
     setError(null)

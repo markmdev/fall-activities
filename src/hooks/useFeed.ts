@@ -80,6 +80,7 @@ export function useFeed(options: UseFeedOptions = {}) {
         setItems(data.items)
       }
 
+      setOffset(currentOffset + data.items.length)
       setHasMore(data.pagination.hasMore)
       setError(null)
     } catch (err) {
@@ -97,14 +98,11 @@ export function useFeed(options: UseFeedOptions = {}) {
 
   const loadMore = () => {
     if (!loading && hasMore) {
-      const newOffset = offset + limit
-      setOffset(newOffset)
-      fetchFeed(newOffset, true)
+      fetchFeed(offset, true)
     }
   }
 
   const refetch = () => {
-    setOffset(0)
     fetchFeed(0, false)
   }
 

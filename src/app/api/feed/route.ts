@@ -17,8 +17,13 @@ import type { ErrorResponse } from '@/types/api.types'
 export async function GET(request: NextRequest) {
   try {
     const searchParams = request.nextUrl.searchParams
-    const limit = Math.min(parseInt(searchParams.get('limit') || '20'), 100)
-    const offset = parseInt(searchParams.get('offset') || '0')
+    const requestedLimit = Number(searchParams.get('limit') ?? 20)
+    const offset = Number(searchParams.get('offset') ?? 0)
+    const limit = Math.min(requestedLimit, 100)
+    if (!Number.isSafeInteger(requestedLimit) || limit < 1 || !Number.isSafeInteger(offset) ||
+        offset < 0 || !Number.isSafeInteger(offset + limit)) {
+      return NextResponse.json({ error: 'INVALID_PAGINATION', message: 'Use a positive limit and a nonnegative offset.' }, { status: 400 })
+    }
 
     const supabase = await createClient()
 
@@ -35,7 +40,8 @@ export async function GET(request: NextRequest) {
       `)
       .eq('is_public', true)
       .order('created_at', { ascending: false })
-      .range(offset, offset + limit - 1)
+      .order('id', { ascending: false })
+      .range(offset, offset + limit)
 
     if (imagesError) {
       return NextResponse.json<ErrorResponse>(
@@ -50,7 +56,7 @@ export async function GET(request: NextRequest) {
 
     // For each image, fetch like and comment counts
     const feedItems = await Promise.all(
-      (images || []).map(async (image) => {
+      (images || []).slice(0, limit).map(async (image) => {
         // Get like count
         const { count: likeCount } = await supabase
           .from('likes')
@@ -88,7 +94,7 @@ export async function GET(request: NextRequest) {
       pagination: {
         limit,
         offset,
-        hasMore: feedItems.length === limit,
+        hasMore: (images?.length ?? 0) > limit,
       },
     })
   } catch (error) {

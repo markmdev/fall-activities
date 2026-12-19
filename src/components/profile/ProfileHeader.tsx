@@ -97,7 +97,7 @@ export function ProfileHeader({ profile, onAvatarUpload }: ProfileHeaderProps) {
           {!profile.avatar_url && (
             <div className="mt-2 p-2 rounded bg-orange-500/10 border border-orange-500/20 text-xs text-white/90">
               <span className="mr-1">⚠️</span>
-              Upload an avatar to use AI image generation
+              upload your photo — we&apos;ll drop you into better moments
             </div>
           )}
 

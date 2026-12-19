@@ -9,20 +9,20 @@ import { Search, User, Users } from "lucide-react";
 
 export function UserSearch() {
   const [query, setQuery] = useState("");
-  const { results, loading, search } = useUserSearch({ excludeFriends: true });
+  const { results, loading, search, clear } = useUserSearch({ excludeFriends: true });
   const { sendRequest } = useFriends();
   const [sendingRequest, setSendingRequest] = useState<string | null>(null);
 
   // Debounced search
   useEffect(() => {
-    const timer = setTimeout(() => {
-      if (query.trim().length >= 2) {
-        search(query);
-      }
-    }, 300);
+    if (query.trim().length < 2) {
+      clear();
+      return;
+    }
+    const timer = setTimeout(() => search(query), 300);
 
     return () => clearTimeout(timer);
-  }, [query, search]);
+  }, [query, search, clear]);
 
   const handleAddFriend = async (userId: string, username: string) => {
     setSendingRequest(userId);

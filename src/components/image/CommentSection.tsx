@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useComments, useProfile } from "@/hooks";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
@@ -15,6 +15,14 @@ export function CommentSection({ imageId }: CommentSectionProps) {
   const { comments, loading, hasMore, addComment, deleteComment, loadMore } = useComments(imageId);
   const [newComment, setNewComment] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const placeholderOptions = useMemo(
+    () => ["need to do this", "adding to my list", "living for this"],
+    []
+  );
+  const commentPlaceholder = useMemo(() => {
+    const index = Math.floor(Math.random() * placeholderOptions.length);
+    return placeholderOptions[index];
+  }, [placeholderOptions]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -55,16 +63,19 @@ export function CommentSection({ imageId }: CommentSectionProps) {
 
   return (
     <div className="relative rounded-2xl border border-white/20 bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl p-6">
-      <h3 className="text-white font-semibold mb-4">
-        Comments ({comments.length})
-      </h3>
+      <div className="flex items-center justify-between mb-4">
+        <h3 className="text-white font-semibold">
+          friends can comment and react
+        </h3>
+        <span className="text-white/60 text-sm">{comments.length} notes</span>
+      </div>
 
       {/* Comment form */}
       <form onSubmit={handleSubmit} className="mb-6">
         <textarea
           value={newComment}
           onChange={(e) => setNewComment(e.target.value)}
-          placeholder="Add a comment..."
+          placeholder={`"${commentPlaceholder}"`}
           className="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/20 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-transparent resize-none"
           rows={3}
           maxLength={500}
@@ -97,7 +108,8 @@ export function CommentSection({ imageId }: CommentSectionProps) {
         </div>
       ) : comments.length === 0 ? (
         <div className="text-center py-8 text-white/60">
-          No comments yet. Be the first to comment!
+          <p className="font-semibold mb-1">no comments yet</p>
+          <p>your friends will love this</p>
         </div>
       ) : (
         <div className="space-y-4 max-h-96 overflow-y-auto">

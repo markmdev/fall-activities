@@ -72,7 +72,7 @@ export default function Dashboard() {
               Welcome back{profile ? `, ${profile.display_name}` : ""}!
             </h1>
             <p className="text-white/80 mt-2 text-lg">
-              Ready to create some fall memories?
+              your dream fall starts now
             </p>
           </div>
 

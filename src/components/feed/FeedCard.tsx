@@ -3,13 +3,23 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { FeedItem } from "@/hooks";
-import { User, Heart, MessageCircle } from "lucide-react";
+import { Heart, MessageCircle } from "lucide-react";
 
 interface FeedCardProps {
   item: FeedItem;
 }
 
 export function FeedCard({ item }: FeedCardProps) {
+  const formatRelativeTime = (dateString: string) => {
+    const date = new Date(dateString);
+    const seconds = Math.floor((Date.now() - date.getTime()) / 1000);
+    if (seconds < 60) return "just now";
+    if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
+    if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
+    if (seconds < 2592000) return `${Math.floor(seconds / 86400)}d ago`;
+    return date.toLocaleDateString();
+  };
+
   return (
     <Link href={`/image/${item.id}`}>
       <div className="group relative rounded-lg border border-white/20 bg-gradient-to-br from-white/5 to-transparent backdrop-blur-sm overflow-hidden hover:bg-white/10 transition-all duration-300 cursor-pointer">
@@ -35,28 +45,14 @@ export function FeedCard({ item }: FeedCardProps) {
 
         {/* Info */}
         <div className="p-3 space-y-2">
-          {/* Creator */}
-          <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-full overflow-hidden border border-white/20 bg-white/5 flex-shrink-0">
-              {item.creator.avatar_url ? (
-                <Image
-                  src={item.creator.avatar_url}
-                  alt={item.creator.display_name}
-                  width={24}
-                  height={24}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-orange-500/20 to-yellow-500/20">
-                  <User className="w-3 h-3 text-white/60" />
-                </div>
-              )}
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-white font-medium text-xs truncate">
-                {item.creator.display_name}
-              </p>
-            </div>
+          {/* Caption */}
+          <div>
+            <p className="text-white font-semibold text-sm truncate">
+              @{item.creator.username} in {item.activity.name}
+            </p>
+            <p className="text-white/60 text-xs">
+              {formatRelativeTime(item.createdAt)} · {item.commentCount} comments
+            </p>
           </div>
 
           {/* Participants */}

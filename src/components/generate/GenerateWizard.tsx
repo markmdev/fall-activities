@@ -1,12 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useProfile, useActivities, useFriends, useGenerateImage, useSourcePhotos } from "@/hooks";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { FriendSelector } from "./FriendSelector";
 import { GeneratedImagePreview } from "./GeneratedImagePreview";
 import { CameraCapture } from "./CameraCapture";
+
+const LOCATION_IDEAS = [
+  "koyo viewing, kyoto",
+  "día de los muertos, oaxaca",
+  "diwali celebrations, delhi",
+  "oktoberfest, munich",
+];
 
 type Step = "capture-photo" | "select-friends" | "generating" | "done";
 
@@ -21,9 +28,15 @@ export function GenerateWizard() {
   const [generationMethod, setGenerationMethod] = useState<'single-stage' | 'two-stage'>('two-stage'); // Default to photorealistic
   const [generatedImageUrl, setGeneratedImageUrl] = useState<string | null>(null);
   const [generatedImageId, setGeneratedImageId] = useState<string | null>(null);
+  const [generatedLocation, setGeneratedLocation] = useState<string | null>(null);
   const { uploadPhoto } = useSourcePhotos();
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [locationSeed, setLocationSeed] = useState(0);
+
+  const shuffledLocations = useMemo(() => {
+    return [...LOCATION_IDEAS].sort(() => Math.random() - 0.5);
+  }, [locationSeed]);
 
   // Capture step: upload captured photo and move to next step
   const handleCaptureAndUpload = async (file: File) => {
@@ -34,7 +47,7 @@ export function GenerateWizard() {
       await uploadPhoto(file, true);
       setStep("select-friends");
     } catch (err) {
-      setUploadError(err instanceof Error ? err.message : "Failed to upload photo");
+      setUploadError(err instanceof Error ? err.message : "upload didn't work");
     } finally {
       setUploading(false);
     }
@@ -61,6 +74,7 @@ export function GenerateWizard() {
 
       setGeneratedImageUrl(result.imageUrl);
       setGeneratedImageId(result.imageId);
+      setGeneratedLocation(result.sceneLocation || result.activity?.name || null);
       setStep("done");
     } catch (error) {
       console.error("Generation failed:", error);
@@ -74,6 +88,7 @@ export function GenerateWizard() {
     setGenerationMethod('two-stage'); // Reset to default
     setGeneratedImageUrl(null);
     setGeneratedImageId(null);
+    setGeneratedLocation(null);
   };
 
   // Loading states (don't block camera step on other loads)
@@ -95,15 +110,15 @@ export function GenerateWizard() {
         <div className="space-y-6">
           <div className="text-center">
             <div className="text-6xl mb-4"></div>
-            <h2 className="text-2xl font-bold text-white mb-2">Take a quick selfie</h2>
+            <h2 className="text-3xl font-bold text-white mb-2">take your first selfie</h2>
             <p className="text-white/80 max-w-xl mx-auto">
-              We use this photo as the source for AI generation. Your profile avatar is not used.
+              casual and natural works best. we&apos;ll use it to drop you into better moments.
             </p>
           </div>
           <CameraCapture onCapture={handleCaptureAndUpload} className="w-full max-w-xs sm:max-w-sm md:max-w-md mx-auto" />
           {uploadError && (
             <div className="p-4 rounded-lg bg-red-500/10 border border-red-500/20 text-red-200">
-              <p className="font-semibold mb-1">Upload Failed</p>
+              <p className="font-semibold mb-1">upload didn&apos;t work</p>
               <p className="text-sm">{uploadError}</p>
             </div>
           )}
@@ -126,11 +141,11 @@ export function GenerateWizard() {
   if (step === "select-friends") {
     return (
       <div className="relative rounded-2xl border border-white/20 bg-linear-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl p-8">
-        <h2 className="text-2xl font-bold text-white mb-2">
-          Select Friends
+        <h2 className="text-3xl font-bold text-white mb-2">
+          generate photos with friends
         </h2>
         <p className="text-white/70 mb-6">
-          Choose friends to include in the image (you'll be included automatically)
+          experience fall together. you&apos;re auto-included, so invite the rest of the crew.
         </p>
 
           <FriendSelector
@@ -138,6 +153,24 @@ export function GenerateWizard() {
             selectedIds={selectedFriendIds}
             onChange={setSelectedFriendIds}
           />
+
+          <div className="mt-6 p-4 rounded-lg bg-white/5 border border-white/10">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-white font-semibold">where to next?</h3>
+              <button
+                type="button"
+                onClick={() => setLocationSeed((seed) => seed + 1)}
+                className="text-sm text-white/70 hover:text-white transition-colors"
+              >
+                randomize
+              </button>
+            </div>
+            <ul className="space-y-1 text-white/80 text-sm">
+              {shuffledLocations.map((location) => (
+                <li key={location}>• {location}</li>
+              ))}
+            </ul>
+          </div>
 
           {/* Generation Method Selector */}
           <div className="mt-8 p-4 rounded-lg bg-white/5 border border-white/10">
@@ -176,7 +209,7 @@ export function GenerateWizard() {
             disabled={selectedFriendIds.length === 0}
             className="w-full bg-linear-to-r from-orange-500 to-yellow-500 hover:from-orange-600 hover:to-yellow-600 text-white"
           >
-            Generate Image
+            create my moment
           </Button>
         </div>
       </div>
@@ -189,16 +222,13 @@ export function GenerateWizard() {
       <div className="relative rounded-2xl border border-white/20 bg-linear-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl p-8">
         <div className="text-center py-12">
           <div className="text-6xl mb-6 animate-bounce">
-            {generationMethod === 'two-stage' ? '' : ''}
+            {generationMethod === 'two-stage' ? '🍂' : '⚡️'}
           </div>
           <h2 className="text-2xl font-bold text-white mb-4">
-            Generating Your Image...
+            creating your moment...
           </h2>
           <p className="text-white/80 mb-8">
-            {generationMethod === 'two-stage'
-              ? 'Creating photorealistic scene with Imagen, then compositing with Nano Banana. This may take 60-90 seconds.'
-              : 'Our AI is working its magic! This may take 30-60 seconds.'
-            }
+            (this takes ~30 seconds)
           </p>
 
           {/* Loading animation */}
@@ -214,7 +244,7 @@ export function GenerateWizard() {
 
           {generateError && (
             <div className="mt-6 p-4 rounded-lg bg-red-500/10 border border-red-500/20 text-red-200">
-              <p className="font-semibold mb-2">Generation Failed</p>
+              <p className="font-semibold mb-2">something went wrong</p>
               <p className="text-sm">{generateError}</p>
               <Button
                 onClick={handleStartOver}
@@ -236,6 +266,7 @@ export function GenerateWizard() {
       <GeneratedImagePreview
         imageUrl={generatedImageUrl}
         imageId={generatedImageId}
+        locationLabel={generatedLocation || undefined}
         onStartOver={handleStartOver}
       />
     );

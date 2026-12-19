@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useCallback } from "react";
+import { useEffect, useRef, useCallback, useState } from "react";
 import { useUser } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
 import AuthHeader from "@/components/AuthHeader";
@@ -14,6 +14,7 @@ export default function FeedPage() {
   const { items, loading, hasMore, loadMore } = useFeed({ limit: 12, autoLoad: true });
   const observerRef = useRef<IntersectionObserver | null>(null);
   const loadMoreRef = useRef<HTMLDivElement>(null);
+  const [activeTab, setActiveTab] = useState<"for-you" | "following">("for-you");
 
   useEffect(() => {
     if (isLoaded && !isSignedIn) {
@@ -94,12 +95,31 @@ export default function FeedPage() {
         <div className="max-w-7xl mx-auto space-y-8">
           {/* Header */}
           <div>
-            <h1 className="text-4xl sm:text-5xl font-bold bg-gradient-to-r from-orange-400 via-yellow-400 to-red-400 bg-clip-text text-transparent">
-              Feed
+            <p className="uppercase text-xs tracking-[0.4em] text-white/50">fall activities</p>
+            <h1 className="text-4xl sm:text-5xl font-bold text-white">
+              your feed
             </h1>
             <p className="text-white/80 mt-2 text-lg">
-              Discover amazing fall memories from the community
+              where everyone&apos;s living their best autumn
             </p>
+            <div className="flex gap-3 mt-6">
+              {[
+                { id: "for-you", label: "for you" },
+                { id: "following", label: "following" },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id as "for-you" | "following")}
+                  className={`px-4 py-2 rounded-full text-sm font-semibold transition-all ${
+                    activeTab === tab.id
+                      ? "bg-white text-black"
+                      : "bg-white/10 text-white/70 hover:text-white"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Feed grid */}
@@ -109,15 +129,15 @@ export default function FeedPage() {
                 <div className="text-white/40 mb-4">
                   <Camera className="w-12 h-12 mx-auto" />
                 </div>
-                <h2 className="text-xl font-semibold text-white mb-3">No posts yet</h2>
+                <h2 className="text-xl font-semibold text-white mb-3">your feed wants company</h2>
                 <p className="text-white/80 mb-4 text-sm">
-                  Be the first to share a fall memory!
+                  add friends to see their adventures (and share yours)
                 </p>
                 <a
-                  href="/generate"
+                  href="/friends"
                   className="inline-block px-4 py-2 bg-gradient-to-r from-orange-500 to-yellow-500 hover:from-orange-600 hover:to-yellow-600 text-white font-medium rounded text-sm transition-all"
                 >
-                  Generate Image
+                  find friends
                 </a>
               </div>
             </div>
@@ -149,7 +169,7 @@ export default function FeedPage() {
                 <div className="text-center py-6">
                   <p className="text-white/60 text-sm flex items-center justify-center gap-2">
                     <PartyPopper className="w-4 h-4" />
-                    You've reached the end of the feed
+                    you&apos;re all caught up — time to create your next moment
                   </p>
                 </div>
               )}

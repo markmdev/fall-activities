@@ -80,7 +80,7 @@ export function CameraCapture({ onCapture, onCancel, className }: CameraCaptureP
         {permissionError ? (
           <div className="text-center py-12">
             <p className="text-red-300 font-medium">{permissionError}</p>
-            <p className="text-white/70 mt-2 text-sm">Grant camera permission in your browser settings.</p>
+            <p className="text-white/70 mt-2 text-sm">enable camera access in settings — we need it to create your photos.</p>
             {onCancel && (
               <Button onClick={onCancel} className="mt-4 bg-white/10 border-white/20 text-white hover:bg-white/20" variant="outline" size="sm">
                 Cancel
@@ -95,11 +95,11 @@ export function CameraCapture({ onCapture, onCancel, className }: CameraCaptureP
             </div>
             <div className="flex gap-3">
               <Button onClick={handleCapture} disabled={!isReady} className="bg-linear-to-r from-orange-500 to-yellow-500 hover:from-orange-600 hover:to-yellow-600 text-white">
-                {isCaptured ? "Capture Again" : "Capture Photo"}
+                {isCaptured ? "retake selfie" : "take selfie"}
               </Button>
               {isCaptured && (
                 <Button onClick={handleRetake} variant="outline" className="bg-white/10 border-white/20 text-white hover:bg-white/20">
-                  Retake
+                  retake
                 </Button>
               )}
               {onCancel && (
@@ -114,5 +114,3 @@ export function CameraCapture({ onCapture, onCancel, className }: CameraCaptureP
     </div>
   );
 }
-
-
